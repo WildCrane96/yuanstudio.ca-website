@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z29"></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z31"></head><body>
 <style>
       .tuner-scope {
         color-scheme: light dark;
@@ -349,6 +349,39 @@ html{scrollbar-gutter:stable}
 @keyframes tunerTextInDim{from{opacity:.15;filter:blur(6px)}to{opacity:.5;filter:blur(0)}}
 .tuner-scope.free-mode.mode-anim .strings,.tuner-scope.free-mode.mode-anim .chips{animation:tunerTextInDim 1.6s cubic-bezier(.22,.61,.36,1) both;animation-delay:0s}
 @media(max-width:560px){.tuner-scope .note-display{height:76px;min-height:76px}.tuner-scope .hint{min-height:10em}}
+
+/* 一屏裝下不拉、背景不露（17:07）：整頁鎖定視口高度，背景圖+遮罩固定鋪滿，內容自動縮放貼合，底欄同屏 */
+html,body{height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column}
+body>header{flex:none}
+.tool-cover{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 5% 14px}
+.tool-cover::before{position:fixed;inset:0;z-index:1;pointer-events:none}
+.tool-cover>*{position:relative;z-index:2}
+.tool-fit{transform-origin:top center;width:100%}
+body>footer{flex:none;position:relative;z-index:2;padding:13px 24px;font-size:14px}
+.tool-title{font-size:clamp(1.45rem,2.6vw,2rem);padding:16px 12px 0}
+.tool-title::before{font-size:.62rem;margin-bottom:6px}
+.tool-title::after{margin:9px auto 0}
+
+.tool-cover-tuner::after{z-index:0}
+.tuner-scope .wrap{max-width:820px;padding:8px 0 0}
+.tuner-scope .status-row{padding-bottom:6px}
+.tuner-scope .mode-btn{font-size:15px;padding:7px 8px 6px}
+.tuner-scope .note-display{height:72px;min-height:72px;margin:4px 0 0}
+.tuner-scope .note-name{font-size:clamp(54px,9vw,74px)}
+.tuner-scope .note-name.idle{font-size:clamp(30px,6vw,42px)}
+.tuner-scope .verdict{height:21px;min-height:21px;font-size:16px}
+.tuner-scope .scale{margin:8px 4px 0;height:42px}
+.tuner-scope .controls{margin-top:10px;min-height:44px}
+.tuner-scope .btn-mic{padding:9px 16px;font-size:15px}
+.tuner-scope .btn-auto{padding:9px 18px;font-size:14px}
+.tuner-scope .section-label{margin:14px 0 2px}
+.tuner-scope .string-btn{padding:7px 2px 6px}
+.tuner-scope .string-btn .s-note{font-size:21px}
+.tuner-scope .chip{font-size:14px;padding:4px 2px;min-height:36px}
+.tuner-scope .calib{margin-top:12px;padding:10px 0 0}
+.tuner-scope .hint{font-size:12.5px;line-height:1.6;margin:12px auto 0;min-height:5em}
+@media(max-width:560px){.tuner-scope .note-display{height:62px;min-height:62px}.tuner-scope .hint{min-height:7.5em}.tool-title{padding-top:12px}}
 </style>
 <header><a class="logo" href="../index.html">YUAN'S STUDIO</a><nav><a href="../index.html#top" data-i18n="nav.home">首頁</a><span class="drop"><a href="../courses.html"><span data-i18n="nav.courses">課程</span><span class="caret">▾</span></a><span class="menu"><a href="../guitar-course.html" data-i18n="nav.guitar">吉他課程</a><a href="../ukulele-course.html" data-i18n="nav.ukulele">尤克里里課程</a></span></span><span class="drop"><a href="../materials.html"><span data-i18n="nav.materialsShort">課件</span><span class="caret">▾</span></a><span class="menu"><a href="../guitar-materials.html" data-i18n="mat.guitar.h">吉他課件</a><a href="../ukulele-materials.html" data-i18n="mat.uke.h">尤克里里課件</a></span></span><a href="../index.html#blog" data-i18n="nav.blog">Blog</a><a href="../students.html" data-i18n="nav.worksShort">學生作品</a><span class="drop"><a href="../index.html#software" class="sw-link active"><span data-i18n="nav.softwareShort">音樂軟件</span><span class="caret">▾</span></a><span class="menu"><a href="tuner.html" data-i18n="sw.tuner">調音器 Tuner</a><a href="metronome.html" data-i18n="sw.metro">節拍器</a></span></span><a href="../contact.html" data-i18n="nav.contactShort">聯絡</a><span class="lang-switch"><button type="button" class="lang-btn" aria-haspopup="true"><span data-i18n="nav.language">語言</span><span class="caret">▾</span></button><span class="lang-menu"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button><button type="button" data-lang="fr">Français</button><button type="button" data-lang="ja">日本語</button></span></span></nav></header>
 <section class="tool-cover tool-cover-tuner">
@@ -980,5 +1013,15 @@ html{scrollbar-gutter:stable}
     </script>
 </section>
 <footer data-i18n="footer">YUAN'S STUDIO</footer>
-<script src="../i18n.js?v=20261230z29"></script>
+<script src="../i18n.js?v=20261230z31"></script>
+
+<script>
+(function(){var sec=document.querySelector('.tool-cover');if(!sec)return;var fit=document.createElement('div');fit.className='tool-fit';var kids=[].slice.call(sec.children).filter(function(e){return e.tagName!=='SCRIPT'});kids.forEach(function(e){fit.appendChild(e)});sec.appendChild(fit);
+function apply(){fit.style.transform='none';fit.style.height='auto';var avail=sec.clientHeight-14;var h=fit.scrollHeight;var s=h>avail?avail/h:1;fit.style.transform='scale('+s+')';fit.style.height=(h*s)+'px';}
+var t;function later(){clearTimeout(t);t=setTimeout(apply,60)}
+window.addEventListener('resize',later);window.addEventListener('orientationchange',later);
+if(window.MutationObserver){new MutationObserver(later).observe(fit,{childList:true,subtree:true,characterData:true})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(apply);
+apply();setTimeout(apply,300);setTimeout(apply,1200);})();
+</script>
 </body></html>
