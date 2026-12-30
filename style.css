@@ -177,3 +177,11 @@ body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18
 .contact-card.done .hint{display:none}
 .contact-card.done .copied{display:inline}
 @media (max-width:900px){.contact-cards{grid-template-columns:1fr;padding:64px 7% 84px}}
+
+/* 吉他課件列表頁 */
+.cover.dim60::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.60)}
+.mat-level{display:flex;align-items:center;padding:96px 8%}
+.mat-level .cover-inner{max-width:1240px;margin:auto;width:100%}
+.mat-level h2{font-family:var(--font-serif);font-weight:900;font-size:clamp(1.9rem,3.4vw,2.7rem);color:#fff;text-align:left}
+.mat-level .btn{cursor:pointer}
+.sep-black{border:0;border-top:2px solid #000;margin:0}
