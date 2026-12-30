@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>寫真集 – 朝霧澪羽 × 韓藝琳</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230z62">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -46,13 +47,13 @@ body.leaving::after{opacity:1}
 .wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1)}
 .wrap.leaving .label{opacity:0;transition:opacity .55s ease}
 .wrap.leaving::after{opacity:0}
-body.leaving .title,body.leaving .back{opacity:0}
+body.leaving .title,body.leaving .back,body.leaving .wordmark{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
 /* 小字不顫：模糊只加在照片層，文字只淡出，不對含文字的容器套 filter/scale */
-.wrap.leaving .bg,.wrap.leaving .label,.wrap.leaving .panel,.wrap.leaving .cover,body.leaving .back,body.leaving .title{animation:none}
-</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
+.wrap.leaving .bg,.wrap.leaving .label,.wrap.leaving .panel,.wrap.leaving .cover,body.leaving .back,body.leaving .title,body.leaving .wordmark{animation:none}
+.wordmark{position:fixed;top:30px;right:24px;z-index:5;font-family:"Playfair Display",serif;font-weight:700;font-size:.85rem;letter-spacing:.3em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none;transition:opacity .55s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s backwards}@media(max-width:760px){.wordmark{top:28px;right:14px;font-size:.68rem;letter-spacing:.18em}}@media(prefers-reduced-motion:reduce){.wordmark{animation:none;transition:none}}</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
-<div class="title">寫真集</div>
+<div class="title">寫真集</div><div class="wordmark">YUAN'S STUDIO</div>
 <main class="wrap">
 <a class="cover miu" href="photobook-miu.html" aria-label="朝霧澪羽寫真">
 <span class="bg"></span><span class="shade"></span>
