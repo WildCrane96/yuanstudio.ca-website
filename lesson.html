@@ -152,8 +152,47 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
   .devices .field:nth-child(1),.devices .field:nth-child(2){grid-column:span 2}
   .devices .refresh{width:100%}
 }
+
+/* 動態（z87，與全站一致節奏）：左右進場、淡入上浮，不太快；文字只淡入不模糊不縮放 */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtFadeOut .45s ease both}
+::view-transition-new(root){animation:vtFadeIn .45s ease both}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+header{view-transition-name:site-header;animation:headIn .8s cubic-bezier(.22,.61,.36,1) both}
+::view-transition-old(site-header){animation:vtFadeOut .45s ease both}
+::view-transition-new(site-header){animation:vtFadeIn .45s ease both}
+@keyframes headIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes inLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes inRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+main h1{animation:fadeUp .9s cubic-bezier(.22,.61,.36,1) .08s both}
+main .sub{animation:fadeUp .9s cubic-bezier(.22,.61,.36,1) .18s both}
+.startpanel{animation:inLeft 1s cubic-bezier(.22,.61,.36,1) .24s both}
+.stage{animation:inRight 1s cubic-bezier(.22,.61,.36,1) .34s both}
+.status,.hint,.devnote{animation:fadeUp .9s cubic-bezier(.22,.61,.36,1) .46s both}
+.panel{animation:inLeft 1s cubic-bezier(.22,.61,.36,1) .52s both}
+/* 第一屏→通話：房間號行與通話按鈕順滑出現，按鈕逐個上浮 */
+.roomline.show{animation:fadeUp .7s cubic-bezier(.22,.61,.36,1) both}
+#callRow:not([hidden]) button{animation:fadeUp .65s cubic-bezier(.22,.61,.36,1) both}
+#callRow:not([hidden]) button:nth-child(2){animation-delay:.06s}
+#callRow:not([hidden]) button:nth-child(3){animation-delay:.12s}
+#callRow:not([hidden]) button:nth-child(4){animation-delay:.18s}
+#callRow:not([hidden]) button:nth-child(5){animation-delay:.24s}
+body.incall .stage{border-color:rgba(227,192,124,.75);box-shadow:0 24px 60px rgba(0,0,0,.48),0 0 0 1px rgba(227,192,124,.18),0 0 42px rgba(200,164,93,.14)}
+.stage{transition:border-color .8s ease,box-shadow .8s ease}
+/* 分屏/小窗互換平滑過渡（全屏除外） */
+.stage video:not(:fullscreen){transition:width .6s cubic-bezier(.22,.61,.36,1),height .6s cubic-bezier(.22,.61,.36,1),top .6s cubic-bezier(.22,.61,.36,1),left .6s cubic-bezier(.22,.61,.36,1),right .6s cubic-bezier(.22,.61,.36,1),bottom .6s cubic-bezier(.22,.61,.36,1),border-radius .6s ease}
+.fs-btn{transition:border-color .2s,background .2s,transform .15s,left .6s cubic-bezier(.22,.61,.36,1),right .6s cubic-bezier(.22,.61,.36,1),bottom .6s cubic-bezier(.22,.61,.36,1)}
+.quality{transition:background .25s,border-color .25s,padding .45s cubic-bezier(.22,.61,.36,1),border-radius .45s ease}
+.devnote.show{animation:fadeUp .6s cubic-bezier(.22,.61,.36,1) both}
+/* 離開頁面：與全站一致的化黑出場（文字只淡出） */
+body::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:400;transition:opacity .6s ease .05s}
+body.leaving::after{opacity:1}
+body.leaving header,body.leaving main{opacity:0;transition:opacity .55s ease}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-old(root),::view-transition-new(root),::view-transition-old(site-header),::view-transition-new(site-header){animation:none!important}
 }
 </style>
 </head>
@@ -746,7 +785,7 @@ function bindCall(c){
 }
 function startUI(){
   els.createBtn.disabled=true;els.joinBtn.disabled=true;els.roomInput.disabled=true;
-  els.callRow.hidden=false;
+  els.callRow.hidden=false;document.body.classList.add("incall");
 }
 function makePeer(id){
   return new Peer(id,{debug:0});
@@ -1141,11 +1180,20 @@ function cleanup(stopTracks){
   els.remote.srcObject=null;els.placeholder.style.display="";
   if(stopTracks&&localStream){localStream.getTracks().forEach(function(tr){tr.stop()});
     localStream=null;els.local.srcObject=null}
-  els.createBtn.disabled=false;els.joinBtn.disabled=false;els.roomInput.disabled=false;els.callRow.hidden=true;els.roomLine.classList.remove("show");setDevNote(null);
+  els.createBtn.disabled=false;els.joinBtn.disabled=false;els.roomInput.disabled=false;els.callRow.hidden=true;els.roomLine.classList.remove("show");document.body.classList.remove("incall");setDevNote(null);
 }
 els.hangBtn.addEventListener("click",function(){cleanup(true);setState("hung")});
 window.addEventListener("beforeunload",function(){cleanup(true)});
 
+document.querySelectorAll(".backhome,.logo").forEach(function(a){
+  a.addEventListener("click",function(ev){
+    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    ev.preventDefault();document.body.classList.add("leaving");
+    setTimeout(function(){location.href=a.href},680);
+  });
+});
+window.addEventListener("pageshow",function(){document.body.classList.remove("leaving")});
 applyLang();
 try{var qRoom=normalizeCode(new URLSearchParams(location.search).get("room"));els.roomInput.value=qRoom||FIXED_ROOM}catch(e){els.roomInput.value=FIXED_ROOM}
 if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)setDevNote("devInsecure");
