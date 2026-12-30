@@ -45,15 +45,17 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}.lb .nav{width:46px;height:46px}}
 /* 返回動態：只放大＋模糊封面照片層，底下小字只淡出、不跟著縮放/模糊，才不會顫 */
 .hero{position:relative;overflow:hidden;background:#0b0908}
-.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);will-change:transform,filter;backface-visibility:hidden}
-.hero>*{position:relative;z-index:1;transition:opacity .6s ease}
+.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;transform:scale(1.03);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
+@keyframes bgSettle{from{transform:scale(1.15)}to{transform:scale(1.03)}}
+.hero>*{position:relative;z-index:1;transition:opacity .55s ease;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}
+@keyframes rise{from{opacity:0}to{opacity:1}}
 .back,.back-home{transition:opacity .6s ease}
 .catbar,.grid,.other,footer{transition:opacity .6s ease}
 /* 返回：封面照片格內放大＋模糊同步，再化黑轉場；文字只淡出不顫 */
 body::after{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60;transition:opacity .6s ease .3s}
 body.returning::after{opacity:1}
-body.returning .hero::before{transform:scale(1.08);filter:blur(16px) brightness(1.07) saturate(1.06)}
-body.returning .hero>*,body.returning .back,body.returning .back-home,body.returning .catbar,body.returning .grid,body.returning .other,body.returning footer{opacity:0}
+body.returning .hero::before{animation:none;transform:scale(1.1);filter:blur(16px) brightness(1.07) saturate(1.06)}
+body.returning .hero>*{animation:none}body.returning .hero>*,body.returning .back,body.returning .back-home,body.returning .catbar,body.returning .grid,body.returning .other,body.returning footer{opacity:0}
 .back-home{left:auto;right:22px}
 
 /* 影編輯（照Space：寫真集＋影編輯，兩邊一致） */

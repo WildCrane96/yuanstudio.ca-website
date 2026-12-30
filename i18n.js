@@ -741,3 +741,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* materials-gate-clear: leaving materials area re-locks, dropdown direct entry needs password again */
 (function(){try{var p=location.pathname;var inMat=/\/(materials\.html|guitar-materials\.html|ukulele-materials\.html)$/.test(p)||/\/materials\/[^\/]+\.html$/.test(p);if(!inMat){sessionStorage.removeItem("yuanstudio-materials-unlocked-v3");localStorage.removeItem("yuanstudio-materials-unlocked-v3");}}catch(e){}})();
+
+/* 進出一致：音樂區「回主畫面」出場同寫真返回（放大模糊同步+化黑，950ms） */
+(function(){"use strict";if(typeof document==="undefined")return;
+function init(){var back=document.querySelector(".main-back");if(!back)return;var going=false;
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+back.addEventListener("click",function(e){
+if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||going||reduce)return;
+e.preventDefault();going=true;var href=back.getAttribute("href");
+document.body.classList.add("returning-main");
+setTimeout(function(){location.href=href;},950);});
+window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("returning-main");});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
