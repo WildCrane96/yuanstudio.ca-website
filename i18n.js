@@ -734,3 +734,6 @@ var off=(r.top+r.height/2-vh/2)/vh;var y=Math.max(-46,Math.min(46,off*-52));b.st
 function req(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
 window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",req);update();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+
+/* materials-gate-clear: leaving materials area re-locks, dropdown direct entry needs password again */
+(function(){try{var p=location.pathname;var inMat=/\/(materials\.html|guitar-materials\.html|ukulele-materials\.html)$/.test(p)||/\/materials\/[^\/]+\.html$/.test(p);if(!inMat){sessionStorage.removeItem("yuanstudio-materials-unlocked");localStorage.removeItem("yuanstudio-materials-unlocked");}}catch(e){}})();

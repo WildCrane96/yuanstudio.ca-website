@@ -1,6 +1,6 @@
 (function(){
 var KEY="yuanstudio-materials-unlocked";
-try{if(sessionStorage.getItem(KEY)==="1"||localStorage.getItem(KEY)==="1")return;}catch(e){}
+try{if(sessionStorage.getItem(KEY)==="1")return;}catch(e){}
 var T={
 zh:{h:"課件專區",p:"請輸入課件密碼，正確後即可進入。",ph:"請輸入密碼",btn:"進入課件",err:"密碼不正確，請再試一次。",back:"← 回首頁"},
 en:{h:"Course Materials",p:"Please enter the materials password to continue.",ph:"Enter password",btn:"Enter Materials",err:"Incorrect password. Please try again.",back:"← Back to Home"},
@@ -18,7 +18,7 @@ gate.innerHTML='<div class="gate-card"><p class="gate-kicker">YUAN\'S STUDIO</p>
 function mount(){document.body.appendChild(gate);document.body.style.overflow="hidden";
 var input=document.getElementById("gateInput");input.focus();
 function norm(v){return v.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^0-9]/g,"");}
-function unlock(){try{sessionStorage.setItem(KEY,"1");localStorage.setItem(KEY,"1");}catch(err){}
+function unlock(){try{sessionStorage.setItem(KEY,"1");localStorage.removeItem(KEY);}catch(err){}
 gate.style.transition="opacity .7s ease";gate.style.opacity="0";gate.style.pointerEvents="none";
 setTimeout(function(){gate.remove();document.body.style.overflow="";},720);}
 function attempt(){if(norm(input.value)==="4455"){unlock();return true;}
