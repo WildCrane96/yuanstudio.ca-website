@@ -598,3 +598,10 @@ body{animation:pageFadeIn .48s ease both}
 .post .date{margin-top:auto;padding-top:18px}
 .post .read{position:relative;z-index:6}
 @media(max-width:760px){#blog .grid{grid-template-columns:1fr}.post{min-height:0}}
+/* 首頁動態圖改好：平滑慢推近+光影掃過，不抖不跳 */
+.home .hero{min-height:calc(100svh - 66px)}
+.home .hero::after{inset:-4% 0;animation:heroDrift 34s ease-in-out infinite alternate;backface-visibility:hidden;transform:translate3d(0,0,0) scale(1.03)}
+@keyframes heroDrift{from{transform:translate3d(0,1.2%,0) scale(1.03)}to{transform:translate3d(0,-1.6%,0) scale(1.14)}}
+.home .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.72) 70%,rgba(13,12,10,.96))}
+.home .band::after{backface-visibility:hidden}
+@media (prefers-reduced-motion:reduce){.home .hero::after{animation:none;transform:none}}
