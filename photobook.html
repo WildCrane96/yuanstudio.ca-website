@@ -26,17 +26,17 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 @keyframes rise{from{opacity:0}to{opacity:1}}
 @media(max-width:760px){h1{font-size:1.55rem}.label{bottom:5%}.title{top:70px}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .38s ease both}
-::view-transition-new(root){animation:vtBlurIn .38s ease both}
+::view-transition-old(root){animation:vtBlurOut .3s ease both}
+::view-transition-new(root){animation:vtBlurIn .3s ease both}
 @keyframes vtBlurOut{to{opacity:0}}
 @keyframes vtBlurIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
 /* 雙封面不互轉：點誰誰的照片緩緩放大＋短模糊化開，不轉黑 */
-.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
-.wrap.leaving .cover.chosen .bg{transform:scale(1.16);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
+.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease}
+.wrap.leaving .cover.chosen .bg{transform:scale(1.16);transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease}
 .wrap.leaving .cover:not(.chosen) .bg{filter:blur(16px) brightness(.62) saturate(.8)}
-.wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
+.wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease}
 .wrap.leaving .label{opacity:0}
 body.leaving .title,body.leaving .back{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
@@ -62,7 +62,7 @@ panel.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving||reduce)return;
 e.preventDefault();leaving=true;var href=panel.getAttribute("href");
 panel.classList.add("chosen");wrap.classList.add("leaving");document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},700);
+setTimeout(function(){location.href=href;},500);
 });});
 window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving","return-zoom");document.body.classList.remove("leaving");document.querySelectorAll(".cover.chosen").forEach(function(c){c.classList.remove("chosen");});});
 })();
@@ -76,7 +76,7 @@ e.preventDefault();going=true;var href=back.getAttribute("href");
 var wrap=document.querySelector(".wrap");
 if(wrap)wrap.classList.add("leaving","return-zoom");
 document.body.classList.add("leaving");if(!wrap)document.body.classList.add("returning");
-setTimeout(function(){location.href=href;},700);
+setTimeout(function(){location.href=href;},500);
 });
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving","return-zoom");});
 })();

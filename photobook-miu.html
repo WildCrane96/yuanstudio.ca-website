@@ -22,8 +22,8 @@ footer{text-align:center;padding:28px;letter-spacing:.3em;color:rgba(255,255,255
 .lb button{position:absolute;top:20px;right:22px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:9px 18px;font-weight:900;cursor:pointer}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .38s ease both}
-::view-transition-new(root){animation:vtBlurIn .38s ease both}
+::view-transition-old(root){animation:vtBlurOut .3s ease both}
+::view-transition-new(root){animation:vtBlurIn .3s ease both}
 @keyframes vtBlurOut{to{opacity:0}}
 @keyframes vtBlurIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
@@ -45,7 +45,7 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}.lb .nav{width:46px;height:46px}}
 /* 返回動態：只放大＋模糊封面照片層，底下小字只淡出、不跟著縮放/模糊，才不會顫 */
 .hero{position:relative;overflow:hidden;background:#0b0908}
-.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease;will-change:transform,filter;backface-visibility:hidden}
+.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease;will-change:transform,filter;backface-visibility:hidden}
 .hero>*{position:relative;z-index:1;transition:opacity .45s ease}
 .back,.back-home{transition:opacity .45s ease}
 .catbar,.grid,.other,footer{transition:opacity .45s ease}
@@ -106,7 +106,7 @@ e.preventDefault();going=true;var href=back.getAttribute("href");
 var wrap=document.querySelector(".wrap");
 if(wrap)wrap.classList.add("leaving");
 document.body.classList.add("leaving");if(!wrap)document.body.classList.add("returning");
-setTimeout(function(){location.href=href;},700);
+setTimeout(function(){location.href=href;},500);
 });});
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
 })();
