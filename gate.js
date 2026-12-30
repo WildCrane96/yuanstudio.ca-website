@@ -1,5 +1,5 @@
 (function(){
-var KEY="yuanstudio-materials-unlocked-v2";
+var KEY="yuanstudio-materials-unlocked-v3";
 try{if(sessionStorage.getItem(KEY)==="1")return;}catch(e){}
 var T={
 zh:{h:"課件專區",p:"請輸入課件密碼，正確後即可進入。",ph:"請輸入密碼",btn:"進入課件",err:"密碼不正確，請再試一次。",back:"← 回首頁"},
@@ -21,10 +21,10 @@ function norm(v){return v.replace(/[０-９]/g,function(c){return String.fromCha
 function unlock(){try{sessionStorage.setItem(KEY,"1");localStorage.removeItem(KEY);}catch(err){}
 gate.style.transition="opacity .7s ease";gate.style.opacity="0";gate.style.pointerEvents="none";
 setTimeout(function(){gate.remove();document.body.style.overflow="";},720);}
-function attempt(){if(norm(input.value)==="445"){unlock();return true;}
+function attempt(){if(norm(input.value)==="4545"){unlock();return true;}
 document.getElementById("gateErr").textContent=t.err;gate.classList.remove("shake");void gate.offsetWidth;gate.classList.add("shake");input.select();return false;}
 document.getElementById("gateForm").addEventListener("submit",function(e){e.preventDefault();attempt();});
-input.addEventListener("input",function(){document.getElementById("gateErr").textContent="";if(norm(input.value)==="445")unlock();});
+input.addEventListener("input",function(){document.getElementById("gateErr").textContent="";if(norm(input.value)==="4545")unlock();});
 input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();attempt();}});}
 if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
 })();
