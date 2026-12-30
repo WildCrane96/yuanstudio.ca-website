@@ -72,7 +72,7 @@ html.lang-anim body>*:not(header):not(script){animation:pageLangFade .45s ease}
 .btn:hover{background:#fff;color:#111;transform:translateY(-2px)}
 #guitar{background-image:url("assets/guitar.svg");background-position:52% 47%}
 #ukulele{background-image:url("assets/ukulele.svg");background-position:52% 47%}
-#blog{background-image:url("assets/blog.svg");min-height:901px;display:flex;align-items:center}
+#blog{background-image:url("assets/blog.svg?v=20261230z89");min-height:901px;display:flex;align-items:center}
 #contact{background-image:url("assets/contact.svg");background-position:37% 34%;text-align:center}
 #students{background-image:url("assets/students-uhd.svg");background-position:center;padding:120px 8%}
 #software{background-image:url("assets/software-uhd.svg");background-position:center;padding:120px 8%}
@@ -269,7 +269,7 @@ article img{transition:transform .6s ease}
 .home .band>*{z-index:2}
 .home #guitar::after{background-image:url("assets/guitar.svg");background-position:52% 47%}
 .home #ukulele::after{background-image:url("assets/ukulele.svg");background-position:52% 47%}
-.home #blog::after{background-image:url("assets/blog.svg");background-position:center}
+.home #blog::after{background-image:url("assets/blog.svg?v=20261230z89");background-position:center}
 .home #students::after{background-image:url("assets/students-uhd.svg");background-position:center}
 .home #software::after{background-image:url("assets/software-uhd.svg");background-position:center}
 .home #contact::after{background-image:url("assets/contact.svg");background-position:37% 34%}
@@ -599,7 +599,7 @@ body{animation:pageFadeIn .45s ease both}
 .post h2 a::after{content:"";position:absolute;inset:0;z-index:5}
 .post p,.post .date{pointer-events:none}
 .post .read{position:relative;z-index:6;pointer-events:auto}
-.post:nth-child(6)::after,.home .post:nth-child(6)::after{background-image:url("assets/blog.svg")}
+.post:nth-child(6)::after,.home .post:nth-child(6)::after{background-image:url("assets/blog.svg?v=20261230z89")}
 /* blog: six cards, two neat columns, titles visible, whole card clickable via JS */
 #blog .grid{grid-template-columns:1fr 1fr;align-items:stretch}
 .post{cursor:pointer;display:flex;flex-direction:column;min-height:300px}
