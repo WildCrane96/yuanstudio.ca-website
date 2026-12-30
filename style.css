@@ -413,3 +413,19 @@ html.lang-anim body>*:not(header):not(script){animation:pageLangSoft .65s cubic-
   .reveal-on .gc-end-inner.rv .gc-end-h,.reveal-on .gc-end-inner.rv .gc-end-line,.reveal-on .gc-end-inner.rv .gc-end-btn{opacity:1;animation:none}
   .gc-end-line{width:min(210px,42vw)}
 }
+
+/* 下拉箭頭統一旋轉（15:29）：課程/課件/音樂軟件同語言箭頭 */
+header .drop>a{gap:5px}
+header .drop>a .caret{font-size:.75rem;line-height:1;transition:transform .3s ease}
+header .drop:hover>a .caret,header .drop:focus-within>a .caret{transform:rotate(180deg)}
+/* 聯絡三大窗口放大 + IG/YouTube 圖標（15:28，鏈接佔位待賬號） */
+.contact-cards{max-width:1320px;padding-bottom:56px}
+.contact-card{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.contact-social{text-align:center;padding:10px 6% 110px}
+.contact-social-label{font-family:var(--font-serif);font-weight:900;font-size:1.05rem;letter-spacing:.22em;color:#e8cf9e;margin:0 0 26px}
+.contact-social-row{display:flex;justify-content:center;gap:34px;flex-wrap:wrap}
+.social-icon{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:.95rem;letter-spacing:.08em;transition:color .25s,transform .25s}
+.social-icon svg{width:54px;height:54px;padding:13px;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;transition:border-color .25s,background .25s}
+.social-icon:hover{color:#e8cf9e;transform:translateY(-4px)}
+.social-icon:hover svg{border-color:#c9a15a;background:rgba(201,161,90,.14)}
+@media (prefers-reduced-motion:reduce){header .drop>a .caret,.social-icon{transition:none}.social-icon:hover{transform:none}}
