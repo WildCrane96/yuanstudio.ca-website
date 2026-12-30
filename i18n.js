@@ -14,7 +14,8 @@
       "nav.materials": "課件",
       "nav.blog": "Blog",
       "nav.contact": "與我聯絡",
-      "nav.home": "首頁", "nav.courses": "課程", "nav.works": "學生作品", "nav.software": "吉他軟件", "nav.contactShort": "聯絡", "common.more": "瞭解更多",
+      "nav.home": "首頁", "nav.courses": "課程", "nav.works": "學生作品", "nav.software": "吉他軟件", "nav.contactShort": "聯絡",
+      "nav.language": "語言", "common.more": "瞭解更多",
       "about": "關於",
       "hero.title": "WELCOME TO YUAN’S STUDIO",
       "hero.sub": "一個致力於吉他&尤克里里教學的個人工作室",
@@ -99,7 +100,8 @@
       "nav.materials": "Lesson Materials",
       "nav.blog": "Blog",
       "nav.contact": "Contact Me",
-      "nav.home": "Home", "nav.courses": "Courses", "nav.works": "Student Work", "nav.software": "Guitar Software", "nav.contactShort": "Contact", "common.more": "Learn More",
+      "nav.home": "Home", "nav.courses": "Courses", "nav.works": "Student Work", "nav.software": "Guitar Software", "nav.contactShort": "Contact",
+      "nav.language": "Language", "common.more": "Learn More",
       "about": "About",
       "hero.title": "WELCOME TO YUAN’S STUDIO",
       "hero.sub": "A personal studio devoted to teaching guitar & ukulele",
@@ -184,7 +186,8 @@
       "nav.materials": "Supports de cours",
       "nav.blog": "Blog",
       "nav.contact": "Me contacter",
-      "nav.home": "Accueil", "nav.courses": "Cours", "nav.works": "Travaux d'élèves", "nav.software": "Logiciels de guitare", "nav.contactShort": "Contact", "common.more": "En savoir plus",
+      "nav.home": "Accueil", "nav.courses": "Cours", "nav.works": "Travaux d'élèves", "nav.software": "Logiciels de guitare", "nav.contactShort": "Contact",
+      "nav.language": "Langue", "common.more": "En savoir plus",
       "about": "À propos",
       "hero.title": "BIENVENUE AU YUAN’S STUDIO",
       "hero.sub": "Un studio personnel dédié à l’enseignement de la guitare et du ukulélé",
@@ -269,7 +272,8 @@
       "nav.materials": "教材",
       "nav.blog": "ブログ",
       "nav.contact": "お問い合わせ",
-      "nav.home": "ホーム", "nav.courses": "レッスン", "nav.works": "生徒の作品", "nav.software": "ギターソフト", "nav.contactShort": "お問い合わせ", "common.more": "詳しく見る",
+      "nav.home": "ホーム", "nav.courses": "レッスン", "nav.works": "生徒の作品", "nav.software": "ギターソフト", "nav.contactShort": "お問い合わせ",
+      "nav.language": "言語", "common.more": "詳しく見る",
       "about": "について",
       "hero.title": "YUAN’S STUDIOへようこそ",
       "hero.sub": "ギターとウクレレの指導に力を注ぐ個人スタジオ",
@@ -360,7 +364,7 @@
       var key = el.getAttribute("data-i18n-alt");
       if (dict[key] !== undefined) el.setAttribute("alt", dict[key]);
     });
-    document.querySelectorAll(".lang-switch button").forEach(function (btn) {
+    document.querySelectorAll(".lang-switch button[data-lang]").forEach(function (btn) {
       var active = btn.getAttribute("data-lang") === lang;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
@@ -372,10 +376,20 @@
     var saved = null;
     try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     apply(saved && I18N[saved] ? saved : "zh");
-    document.querySelectorAll(".lang-switch button").forEach(function (btn) {
+    document.querySelectorAll(".lang-switch button[data-lang]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         apply(btn.getAttribute("data-lang"));
+        document.querySelectorAll(".lang-switch.open").forEach(function (w) { w.classList.remove("open"); });
       });
+    });
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        btn.parentElement.classList.toggle("open");
+      });
+    });
+    document.addEventListener("click", function () {
+      document.querySelectorAll(".lang-switch.open").forEach(function (w) { w.classList.remove("open"); });
     });
   }
 
