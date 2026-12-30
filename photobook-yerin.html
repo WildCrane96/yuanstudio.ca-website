@@ -52,10 +52,20 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 body.returning .hero::before{transform:scale(1.08);filter:blur(16px) brightness(1.07) saturate(1.06)}
 body.returning .hero>*,body.returning .back,body.returning .back-home,body.returning .catbar,body.returning .grid,body.returning .other,body.returning footer{opacity:0}
 .back-home{left:auto;right:22px}
+
+/* 影集（照Space：寫真集＋影集，兩邊一致） */
+.films{max-width:1500px;margin:0 auto;padding:10px clamp(16px,4vw,56px) 70px;text-align:center;transition:opacity .6s ease}
+body.returning .films{opacity:0}
+.films h2{font-weight:900;font-size:1.5rem;letter-spacing:.34em;margin:0 0 8px}
+.films .lede{color:rgba(255,255,255,.75);letter-spacing:.14em;margin:0 0 30px;font-weight:700}
+.film{max-width:420px;margin:0 auto;border:1px solid rgba(232,201,138,.3);background:#171310;box-shadow:0 18px 44px rgba(0,0,0,.45);overflow:hidden;text-align:left}
+.film video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#140d08;cursor:pointer}
+.film figcaption{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;font-weight:900;letter-spacing:.14em}
+.film figcaption span{color:rgba(255,255,255,.65);font-weight:700}
 </style></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
-<header class="hero"><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張</p><span class="line"></span><p class="intro">韓系的媚，藏在眼尾和淚痣裡。這裡收著藝琳的寫真：冬日、書咖、斑駁光影與各種角度，每一張都有她自己的故事。慢慢看，不用趕。</p></header>
-<nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="photobook-miu.html">朝霧澪羽</a></nav>
+<header class="hero"><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張 · 影集 1 支</p><span class="line"></span><p class="intro">韓系的媚，藏在眼尾和淚痣裡。這裡收著藝琳的寫真：冬日、書咖、斑駁光影與各種角度，每一張都有她自己的故事。慢慢看，不用趕。</p></header>
+<nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影集</a><a href="photobook-miu.html">朝霧澪羽</a></nav>
 <main class="grid" id="photos">
 <figure><img loading="lazy" src="assets/photo/yerin-01.svg?v=20261230z26" alt="咖啡桌旁抬頭"><figcaption>咖啡桌旁抬頭</figcaption></figure>
 <figure><img loading="lazy" src="assets/photo/yerin-02.svg?v=20261230z26" alt="石牆邊晨光特寫"><figcaption>石牆邊晨光特寫</figcaption></figure>
@@ -133,6 +143,7 @@ body.returning .hero>*,body.returning .back,body.returning .back-home,body.retur
 <figure><img loading="lazy" src="assets/photo/yerin-75.svg?v=20261230z26" alt="靠牆扶藍圍巾"><figcaption>靠牆扶藍圍巾</figcaption></figure>
 <figure><img loading="lazy" src="assets/photo/yerin-76.svg?v=20261230z26" alt="藍圍巾正面微笑"><figcaption>藍圍巾正面微笑</figcaption></figure>
 </main>
+<section class="films" id="films"><h2>影集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/yerin-film-poster.svg?v=20261230z49" data-film="assets/film/yerin-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-miu.html">去看朝霧澪羽的寫真 →</a><footer>YUAN'S STUDIO</footer>
 <div class="lb" id="lb"><button type="button" id="lbClose">關閉 ✕</button><button type="button" class="nav prev" id="lbPrev">‹</button><img id="lbImg" alt=""><button type="button" class="nav next" id="lbNext">›</button><p class="count" id="lbCount"></p></div>
 <script>
@@ -159,5 +170,12 @@ document.body.classList.add("leaving");if(!wrap)document.body.classList.add("ret
 setTimeout(function(){location.href=href;},750);
 });});
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
+})();
+</script>
+<script>
+(function(){
+var v=document.getElementById("filmVideo");if(!v)return;var loaded=false;
+function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src=v.getAttribute("data-film");s.onload=function(){v.src=window.__filmData;v.play();};document.body.appendChild(s);}
+v.addEventListener("click",function(){if(!v.src){load();}});
 })();
 </script></body></html>
