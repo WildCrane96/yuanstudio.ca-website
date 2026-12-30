@@ -114,7 +114,7 @@ figure img{height:auto}
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-24.svg?v=20261230z26" alt="陽光回眸特寫"><figcaption>陽光回眸特寫</figcaption></figure>
 <figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-25.svg?v=20261230z26" alt="陽光抱膝"><figcaption>陽光抱膝</figcaption></figure>
 </main>
-<section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/miu-film-poster.svg?v=20261230z49" data-film="assets/film/miu-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
+<section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="metadata" poster="assets/film/miu-film-poster.svg?v=20261230z49" src="assets/film/miu-film.mp4?v=20261230z98" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-yerin.html">去看韓藝琳的寫真 →</a><footer>YUAN'S STUDIO</footer>
 <div class="lb" id="lb"><button type="button" id="lbClose">關閉 ✕</button><button type="button" class="nav prev" id="lbPrev">‹</button><img id="lbImg" alt=""><button type="button" class="nav next" id="lbNext">›</button><p class="count" id="lbCount"></p></div>
 <script>
@@ -143,10 +143,4 @@ setTimeout(function(){location.href=href;},950);
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
 })();
 </script>
-<script>
-(function(){
-var v=document.getElementById("filmVideo");if(!v)return;var loaded=false;
-function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src=v.getAttribute("data-film");s.onload=function(){v.src=window.__filmData;v.play();};document.body.appendChild(s);}
-v.addEventListener("click",function(){if(!v.src){load();}});
-})();
-</script><script src="assets/music/player.js?v=20261230z61" defer></script></body></html>
+<script src="assets/music/player.js?v=20261230z61" defer></script></body></html>

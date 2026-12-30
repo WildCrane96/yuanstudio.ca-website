@@ -164,7 +164,7 @@ figure img{height:auto}
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-75.svg?v=20261230z26" alt="靠牆扶藍圍巾"><figcaption>靠牆扶藍圍巾</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-76.svg?v=20261230z26" alt="藍圍巾正面微笑"><figcaption>藍圍巾正面微笑</figcaption></figure>
 </main>
-<section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/yerin-film-poster.svg?v=20261230z49" data-film="assets/film/yerin-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
+<section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="metadata" poster="assets/film/yerin-film-poster.svg?v=20261230z49" src="assets/film/yerin-film.mp4?v=20261230z98" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-miu.html">去看朝霧澪羽的寫真 →</a><footer>YUAN'S STUDIO</footer>
 <div class="lb" id="lb"><button type="button" id="lbClose">關閉 ✕</button><button type="button" class="nav prev" id="lbPrev">‹</button><img id="lbImg" alt=""><button type="button" class="nav next" id="lbNext">›</button><p class="count" id="lbCount"></p></div>
 <script>
@@ -193,10 +193,4 @@ setTimeout(function(){location.href=href;},950);
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
 })();
 </script>
-<script>
-(function(){
-var v=document.getElementById("filmVideo");if(!v)return;var loaded=false;
-function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src=v.getAttribute("data-film");s.onload=function(){v.src=window.__filmData;v.play();};document.body.appendChild(s);}
-v.addEventListener("click",function(){if(!v.src){load();}});
-})();
-</script><script src="assets/music/player.js?v=20261230z61" defer></script></body></html>
+<script src="assets/music/player.js?v=20261230z61" defer></script></body></html>
