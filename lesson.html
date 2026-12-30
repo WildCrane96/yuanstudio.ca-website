@@ -179,7 +179,7 @@ defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English",
 devAudioOnly:"沒開到攝像頭，先用聲音連。房間號照常可用；檢查攝像頭有沒有接好、瀏覽器有沒有允許。",
 devVideoOnly:"沒開到麥克風，先用畫面連。房間號照常可用；檢查麥克風有沒有接好、瀏覽器有沒有允許。",
 devNone:"攝像頭和麥克風都沒開到（可能被瀏覽器擋了，或設備沒接好）。房間號照常可用、照常能連上；請在瀏覽器地址欄旁允許攝像頭和麥克風，允許後刷新本頁重新開房間。",
-qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qNone:"未連接",
+qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",
 devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
@@ -201,7 +201,7 @@ defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文",
 devAudioOnly:"Camera didn't start — connecting with audio only. The room code still works; check the camera is plugged in and allowed in the browser.",
 devVideoOnly:"Microphone didn't start — connecting with video only. The room code still works; check the microphone is plugged in and allowed in the browser.",
 devNone:"Camera and microphone didn't start (browser may have blocked them, or devices aren't connected). The room code still works and you can still connect; allow camera/mic in the browser's site permissions, then reload and create the room again.",
-qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qNone:"not connected",
+qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",
 devInsecure:"Not https, so camera/mic can't start — but the room and code still work. Open this page via https to use the camera."}
 };
 var lang=(localStorage.getItem("yuanstudio-lang")==="en")?"en":"zh";
@@ -282,10 +282,31 @@ function setDevNote(key){
   if(key){els.devNote.textContent=t(key);els.devNote.classList.add("show")}
   else{els.devNote.textContent="";els.devNote.classList.remove("show")}
 }
+function maximizeTrack(track){
+  try{
+    if(!track||track.kind!=="video"||!track.getCapabilities||!track.applyConstraints||track._maxed)return;
+    track._maxed=true;
+    var caps=track.getCapabilities()||{};
+    var q=QUALITY[quality]||QUALITY["1080"];
+    var portrait=window.innerHeight>window.innerWidth;
+    var tw=portrait?q.h:q.w, th=portrait?q.w:q.h;
+    var cw=caps.width&&caps.width.max, ch=caps.height&&caps.height.max;
+    var cf=caps.frameRate&&caps.frameRate.max;
+    var want={};
+    if(cw)want.width={ideal:Math.min(cw,tw)};
+    if(ch)want.height={ideal:Math.min(ch,th)};
+    if(cf)want.frameRate={ideal:Math.min(cf,60)};
+    if(!Object.keys(want).length)return;
+    track.applyConstraints(want).catch(function(){
+      var w2={}; if(want.width)w2.width=want.width; if(want.height)w2.height=want.height;
+      if(Object.keys(w2).length)track.applyConstraints(w2).catch(function(){});
+    });
+  }catch(e){}
+}
 function adoptStream(s){
   var old=localStream;localStream=s;els.local.srcObject=s;
   s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
-  s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff});
+  s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff;maximizeTrack(tr)});
   if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
   refreshDevices();
   if(call&&call.peerConnection){
@@ -451,6 +472,13 @@ function updateQuality(){
     var st=vt.getSettings();
     lines.push(t("qLocal")+" "+fmtRes(st.width,st.height)+(st.frameRate?" \u00b7 "+Math.round(st.frameRate)+"fps":""));
   }else lines.push(t("qLocal")+" —");
+  if(vt&&vt.getCapabilities){
+    try{
+      var caps=vt.getCapabilities()||{};
+      var cw=caps.width&&caps.width.max, ch=caps.height&&caps.height.max, cf=caps.frameRate&&caps.frameRate.max;
+      if(cw&&ch)lines.push(t("qCap")+" "+fmtRes(cw,ch)+(cf?" \u00b7 "+Math.round(cf)+"fps":""));
+    }catch(e){}
+  }
   var rw=els.remote.videoWidth,rh=els.remote.videoHeight;
   if(!(call&&call.peerConnection)){lines.push(t("qRemote")+" "+t("qNone"));lines.push(t("qAudio")+" "+t("qNone"));els.qBody.textContent=lines.join("\n");return}
   call.peerConnection.getStats().then(function(report){
