@@ -689,3 +689,8 @@ body.returning-main .hero>*,body.returning-main .course-inner,body.returning-mai
  header nav>a,header .drop>a,.lang-btn{font-size:14px;padding:10px 4px}
  .split-page .course-inner h2{font-size:1.45rem}
 }
+
+/* 手機版取消返回按鈕 z64：只在手機寬度隱藏「回主畫面」膠囊，桌面版保留 */
+@media (max-width:760px){
+ header>a.main-back{display:none}
+}
