@@ -321,3 +321,10 @@ html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
 #materials-ukulele .mat-inner{transition-delay:.15s}
 @media (max-width:760px){.mat-split{grid-template-columns:1fr}.mat-cover{min-height:78vw}}
 @media (prefers-reduced-motion:reduce){.mat-cover::after{transition:none}.mat-cover:hover::after{transform:none}}
+
+/* 課程區拉寬全寬大氣（15:14） */
+.home #guitar,.home #ukulele{padding:110px 3.5%;min-height:72vh;display:flex;align-items:center}
+.home #guitar .cols,.home #ukulele .cols{max-width:1720px;width:100%;grid-template-columns:30% 1fr;gap:40px 90px}
+.home #guitar h2,.home #ukulele h2{font-size:clamp(2.4rem,4vw,3.6rem)}
+.home #guitar .body p,.home #ukulele .body p{font-size:1.14rem;line-height:2.05}
+@media(max-width:760px){.home #guitar,.home #ukulele{padding:84px 6%;min-height:0}.home #guitar .cols,.home #ukulele .cols{grid-template-columns:1fr;gap:26px}}
