@@ -496,8 +496,20 @@
   var HTML_LANG = { zh: "zh-Hant", en: "en", fr: "fr", ja: "ja" };
   var STORAGE_KEY = "yuanstudio-lang";
 
-  function apply(lang) {
+  var currentLang = null;
+  var animTimer = null;
+  function apply(lang, animate) {
     if (!I18N[lang]) lang = "zh";
+    var changed = currentLang !== null && currentLang !== lang;
+    currentLang = lang;
+    if (animate && changed && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      var root = document.documentElement;
+      root.classList.remove("lang-anim");
+      void root.offsetWidth;
+      root.classList.add("lang-anim");
+      clearTimeout(animTimer);
+      animTimer = setTimeout(function () { root.classList.remove("lang-anim"); }, 550);
+    }
     var dict = I18N[lang];
     document.documentElement.lang = HTML_LANG[lang];
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
@@ -526,7 +538,7 @@
     apply(saved && I18N[saved] ? saved : "zh");
     document.querySelectorAll(".lang-switch button[data-lang]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        apply(btn.getAttribute("data-lang"));
+        apply(btn.getAttribute("data-lang"), true);
         document.querySelectorAll(".lang-switch.open").forEach(function (w) { w.classList.remove("open"); });
       });
     });
