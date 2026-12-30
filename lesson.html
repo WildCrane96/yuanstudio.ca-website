@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>視訊 · YUAN'S STUDIO</title>
+<title>雲端課堂 · YUAN'S STUDIO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -160,7 +160,7 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
   <button class="langbtn" id="langBtn" type="button">English</button>
 </header>
 <main>
-  <h1 data-i18n="title">視訊</h1>
+  <h1 data-i18n="title">雲端課堂</h1>
   <p class="sub" data-i18n="sub">一對一線上課 · 點連結即可加入，不用註冊帳號</p>
 
   <div class="startpanel" id="startPanel">
@@ -226,7 +226,7 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
 (function(){
 "use strict";
 var I18N={
-zh:{title:"視訊",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
+zh:{title:"雲端課堂",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
 roomCode:"房間號",orStudent:"學生在下面輸入房間號",copy:"複製連結",copied:"已複製",create:"老師開房間",join:"學生加入",roomPh:"6位房間號",
 mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",shareScreen:"共享屏幕",stopShare:"停止共享",shareUnsupported:"此設備不支持共享屏幕，請用電腦共享。",shareDenied:"共享屏幕已取消，或被瀏覽器擋住。",shareNoAudio:"未共享聲音，共享時勾選「同時分享標籤頁音頻」即可帶聲音。",shareAudioOn:"正在共享聲音，連同麥克風一起發出；建議戴耳機避免回聲。",shareAudioFail:"共享聲音沒啟動起來，請點一下頁面任意處，或停止共享後重新共享並勾選「同時分享標籤頁音頻」。",
 musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",devices:"設備",refreshDevices:"刷新設備",backCam:"後置鏡頭",frontCam:"前置鏡頭",
@@ -245,7 +245,7 @@ stNoRoom:"請輸入6位房間號",stInsecure:"目前不是 https，攝像頭無�
 defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English",
 qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",qShareLevel:"共享聲音電平",qSilent:"無聲",qMic:"麥克風",qMicOn:"開",qMicMuted:"已靜音（對方聽不到你說話）",qSendAudio:"發送音頻",qMix:"混音（音樂+麥克風）",qMicOnly:"麥克風",qMicLevel:"麥克風電平",qSendVideo:"發送視頻",qScreen:"屏幕",qCamera:"攝像頭",qNoneTrack:"無",shareStoppedNoCam:"已停止共享；目前沒開到攝像頭，對方看不到你的畫面。接好攝像頭後會自動嘗試開啟，也可以點「刷新設備」。",
 fsRemote:"對方畫面全屏",fsLocal:"自己畫面全屏",fsUnsupported:"此設備不支持全屏"},
-en:{title:"Video Call",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
+en:{title:"Cloud Classroom",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
 mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",shareNoAudio:"No audio shared — tick \u201cAlso share tab audio\u201d when sharing to include sound.",shareAudioOn:"Sharing audio together with your microphone; headphones recommended to avoid echo.",shareAudioFail:"Shared audio failed to start — click anywhere on the page, or stop and share again with \u201cAlso share tab audio\u201d ticked.",
 musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",devices:"Devices",refreshDevices:"Refresh devices",backCam:"Rear camera",frontCam:"Front camera",
@@ -261,11 +261,13 @@ stNoPeer:"Can't reach the signaling service",hintNoPeer:"Check your network and 
 stRoomGone:"Room not found",hintRoomGone:"The teacher may not have opened the room yet, or the code is wrong. Check the link and retry.",
 stRoomTaken:"Room code taken, trying another…",
 stNoRoom:"Please enter the 6-digit room code",stInsecure:"Not https — camera can't start",hintInsecure:"Open this page via its https address (e.g. the github.io address).",
-defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文",
+defaultCam:"Camera",defaultMic:"Microphone",langBtn:"Français",
 qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",qShareLevel:"Shared audio level",qSilent:"silent",qMic:"Mic",qMicOn:"on",qMicMuted:"muted (they can't hear you)",qSendAudio:"Sending audio",qMix:"mix (music+mic)",qMicOnly:"mic",qMicLevel:"Mic level",qSendVideo:"Sending video",qScreen:"screen",qCamera:"camera",qNoneTrack:"none",shareStoppedNoCam:"Sharing stopped; no camera is on, so they can't see you. Plug in a camera and it will try to start automatically, or tap Refresh devices.",
-fsRemote:"Fullscreen: other side",fsLocal:"Fullscreen: my video",fsUnsupported:"Fullscreen is not supported on this device"}
+fsRemote:"Fullscreen: other side",fsLocal:"Fullscreen: my video",fsUnsupported:"Fullscreen is not supported on this device"},
+fr:{title:"Classe en ligne",sub:"Cours en ligne individuel · rejoignez par lien, sans compte",placeholder:"La vidéo de l'autre personne apparaîtra ici",roomCode:"Code de la salle",orStudent:"Les élèves saisissent le code ci-dessous",copy:"Copier le lien",copied:"Copié",create:"Professeur : créer la salle",join:"Élève : rejoindre",roomPh:"Code à 6 chiffres",mute:"Couper le micro",unmute:"Réactiver le micro",layoutSplit:"Vue partagée",layoutPip:"Image dans l'image",camOff:"Couper la caméra",camOn:"Activer la caméra",hang:"Raccrocher",shareScreen:"Partager l'écran",stopShare:"Arrêter le partage",shareUnsupported:"Cet appareil ne prend pas en charge le partage d'écran — utilisez un ordinateur.",shareDenied:"Partage d'écran annulé ou bloqué par le navigateur.",shareNoAudio:"Aucun son partagé — cochez « Partager aussi l'audio de l'onglet » pour inclure le son.",shareAudioOn:"Audio partagé avec votre micro ; casque recommandé pour éviter l'écho.",shareAudioFail:"L'audio partagé n'a pas démarré — cliquez n'importe où sur la page, ou arrêtez puis partagez à nouveau en cochant « Partager aussi l'audio de l'onglet ».",musicMode:"Mode musique (réduction de bruit désactivée, guitare claire)",colorFix:"Correction d'image (moins délavée)",camera:"Caméra",mic:"Microphone",qualitySel:"Qualité",devices:"Appareils",refreshDevices:"Actualiser les appareils",backCam:"Caméra arrière",frontCam:"Caméra avant",httpsNote:"La caméra nécessite https. Si elle ne démarre pas, ouvrez cette page via son adresse https.",stIdle:"Pas encore commencé",hintIdle:"Le professeur touche le gros bouton, donne le code à 6 chiffres à l'élève ; l'élève le saisit et touche rejoindre.",stPreview:"Caméra activée",hintPreview:"Vérifiez votre image et vos appareils, puis créez ou rejoignez une salle.",stCreating:"Création de la salle…",stWaiting:"Salle ouverte, en attente de l'autre personne",hintWaiting:"Donnez le code à 6 chiffres à votre élève ; il le saisit sur cette page et touche rejoindre. Ou copiez le lien.",stJoining:"Connexion à la salle…",stConnecting:"Connexion…",stConnected:"Connecté — le cours peut commencer",hintConnected:"Gardez le mode musique activé en jouant pour que la réduction de bruit n'étouffe pas la guitare.",stLeft:"L'autre personne est partie",hintLeft:"Attendez son retour, ou raccrochez et créez une nouvelle salle.",stHung:"Appel terminé",hintHung:"Créez ou rejoignez une salle quand vous voulez.",stDenied:"Autorisation caméra / micro refusée",hintDenied:"Autorisez la caméra et le micro dans les paramètres du site du navigateur, puis rechargez cette page.",stNoPeer:"Service de signalisation injoignable",hintNoPeer:"Vérifiez votre réseau et rechargez cette page.",stRoomGone:"Salle introuvable",hintRoomGone:"Le professeur n'a peut-être pas encore ouvert la salle, ou le code est incorrect. Vérifiez le lien et réessayez.",stRoomTaken:"Code déjà pris, essai d'un autre…",stNoRoom:"Veuillez saisir le code à 6 chiffres",stInsecure:"Pas en https — la caméra ne peut pas démarrer",hintInsecure:"Ouvrez cette page via son adresse https (par ex. l'adresse github.io).",defaultCam:"Caméra",defaultMic:"Microphone",langBtn:"日本語",qTitle:"Qualité (toucher pour masquer)",qLocal:"Capture locale",qRemote:"Réception",qSend:"Envoi",qAudio:"Audio reçu",qCap:"Max appareil",qNone:"non connecté",qShareLevel:"Niveau audio partagé",qSilent:"silencieux",qMic:"Micro",qMicOn:"activé",qMicMuted:"coupé (on ne vous entend pas)",qSendAudio:"Audio envoyé",qMix:"mixage (musique+micro)",qMicOnly:"micro",qMicLevel:"Niveau micro",qSendVideo:"Vidéo envoyée",qScreen:"écran",qCamera:"caméra",qNoneTrack:"aucune",shareStoppedNoCam:"Partage arrêté ; aucune caméra n'est activée, on ne vous voit pas. Branchez une caméra, elle tentera de démarrer automatiquement, ou touchez Actualiser les appareils.",fsRemote:"Plein écran : autre personne",fsLocal:"Plein écran : ma vidéo",fsUnsupported:"Le plein écran n'est pas pris en charge sur cet appareil"},
+ja:{title:"オンライン教室",sub:"マンツーマンのオンライン授業 · リンクで参加、アカウント不要",placeholder:"相手の映像がここに表示されます",roomCode:"ルーム番号",orStudent:"生徒は下にルーム番号を入力",copy:"リンクをコピー",copied:"コピーしました",create:"先生：ルームを作成",join:"生徒：参加する",roomPh:"6桁のルーム番号",mute:"ミュート",unmute:"ミュート解除",layoutSplit:"分割表示",layoutPip:"ピクチャー・イン・ピクチャー",camOff:"カメラをオフ",camOn:"カメラをオン",hang:"通話を終了",shareScreen:"画面を共有",stopShare:"共有を停止",shareUnsupported:"この端末は画面共有に対応していません。パソコンで共有してください。",shareDenied:"画面共有がキャンセルされたか、ブラウザにブロックされました。",shareNoAudio:"音声が共有されていません。共有時に「タブの音声も共有する」にチェックすると音も送れます。",shareAudioOn:"マイクと一緒に音声を共有中です。エコー防止のためヘッドホンをおすすめします。",shareAudioFail:"共有音声が開始できませんでした。ページのどこかをクリックするか、共有を止めて「タブの音声も共有する」にチェックして再共有してください。",musicMode:"音楽モード（ノイズ除去オフ、ギターの音が消えません）",colorFix:"画質補正（白っぽさを軽減）",camera:"カメラ",mic:"マイク",qualitySel:"画質",devices:"デバイス",refreshDevices:"デバイスを更新",backCam:"背面カメラ",frontCam:"前面カメラ",httpsNote:"カメラには https が必要です。起動しない場合は https のアドレスでこのページを開いてください。",stIdle:"まだ開始していません",hintIdle:"先生は上の大きなボタンを押してルームを作成し、6桁の番号を生徒に伝えてください。生徒は番号を入力して参加を押します。",stPreview:"カメラがオンになりました",hintPreview:"映像とデバイスを確認してから、ルームを作成または参加してください。",stCreating:"ルームを作成中…",stWaiting:"ルームを開きました。相手の参加を待っています",hintWaiting:"6桁のルーム番号を生徒に伝えてください。同じページで番号を入力して参加を押すとつながります。リンクをコピーして送ることもできます。",stJoining:"ルームに参加中…",stConnecting:"接続中…",stConnected:"接続しました。授業を始められます",hintConnected:"演奏前に「音楽モード」がオンか確認してください。ノイズ除去でギターの音が消えなくなります。",stLeft:"相手が退出しました",hintLeft:"相手の再参加を待つか、通話を終了して新しいルームを作成してください。",stHung:"通話を終了しました",hintHung:"必要なときに、もう一度ルームを作成または参加してください。",stDenied:"カメラ／マイクの許可が拒否されました",hintDenied:"ブラウザのサイト権限でカメラとマイクを許可してから、このページを再読み込みしてください。",stNoPeer:"シグナリングサービスに接続できません",hintNoPeer:"ネットワークを確認して、このページを再読み込みしてください。",stRoomGone:"ルームが見つかりません",hintRoomGone:"先生がまだルームを開いていないか、番号が間違っている可能性があります。リンクを確認して再試行してください。",stRoomTaken:"ルーム番号が使用中です。別の番号に変更中…",stNoRoom:"6桁のルーム番号を入力してください",stInsecure:"https ではないため、カメラを起動できません",hintInsecure:"https のアドレス（例：github.io のアドレス）でこのページを開いてください。",defaultCam:"カメラ",defaultMic:"マイク",langBtn:"中文",qTitle:"画質（タップで閉じる）",qLocal:"ローカル取得",qRemote:"相手から受信",qSend:"送信中",qAudio:"受信音声",qCap:"デバイス上限",qNone:"未接続",qShareLevel:"共有音声レベル",qSilent:"無音",qMic:"マイク",qMicOn:"オン",qMicMuted:"ミュート中（相手に声が届きません）",qSendAudio:"送信音声",qMix:"ミックス（音楽＋マイク）",qMicOnly:"マイク",qMicLevel:"マイクレベル",qSendVideo:"送信映像",qScreen:"画面",qCamera:"カメラ",qNoneTrack:"なし",shareStoppedNoCam:"共有を停止しました。カメラがオンになっていないため、相手に映像が見えません。カメラを接続すると自動で起動を試みます。「デバイスを更新」を押すこともできます。",fsRemote:"全画面：相手の映像",fsLocal:"全画面：自分の映像",fsUnsupported:"この端末は全画面に対応していません"}
 };
-var lang=(localStorage.getItem("yuanstudio-lang")==="en")?"en":"zh";
+var lang=localStorage.getItem("yuanstudio-lang");if(["zh","en","fr","ja"].indexOf(lang)<0)lang="zh";
 var $=function(id){return document.getElementById(id)};
 var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("local"),remote:$("remote"),
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
@@ -283,7 +285,7 @@ var quality="1080";
 
 function t(k){return I18N[lang][k]||k}
 function applyLang(){
-  document.documentElement.lang=(lang==="en")?"en":"zh-Hant";
+  document.documentElement.lang=(lang==="zh")?"zh-Hant":lang;
   document.querySelectorAll("[data-i18n]").forEach(function(n){n.textContent=t(n.getAttribute("data-i18n"))});
   els.roomInput.placeholder=t("roomPh");els.langBtn.textContent=t("langBtn");
   els.muteBtn.textContent=muted?t("unmute"):t("mute");
@@ -297,7 +299,7 @@ function applyLang(){
   refreshDevices();
 }
 els.langBtn.addEventListener("click",function(){
-  lang=(lang==="en")?"zh":"en";localStorage.setItem("yuanstudio-lang",lang);applyLang();
+  var order=["zh","en","fr","ja"];lang=order[(order.indexOf(lang)+1)%order.length];localStorage.setItem("yuanstudio-lang",lang);applyLang();
 });
 function setState(s,keep){
   state=s;
@@ -662,7 +664,7 @@ function updateQuality(){
     else aLine+="—";
     var rat=els.remote.srcObject&&els.remote.srcObject.getAudioTracks&&els.remote.srcObject.getAudioTracks()[0];
     var ch=rat&&rat.getSettings?rat.getSettings().channelCount:null;
-    if(ch)aLine+=" \u00b7 "+ch+(lang==="en"?"ch":"聲道");
+    if(ch)aLine+=" \u00b7 "+ch+(lang==="zh"?"聲道":lang==="ja"?"ch":"canaux");
     if(inboundAudio&&codecs[inboundAudio.codecId])aLine+=" \u00b7 "+codecs[inboundAudio.codecId].replace("audio/","");
     lines.push(aLine);
     lines.push(sendStateText());
