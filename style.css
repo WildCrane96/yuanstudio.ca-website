@@ -588,3 +588,13 @@ body{animation:pageFadeIn .48s ease both}
 .post p,.post .date{pointer-events:none}
 .post .read{position:relative;z-index:6;pointer-events:auto}
 .post:nth-child(6)::after,.home .post:nth-child(6)::after{background-image:url("assets/blog.svg")}
+/* blog: six cards, two neat columns, titles visible, whole card clickable via JS */
+#blog .grid{grid-template-columns:1fr 1fr;align-items:stretch}
+.post{cursor:pointer;display:flex;flex-direction:column;min-height:300px}
+.post:nth-child(5){grid-column:span 1}
+.post h2{position:relative!important;z-index:6}
+.post h2 a::after{content:none!important}
+.post p,.post .date{pointer-events:auto;position:relative;z-index:6}
+.post .date{margin-top:auto;padding-top:18px}
+.post .read{position:relative;z-index:6}
+@media(max-width:760px){#blog .grid{grid-template-columns:1fr}.post{min-height:0}}
