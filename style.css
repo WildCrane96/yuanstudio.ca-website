@@ -68,7 +68,6 @@ header nav .lang-btn{min-width:6.6em}
 .btn:hover{background:#fff;color:#111;transform:translateY(-2px)}
 #guitar{background-image:url("assets/guitar.svg");background-position:52% 47%}
 #ukulele{background-image:url("assets/ukulele.svg");background-position:52% 47%}
-#materials{background-image:url("assets/materials.svg")}
 #blog{background-image:url("assets/blog.svg");min-height:901px;display:flex;align-items:center}
 #contact{background-image:url("assets/contact.svg");background-position:37% 34%;text-align:center}
 #students{background-image:url("assets/knowing-guitar.svg");background-position:center;padding:120px 8%}
@@ -267,7 +266,6 @@ header nav>a,header .drop>a{transition:color .25s}
 .home .band>*{z-index:2}
 .home #guitar::after{background-image:url("assets/guitar.svg");background-position:52% 47%}
 .home #ukulele::after{background-image:url("assets/ukulele.svg");background-position:52% 47%}
-.home #materials::after{background-image:url("assets/materials.svg");background-position:center}
 .home #blog::after{background-image:url("assets/blog.svg");background-position:center}
 .home #students::after{background-image:url("assets/knowing-guitar.svg");background-position:center}
 .home #software::after{background-image:url("assets/gc-hero-uhd.svg");background-position:center}
@@ -308,3 +306,18 @@ html.reveal-on body.home .rv.done{transition:transform .5s cubic-bezier(.22,.61,
 html.reveal-on body.home .post.rv.in:hover{transform:translateY(-9px) scale(1.012)}
 html.reveal-on body.home .tool-card.rv.in:hover{transform:translateY(-8px)}
 html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
+
+/* 首頁課件兩欄 cover（原站 layout-grid：各 50vw、dim70、標題居中） */
+.mat-split{display:grid;grid-template-columns:1fr 1fr}
+.mat-cover{position:relative;min-height:50vw;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.mat-cover::after{content:"";position:absolute;inset:-4% 0;z-index:0;background-size:cover;background-repeat:no-repeat;transition:transform 1.1s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.mat-cover:hover::after{transform:scale(1.05)}
+.mat-cover::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.70)}
+#materials-guitar::after{background-image:url("assets/mat-guitar.svg");background-position:50% 62%}
+#materials-ukulele::after{background-image:url("assets/mat-uke.svg");background-position:49% 100%}
+.mat-inner{position:relative;z-index:2;padding:40px 24px}
+.mat-inner h2{font-family:var(--font-serif);font-weight:900;font-size:clamp(1.7rem,2.6vw,2.2rem);line-height:1.24;color:#fff;margin:0}
+.mat-inner .btn{margin-top:26px}
+#materials-ukulele .mat-inner{transition-delay:.15s}
+@media (max-width:760px){.mat-split{grid-template-columns:1fr}.mat-cover{min-height:78vw}}
+@media (prefers-reduced-motion:reduce){.mat-cover::after{transition:none}.mat-cover:hover::after{transform:none}}
