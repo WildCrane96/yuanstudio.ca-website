@@ -23,6 +23,9 @@ h1{font-weight:900;font-size:clamp(26px,4vw,38px);margin:6px 0 4px;text-align:ce
 .stage{position:relative;width:100%;aspect-ratio:16/9;background:#161310;border:1px solid var(--gold-dim);border-radius:14px;overflow:hidden}
 .stage video#remote{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#161310}
 .stage.correct video{filter:contrast(1.05) saturate(1.10) brightness(0.99)}
+.stage.sharing-local video#local{transform:none}
+.stage.correct.sharing-local video#local{filter:none}
+.stage.correct.sharing-remote video#remote{filter:none}
 .stage video#local{position:absolute;right:12px;bottom:12px;width:26%;max-width:220px;aspect-ratio:16/10;object-fit:contain;border-radius:10px;border:1px solid var(--gold-dim);transform:scaleX(-1);background:#000;z-index:3}
 .stage.split video#remote{width:50%}
 .stage.split video#local{left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0}
@@ -134,6 +137,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
       <button id="muteBtn" type="button" aria-pressed="false" data-i18n="mute">靜音</button>
       <button id="camBtn" type="button" aria-pressed="false" data-i18n="camOff">關攝像頭</button>
       <button id="layoutBtn" type="button" aria-pressed="false" data-i18n="layoutSplit">分屏</button>
+      <button id="shareBtn" type="button" aria-pressed="false" data-i18n="shareScreen">共享屏幕</button>
       <button class="danger" id="hangBtn" type="button" data-i18n="hang">掛斷</button>
     </div>
 
@@ -163,7 +167,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
 var I18N={
 zh:{title:"視頻上課",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
 roomCode:"房間號",orStudent:"學生在下面輸入房間號",copy:"複製連結",copied:"已複製",create:"老師開房間",join:"學生加入",roomPh:"6位房間號",
-mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",
+mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",shareScreen:"共享屏幕",stopShare:"停止共享",shareUnsupported:"此設備不支持共享屏幕，請用電腦共享。",shareDenied:"共享屏幕已取消，或被瀏覽器擋住。",
 musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",devices:"設備",refreshDevices:"刷新設備",backCam:"後置鏡頭",frontCam:"前置鏡頭",
 httpsNote:"攝像頭需要 https 才能開啟；若打不開，請用 https 地址進入本頁。",
 stIdle:"尚未開始",hintIdle:"老師點上面的大按鈕開房間，把6位房間號告訴學生；學生輸入號碼點「學生加入」。",
@@ -185,7 +189,7 @@ qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSen
 devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
-mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",
+mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",
 musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",devices:"Devices",refreshDevices:"Refresh devices",backCam:"Rear camera",frontCam:"Front camera",
 httpsNote:"Camera requires https. If it won't start, open this page via its https address.",
 stIdle:"Not started",hintIdle:"Teacher taps the big button, tells the student the 6-digit code; student enters it and taps join.",
@@ -211,9 +215,10 @@ var $=function(id){return document.getElementById(id)};
 var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("local"),remote:$("remote"),
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
-callRow:$("callRow"),layoutBtn:$("layoutBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
+callRow:$("callRow"),layoutBtn:$("layoutBtn"),shareBtn:$("shareBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
 musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
+var sharing=false,screenStream=null,screenTrack=null;var SHARE_BITRATE=6000000;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
 
@@ -225,6 +230,7 @@ function applyLang(){
   els.muteBtn.textContent=muted?t("unmute"):t("mute");
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   els.layoutBtn.textContent=splitView?t("layoutPip"):t("layoutSplit");
+  els.shareBtn.textContent=sharing?t("stopShare"):t("shareScreen");
   setState(state,true);
   if(devNoteKey)els.devNote.textContent=t(devNoteKey);
   if(els.qTitle)updateQuality();
@@ -325,7 +331,7 @@ function maximizeTrack(track){
   }catch(e){}
 }
 function adoptStream(s){
-  var old=localStream;localStream=s;els.local.srcObject=s;
+  var old=localStream;localStream=s;els.local.srcObject=(sharing&&screenStream)?screenStream:s;
   s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
   s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff;maximizeTrack(tr)});
   if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
@@ -333,6 +339,7 @@ function adoptStream(s){
   if(call&&call.peerConnection){
     var senders=call.peerConnection.getSenders();
     s.getTracks().forEach(function(track){
+      if(sharing&&track.kind==="video")return;
       var sender=senders.filter(function(x){return x.track&&x.track.kind===track.kind})[0];
       if(sender&&sender.replaceTrack)sender.replaceTrack(track).then(boostBitrate).catch(function(){});
       else if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,s)}catch(e){}}
@@ -476,7 +483,7 @@ function boostBitrate(){
       var p=sender.getParameters();
       if(!p.encodings||!p.encodings.length)p.encodings=[{}];
       p.encodings.forEach(function(enc){
-        enc.maxBitrate=(QUALITY[quality]||QUALITY["1080"]).bitrate;enc.maxFramerate=30;enc.scaleResolutionDownBy=1;
+        enc.maxBitrate=sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate;enc.maxFramerate=30;enc.scaleResolutionDownBy=1;
       });
       try{p.degradationPreference="maintain-resolution"}catch(e){}
       sender.setParameters(p).catch(function(){});
@@ -488,12 +495,12 @@ function fmtRes(w,h){return (w&&h)?(w+"\u00d7"+h):"—"}
 function updateQuality(){
   els.qTitle.textContent=t("qTitle");
   var lines=[];
-  var vt=localStream&&localStream.getVideoTracks()[0];
+  var vt=(sharing&&screenTrack)?screenTrack:(localStream&&localStream.getVideoTracks()[0]);
   if(vt&&vt.getSettings){
     var st=vt.getSettings();
     lines.push(t("qLocal")+" "+fmtRes(st.width,st.height)+(st.frameRate?" \u00b7 "+Math.round(st.frameRate)+"fps":""));
   }else lines.push(t("qLocal")+" —");
-  if(vt&&vt.getCapabilities){
+  if(vt&&vt.getCapabilities&&!sharing){
     try{
       var caps=vt.getCapabilities()||{};
       var cw=caps.width&&caps.width.max, ch=caps.height&&caps.height.max, cf=caps.frameRate&&caps.frameRate.max;
@@ -501,6 +508,9 @@ function updateQuality(){
     }catch(e){}
   }
   var rw=els.remote.videoWidth,rh=els.remote.videoHeight;
+  try{var rvt=els.remote.srcObject&&els.remote.srcObject.getVideoTracks&&els.remote.srcObject.getVideoTracks()[0];
+  var rds=rvt&&rvt.getSettings?rvt.getSettings().displaySurface:null;
+  els.stage.classList.toggle("sharing-remote",!!rds);}catch(e){}
   if(!(call&&call.peerConnection)){lines.push(t("qRemote")+" "+t("qNone"));lines.push(t("qAudio")+" "+t("qNone"));els.qBody.textContent=lines.join("\n");return}
   call.peerConnection.getStats().then(function(report){
     var inbound=null,outbound=null,inboundAudio=null,codecs={};
@@ -544,6 +554,7 @@ els.quality.addEventListener("click",function(){els.quality.classList.toggle("cl
 setInterval(updateQuality,1000);
 function bindCall(c){
   call=c;setState("connecting");
+  if(sharing&&screenTrack)replaceVideoSender(screenTrack);
   boostBitrate();
   if(c.peerConnection&&c.peerConnection.addEventListener){
     c.peerConnection.addEventListener("iceconnectionstatechange",boostBitrate);
@@ -611,6 +622,44 @@ els.camBtn.addEventListener("click",function(){
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   if(localStream)localStream.getVideoTracks().forEach(function(tr){tr.enabled=!camOff});
 });
+function replaceVideoSender(track){
+  if(!call||!call.peerConnection||!track)return Promise.resolve();
+  var senders=call.peerConnection.getSenders?call.peerConnection.getSenders():[];
+  var sender=senders.filter(function(x){return x.track&&x.track.kind==="video"})[0];
+  if(sender&&sender.replaceTrack)return sender.replaceTrack(track).then(boostBitrate).catch(function(){});
+  if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,screenStream||localStream)}catch(e){}}
+  boostBitrate();return Promise.resolve();
+}
+function updateShareUI(){
+  els.shareBtn.textContent=sharing?t("stopShare"):t("shareScreen");
+  els.shareBtn.setAttribute("aria-pressed",String(sharing));
+  els.stage.classList.toggle("sharing-local",sharing);
+}
+function stopShare(){
+  if(!sharing&&!screenTrack)return;
+  var tr=screenTrack;sharing=false;screenTrack=null;screenStream=null;
+  if(tr){tr.onended=null;try{tr.stop()}catch(e){}}
+  els.local.srcObject=localStream;
+  var cam=localStream&&localStream.getVideoTracks()[0];
+  if(cam)cam.enabled=!camOff;
+  updateShareUI();
+  if(cam)replaceVideoSender(cam);else boostBitrate();
+}
+function startShare(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){setDevNote("shareUnsupported");return}
+  navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false})
+  .then(function(s){
+    screenStream=s;screenTrack=s.getVideoTracks()[0];
+    if(!screenTrack){s.getTracks().forEach(function(x){x.stop()});screenStream=null;return}
+    try{screenTrack.contentHint="detail"}catch(e){}
+    sharing=true;setDevNote(null);
+    els.local.srcObject=s;
+    screenTrack.onended=function(){stopShare()};
+    updateShareUI();
+    replaceVideoSender(screenTrack);
+  }).catch(function(){setDevNote("shareDenied")});
+}
+els.shareBtn.addEventListener("click",function(){if(sharing)stopShare();else startShare()});
 els.layoutBtn.addEventListener("click",function(){
   splitView=!splitView;
   els.stage.classList.toggle("split",splitView);
@@ -625,6 +674,8 @@ function toggleSwap(){
 els.local.addEventListener("click",toggleSwap);
 els.remote.addEventListener("click",function(){if(swapped)toggleSwap()});
 function cleanup(stopTracks){
+  if(sharing||screenTrack){var str=screenTrack;sharing=false;screenTrack=null;screenStream=null;
+    if(str){str.onended=null;try{str.stop()}catch(e){}}updateShareUI()}
   if(call){try{call.close()}catch(e){}call=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
   els.remote.srcObject=null;els.placeholder.style.display="";
