@@ -65,86 +65,97 @@ body.returning .films{opacity:0}
 .film video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#140d08;cursor:pointer}
 .film figcaption{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;font-weight:900;letter-spacing:.14em}
 .film figcaption span{color:rgba(255,255,255,.65);font-weight:700}
+
+/* 自查修：錨點平滑+不被分類欄擋、手機分類欄不擠、燈箱淡入不啪彈 */
+html{scroll-behavior:smooth}
+#photos,#films{scroll-margin-top:76px}
+figure img{height:auto}
+.lb{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.lb.open{display:flex;opacity:1;visibility:visible}
+.lb img{animation:lbIn .5s cubic-bezier(.22,.61,.36,1)}
+@keyframes lbIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:560px){.catbar{gap:8px;padding:12px 8px}.catbar a{padding:8px 14px;letter-spacing:.12em;font-size:.92rem}.back,.back-home{top:14px;padding:8px 13px;font-size:.9rem}.back{left:12px}.back-home{right:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lb,.lb img{transition:none;animation:none}}
 </style></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
 <header class="hero"><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張 · 影編輯 1 支</p><span class="line"></span><p class="intro">韓系的媚，藏在眼尾和淚痣裡。這裡收著藝琳的寫真：冬日、書咖、斑駁光影與各種角度，每一張都有她自己的故事。慢慢看，不用趕。</p></header>
 <nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影編輯</a><a href="photobook-miu.html">朝霧澪羽</a></nav>
 <main class="grid" id="photos">
-<figure><img loading="lazy" src="assets/photo/yerin-01.svg?v=20261230z26" alt="咖啡桌旁抬頭"><figcaption>咖啡桌旁抬頭</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-02.svg?v=20261230z26" alt="石牆邊晨光特寫"><figcaption>石牆邊晨光特寫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-03.svg?v=20261230z26" alt="藍圍巾靠石牆"><figcaption>藍圍巾靠石牆</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-04.svg?v=20261230z26" alt="低頭看小花"><figcaption>低頭看小花</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-05.svg?v=20261230z26" alt="冬日小巷側身回眸"><figcaption>冬日小巷側身回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-06.svg?v=20261230z26" alt="小巷回眸扶圍巾"><figcaption>小巷回眸扶圍巾</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-07.svg?v=20261230z26" alt="石牆小路回眸"><figcaption>石牆小路回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-08.svg?v=20261230z26" alt="陽光裡的藍圍巾特寫"><figcaption>陽光裡的藍圍巾特寫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-09.svg?v=20261230z26" alt="牆邊整理藍圍巾"><figcaption>牆邊整理藍圍巾</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-10.svg?v=20261230z26" alt="冬日陽光側臉"><figcaption>冬日陽光側臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-11.svg?v=20261230z26" alt="閉眼感受陽光"><figcaption>閉眼感受陽光</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-12.svg?v=20261230z26" alt="石牆下看野花"><figcaption>石牆下看野花</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-13.svg?v=20261230z26" alt="書咖裡翻書抬頭"><figcaption>書咖裡翻書抬頭</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-14.svg?v=20261230z26" alt="雙手捧著熱咖啡"><figcaption>雙手捧著熱咖啡</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-15.svg?v=20261230z26" alt="窗邊書桌閱讀"><figcaption>窗邊書桌閱讀</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-16.svg?v=20261230z26" alt="書咖托腮微笑"><figcaption>書咖托腮微笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-17.svg?v=20261230z26" alt="抱著書回頭"><figcaption>抱著書回頭</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-18.svg?v=20261230z26" alt="窗邊撥髮"><figcaption>窗邊撥髮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-19.svg?v=20261230z26" alt="書堆旁閉眼休息"><figcaption>書堆旁閉眼休息</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-20.svg?v=20261230z26" alt="書咖深處讀書"><figcaption>書咖深處讀書</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-21.svg?v=20261230z26" alt="斑駁光影特寫"><figcaption>斑駁光影特寫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-22.svg?v=20261230z26" alt="藍圍巾與綠意"><figcaption>藍圍巾與綠意</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-23.svg?v=20261230z26" alt="咖啡館窗邊回眸"><figcaption>咖啡館窗邊回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-24.svg?v=20261230z26" alt="街邊藍圍巾回眸"><figcaption>街邊藍圍巾回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-25.svg?v=20261230z26" alt="陽台綠植旁"><figcaption>陽台綠植旁</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-26.svg?v=20261230z26" alt="樹影下的微笑"><figcaption>樹影下的微笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-27.svg?v=20261230z26" alt="白牆光影特寫"><figcaption>白牆光影特寫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-28.svg?v=20261230z26" alt="書店門口回眸"><figcaption>書店門口回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-29.svg?v=20261230z26" alt="粉玫瑰花牆"><figcaption>粉玫瑰花牆</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-30.svg?v=20261230z26" alt="櫻花樹下"><figcaption>櫻花樹下</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-31.svg?v=20261230z26" alt="草莓蛋糕與粉色飲品"><figcaption>草莓蛋糕與粉色飲品</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-32.svg?v=20261230z26" alt="草原落日"><figcaption>草原落日</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-33.svg?v=20261230z26" alt="老街晨光"><figcaption>老街晨光</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-34.svg?v=20261230z26" alt="窗邊捧書"><figcaption>窗邊捧書</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-35.svg?v=20261230z26" alt="夜幕街燈下"><figcaption>夜幕街燈下</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-36.svg?v=20261230z26" alt="石牆邊藍圍巾"><figcaption>石牆邊藍圍巾</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-37.svg?v=20261230z26" alt="海邊撥髮"><figcaption>海邊撥髮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-38.svg?v=20261230z26" alt="白牆邊淺藍襯衫"><figcaption>白牆邊淺藍襯衫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-39.svg?v=20261230z26" alt="公園草地"><figcaption>公園草地</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-40.svg?v=20261230z26" alt="便利店門口捧咖啡"><figcaption>便利店門口捧咖啡</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-41.svg?v=20261230z26" alt="藍天仰拍"><figcaption>藍天仰拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-42.svg?v=20261230z26" alt="咖啡館窗邊側臉"><figcaption>咖啡館窗邊側臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-44.svg?v=20261230z26" alt="樹下陽光仰臉"><figcaption>樹下陽光仰臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-45.svg?v=20261230z26" alt="陽光灑落臉龐特寫"><figcaption>陽光灑落臉龐特寫</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-46.svg?v=20261230z26" alt="林蔭小路遠景"><figcaption>林蔭小路遠景</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-47.svg?v=20261230z26" alt="俯拍撫髮微笑"><figcaption>俯拍撫髮微笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-48.svg?v=20261230z26" alt="書架前捧書俯拍"><figcaption>書架前捧書俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-49.svg?v=20261230z26" alt="樹影下俯拍"><figcaption>樹影下俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-50.svg?v=20261230z26" alt="窗台邊俯拍"><figcaption>窗台邊俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-51.svg?v=20261230z26" alt="長椅邊俯拍"><figcaption>長椅邊俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-52.svg?v=20261230z26" alt="石階上回眸俯拍"><figcaption>石階上回眸俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-53.svg?v=20261230z26" alt="草莓蛋糕旁俯拍"><figcaption>草莓蛋糕旁俯拍</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-54.svg?v=20261230z26" alt="露台俯瞰小鎮"><figcaption>露台俯瞰小鎮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-55.svg?v=20261230z26" alt="咖啡桌邊大笑"><figcaption>咖啡桌邊大笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-56.svg?v=20261230z26" alt="俯拍嘟嘴"><figcaption>俯拍嘟嘴</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-57.svg?v=20261230z26" alt="粉衣眨眼"><figcaption>粉衣眨眼</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-58.svg?v=20261230z26" alt="驚訝抬頭"><figcaption>驚訝抬頭</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-59.svg?v=20261230z26" alt="窗邊低頭淺笑"><figcaption>窗邊低頭淺笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-60.svg?v=20261230z26" alt="粉衣剪刀手"><figcaption>粉衣剪刀手</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-61.svg?v=20261230z26" alt="暗光冷臉"><figcaption>暗光冷臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-62.svg?v=20261230z26" alt="草地閉眼仰臉"><figcaption>草地閉眼仰臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-63.svg?v=20261230z26" alt="紗簾邊光影"><figcaption>紗簾邊光影</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-64.svg?v=20261230z26" alt="窗邊回眸長髮"><figcaption>窗邊回眸長髮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-65.svg?v=20261230z26" alt="綠葉間微笑"><figcaption>綠葉間微笑</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-66.svg?v=20261230z26" alt="灰衣咖啡館托腮"><figcaption>灰衣咖啡館托腮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-67.svg?v=20261230z26" alt="落日海港側臉"><figcaption>落日海港側臉</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-68.svg?v=20261230z26" alt="黑衣窗邊"><figcaption>黑衣窗邊</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-69.svg?v=20261230z26" alt="逆光側臉長髮"><figcaption>逆光側臉長髮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-70.svg?v=20261230z26" alt="陽光下回眸"><figcaption>陽光下回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-71.svg?v=20261230z26" alt="黃昏街燈回眸"><figcaption>黃昏街燈回眸</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-72.svg?v=20261230z26" alt="書咖蛋糕與書"><figcaption>書咖蛋糕與書</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-73.svg?v=20261230z26" alt="冰咖啡旁托腮"><figcaption>冰咖啡旁托腮</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-74.svg?v=20261230z26" alt="低頭拈小花"><figcaption>低頭拈小花</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-75.svg?v=20261230z26" alt="靠牆扶藍圍巾"><figcaption>靠牆扶藍圍巾</figcaption></figure>
-<figure><img loading="lazy" src="assets/photo/yerin-76.svg?v=20261230z26" alt="藍圍巾正面微笑"><figcaption>藍圍巾正面微笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-01.svg?v=20261230z26" alt="咖啡桌旁抬頭"><figcaption>咖啡桌旁抬頭</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-02.svg?v=20261230z26" alt="石牆邊晨光特寫"><figcaption>石牆邊晨光特寫</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-03.svg?v=20261230z26" alt="藍圍巾靠石牆"><figcaption>藍圍巾靠石牆</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-04.svg?v=20261230z26" alt="低頭看小花"><figcaption>低頭看小花</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-05.svg?v=20261230z26" alt="冬日小巷側身回眸"><figcaption>冬日小巷側身回眸</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-06.svg?v=20261230z26" alt="小巷回眸扶圍巾"><figcaption>小巷回眸扶圍巾</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-07.svg?v=20261230z26" alt="石牆小路回眸"><figcaption>石牆小路回眸</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-08.svg?v=20261230z26" alt="陽光裡的藍圍巾特寫"><figcaption>陽光裡的藍圍巾特寫</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-09.svg?v=20261230z26" alt="牆邊整理藍圍巾"><figcaption>牆邊整理藍圍巾</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-10.svg?v=20261230z26" alt="冬日陽光側臉"><figcaption>冬日陽光側臉</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-11.svg?v=20261230z26" alt="閉眼感受陽光"><figcaption>閉眼感受陽光</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-12.svg?v=20261230z26" alt="石牆下看野花"><figcaption>石牆下看野花</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-13.svg?v=20261230z26" alt="書咖裡翻書抬頭"><figcaption>書咖裡翻書抬頭</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-14.svg?v=20261230z26" alt="雙手捧著熱咖啡"><figcaption>雙手捧著熱咖啡</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-15.svg?v=20261230z26" alt="窗邊書桌閱讀"><figcaption>窗邊書桌閱讀</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-16.svg?v=20261230z26" alt="書咖托腮微笑"><figcaption>書咖托腮微笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-17.svg?v=20261230z26" alt="抱著書回頭"><figcaption>抱著書回頭</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-18.svg?v=20261230z26" alt="窗邊撥髮"><figcaption>窗邊撥髮</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-19.svg?v=20261230z26" alt="書堆旁閉眼休息"><figcaption>書堆旁閉眼休息</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-20.svg?v=20261230z26" alt="書咖深處讀書"><figcaption>書咖深處讀書</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-21.svg?v=20261230z26" alt="斑駁光影特寫"><figcaption>斑駁光影特寫</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-22.svg?v=20261230z26" alt="藍圍巾與綠意"><figcaption>藍圍巾與綠意</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-23.svg?v=20261230z26" alt="咖啡館窗邊回眸"><figcaption>咖啡館窗邊回眸</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-24.svg?v=20261230z26" alt="街邊藍圍巾回眸"><figcaption>街邊藍圍巾回眸</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-25.svg?v=20261230z26" alt="陽台綠植旁"><figcaption>陽台綠植旁</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-26.svg?v=20261230z26" alt="樹影下的微笑"><figcaption>樹影下的微笑</figcaption></figure>
+<figure><img width="960" height="1200" loading="lazy" src="assets/photo/yerin-27.svg?v=20261230z26" alt="白牆光影特寫"><figcaption>白牆光影特寫</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-28.svg?v=20261230z26" alt="書店門口回眸"><figcaption>書店門口回眸</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-29.svg?v=20261230z26" alt="粉玫瑰花牆"><figcaption>粉玫瑰花牆</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-30.svg?v=20261230z26" alt="櫻花樹下"><figcaption>櫻花樹下</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-31.svg?v=20261230z26" alt="草莓蛋糕與粉色飲品"><figcaption>草莓蛋糕與粉色飲品</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-32.svg?v=20261230z26" alt="草原落日"><figcaption>草原落日</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-33.svg?v=20261230z26" alt="老街晨光"><figcaption>老街晨光</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-34.svg?v=20261230z26" alt="窗邊捧書"><figcaption>窗邊捧書</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-35.svg?v=20261230z26" alt="夜幕街燈下"><figcaption>夜幕街燈下</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-36.svg?v=20261230z26" alt="石牆邊藍圍巾"><figcaption>石牆邊藍圍巾</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-37.svg?v=20261230z26" alt="海邊撥髮"><figcaption>海邊撥髮</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-38.svg?v=20261230z26" alt="白牆邊淺藍襯衫"><figcaption>白牆邊淺藍襯衫</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-39.svg?v=20261230z26" alt="公園草地"><figcaption>公園草地</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-40.svg?v=20261230z26" alt="便利店門口捧咖啡"><figcaption>便利店門口捧咖啡</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-41.svg?v=20261230z26" alt="藍天仰拍"><figcaption>藍天仰拍</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-42.svg?v=20261230z26" alt="咖啡館窗邊側臉"><figcaption>咖啡館窗邊側臉</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-44.svg?v=20261230z26" alt="樹下陽光仰臉"><figcaption>樹下陽光仰臉</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-45.svg?v=20261230z26" alt="陽光灑落臉龐特寫"><figcaption>陽光灑落臉龐特寫</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-46.svg?v=20261230z26" alt="林蔭小路遠景"><figcaption>林蔭小路遠景</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-47.svg?v=20261230z26" alt="俯拍撫髮微笑"><figcaption>俯拍撫髮微笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-48.svg?v=20261230z26" alt="書架前捧書俯拍"><figcaption>書架前捧書俯拍</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-49.svg?v=20261230z26" alt="樹影下俯拍"><figcaption>樹影下俯拍</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-50.svg?v=20261230z26" alt="窗台邊俯拍"><figcaption>窗台邊俯拍</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-51.svg?v=20261230z26" alt="長椅邊俯拍"><figcaption>長椅邊俯拍</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-52.svg?v=20261230z26" alt="石階上回眸俯拍"><figcaption>石階上回眸俯拍</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-53.svg?v=20261230z26" alt="草莓蛋糕旁俯拍"><figcaption>草莓蛋糕旁俯拍</figcaption></figure>
+<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-54.svg?v=20261230z26" alt="露台俯瞰小鎮"><figcaption>露台俯瞰小鎮</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-55.svg?v=20261230z26" alt="咖啡桌邊大笑"><figcaption>咖啡桌邊大笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-56.svg?v=20261230z26" alt="俯拍嘟嘴"><figcaption>俯拍嘟嘴</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-57.svg?v=20261230z26" alt="粉衣眨眼"><figcaption>粉衣眨眼</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-58.svg?v=20261230z26" alt="驚訝抬頭"><figcaption>驚訝抬頭</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-59.svg?v=20261230z26" alt="窗邊低頭淺笑"><figcaption>窗邊低頭淺笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-60.svg?v=20261230z26" alt="粉衣剪刀手"><figcaption>粉衣剪刀手</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-61.svg?v=20261230z26" alt="暗光冷臉"><figcaption>暗光冷臉</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-62.svg?v=20261230z26" alt="草地閉眼仰臉"><figcaption>草地閉眼仰臉</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-63.svg?v=20261230z26" alt="紗簾邊光影"><figcaption>紗簾邊光影</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-64.svg?v=20261230z26" alt="窗邊回眸長髮"><figcaption>窗邊回眸長髮</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-65.svg?v=20261230z26" alt="綠葉間微笑"><figcaption>綠葉間微笑</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-66.svg?v=20261230z26" alt="灰衣咖啡館托腮"><figcaption>灰衣咖啡館托腮</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-67.svg?v=20261230z26" alt="落日海港側臉"><figcaption>落日海港側臉</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-68.svg?v=20261230z26" alt="黑衣窗邊"><figcaption>黑衣窗邊</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-69.svg?v=20261230z26" alt="逆光側臉長髮"><figcaption>逆光側臉長髮</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-70.svg?v=20261230z26" alt="陽光下回眸"><figcaption>陽光下回眸</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-71.svg?v=20261230z26" alt="黃昏街燈回眸"><figcaption>黃昏街燈回眸</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-72.svg?v=20261230z26" alt="書咖蛋糕與書"><figcaption>書咖蛋糕與書</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-73.svg?v=20261230z26" alt="冰咖啡旁托腮"><figcaption>冰咖啡旁托腮</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-74.svg?v=20261230z26" alt="低頭拈小花"><figcaption>低頭拈小花</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-75.svg?v=20261230z26" alt="靠牆扶藍圍巾"><figcaption>靠牆扶藍圍巾</figcaption></figure>
+<figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-76.svg?v=20261230z26" alt="藍圍巾正面微笑"><figcaption>藍圍巾正面微笑</figcaption></figure>
 </main>
 <section class="films" id="films"><h2>影編輯</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/yerin-film-poster.svg?v=20261230z49" data-film="assets/film/yerin-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-miu.html">去看朝霧澪羽的寫真 →</a><footer>YUAN'S STUDIO</footer>
@@ -152,7 +163,7 @@ body.returning .films{opacity:0}
 <script>
 var lb=document.getElementById("lb"),img=document.getElementById("lbImg"),count=document.getElementById("lbCount");
 var imgs=[].slice.call(document.querySelectorAll("figure img")),cur=0;
-function show(i){cur=(i+imgs.length)%imgs.length;img.src=imgs[cur].src;count.textContent=imgs[cur].alt||"";}
+function show(i){img.style.animation="none";void img.offsetWidth;img.style.animation="";cur=(i+imgs.length)%imgs.length;img.src=imgs[cur].src;count.textContent=imgs[cur].alt||"";}
 imgs.forEach(function(el,i){el.addEventListener("click",function(){show(i);lb.classList.add("open");});});
 function close(){lb.classList.remove("open");img.removeAttribute("src");}
 document.getElementById("lbClose").addEventListener("click",close);

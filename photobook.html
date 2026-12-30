@@ -8,7 +8,7 @@
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
 .wrap{display:flex;height:100dvh}
 .cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff}
-.bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease;will-change:transform,filter;backface-visibility:hidden}
+.bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease;will-change:transform;backface-visibility:hidden}
 .cover:hover .bg{transform:scale(1.09)}
 .miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z26');background-position:50% 28%}
 .yerin .bg{background-image:url('assets/entrance-yerin.svg?v=20261230z41');background-position:50% 30%}
@@ -43,6 +43,7 @@ body.leaving::after{opacity:1}
 body.leaving .title,body.leaving .back{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
 /* 小字不顫：模糊只加在照片層，文字只淡出，不對含文字的容器套 filter/scale */
+.wrap.leaving .bg,.wrap.leaving .label,.wrap.leaving .panel,.wrap.leaving .cover{animation:none}
 </style></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div>
