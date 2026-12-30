@@ -33,3 +33,8 @@ body.leaving .music-player,body.returning .music-player{opacity:0!important;poin
 /* z109 手機：播放器小方塊，只有播放箭頭，點按播放/暫停、按住可拖動懸浮，不擋名字 */
 @media(max-width:760px){.music-player{width:54px;height:54px;padding:5px;border-radius:16px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}.music-player .mp-meta,.music-player .mp-icon,.music-player .mp-progress,.music-player .mp-more{display:none!important}.music-player .mp-row{justify-content:center}.music-player .mp-play{width:44px;height:44px;font-size:1.05rem}.music-player.mp-dragging{transition:none;cursor:grabbing;box-shadow:0 24px 54px rgba(0,0,0,.65)}}
 @media(prefers-reduced-motion:reduce){.music-player{animation:none;transition:none}.music-player.resume .mp-play{animation:none}.mp-more{transition:none}}
+
+/* z111：圖標全部居中——箭頭改SVG（包圍盒正中）、圓在方塊正中（原54方塊padding後剩42、圓44溢出偏位） */
+.mp-play{padding:0;line-height:0}
+.mp-play svg{display:block;width:18px;height:18px;margin:auto;flex:0 0 auto}
+@media(max-width:760px){.music-player{box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center}.music-player .mp-row{width:100%;height:100%;align-items:center;justify-content:center;gap:0}.music-player .mp-play{box-sizing:border-box;width:42px;height:42px;margin:0}}

@@ -13,7 +13,7 @@
   box.setAttribute("aria-label", "音樂播放器");
   box.innerHTML =
     '<div class="mp-row">' +
-      '<button type="button" class="mp-play" aria-label="播放">▶</button>' +
+      '<button type="button" class="mp-play" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5,5 6.5,19 17.5,12" fill="currentColor"/></svg></button>' +
       '<div class="mp-meta"><div class="mp-title">Meditation Impromptu 01</div>' +
       '<div class="mp-sub">Kevin MacLeod · 鋼琴</div></div>' +
       '<button type="button" class="mp-icon mp-loop" aria-label="循環播放" title="循環播放">↻</button>' +
@@ -78,7 +78,7 @@
   }
   function setPlayingUI() {
     var playing = !audio.paused && !audio.ended;
-    playBtn.textContent = playing ? "❚❚" : "▶";
+    playBtn.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5,5 6.5,19 17.5,12" fill="currentColor"/></svg>';
     playBtn.setAttribute("aria-label", playing ? "暫停" : "播放");
     if (playing) { box.classList.remove("resume"); sub.textContent = "Kevin MacLeod · 鋼琴"; }
   }
