@@ -138,3 +138,41 @@ article li{margin:8px 0}
 .red{color:#f93131;font-weight:700}
 .media-text.light td{border-color:rgba(0,0,0,.3);color:#111}
 @media (max-width:860px){.levels{grid-template-columns:1fr}.media-text{grid-template-columns:1fr}.media-text.reverse .mt-media{order:-1}.mt-content h2{font-size:34px}}
+
+/* Blog 文章頁大氣化 */
+body>article{max-width:1180px;margin:auto;padding:96px 6% 120px}
+body>article h1{font-size:clamp(2.6rem,5.2vw,4.1rem);line-height:1.25}
+body>article .date{font-size:1.05rem;margin:24px 0 44px}
+body>article img{margin:0 0 52px}
+body>article p{font-size:1.19rem;line-height:2.1;margin:0 0 1.7em}
+body>article h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:64px 0 22px}
+body>article h3{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:52px 0 18px}
+body>article li{font-size:1.19rem;line-height:2.05;margin:14px 0}
+body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18px}
+@media (max-width:760px){body>article{padding:64px 7% 84px}body>article p,body>article li{font-size:1.08rem}}
+
+/* 吉他軟件入口卡片 */
+.tool-cards{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:44px}
+.tool-card{display:block;padding:52px 44px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;transition:background .25s,transform .25s}
+.tool-card:hover{background:rgba(255,255,255,.11);transform:translateY(-4px)}
+.tool-card h3{font-size:clamp(1.6rem,2.8vw,2.2rem);margin:0 0 16px}
+.tool-card p{font-family:var(--font-serif);font-size:1.06rem;line-height:1.95;color:rgba(255,255,255,.9);margin:0 0 26px}
+.tool-open{font-family:var(--font-serif);font-weight:900;text-decoration:underline;text-underline-offset:6px}
+@media (max-width:760px){.tool-cards{grid-template-columns:1fr}}
+
+/* 聯絡頁 */
+.contact-hero{position:relative;min-height:560px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 24px;background:url("assets/contact.svg") 37% 34%/cover no-repeat}
+.contact-hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.70)}
+.contact-hero>*{position:relative}
+.contact-hero h1{font-size:clamp(2.6rem,5.2vw,4.1rem);color:#fff}
+.contact-hero p{font-family:var(--font-serif);font-weight:700;font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.9;max-width:760px;margin:28px 0 0;color:rgba(255,255,255,.94)}
+.contact-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;max-width:1240px;margin:auto;padding:96px 6% 120px}
+.contact-card{display:block;padding:56px 40px;background:#141414;border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;text-align:center;transition:background .25s,transform .25s;cursor:pointer;font-family:var(--font-serif)}
+.contact-card:hover{background:#1c1c1c;transform:translateY(-4px)}
+.contact-card .label{font-family:var(--font-display);font-weight:700;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.contact-card .value{display:block;font-weight:900;font-size:clamp(1.15rem,2vw,1.45rem);margin:22px 0 14px;word-break:break-all}
+.contact-card .hint{font-size:.95rem;color:var(--muted)}
+.contact-card .copied{display:none;font-weight:900;color:#fff}
+.contact-card.done .hint{display:none}
+.contact-card.done .copied{display:inline}
+@media (max-width:900px){.contact-cards{grid-template-columns:1fr;padding:64px 7% 84px}}
