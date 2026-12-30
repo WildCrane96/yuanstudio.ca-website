@@ -385,7 +385,8 @@
     document.querySelectorAll(".lang-btn").forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
-        btn.parentElement.classList.toggle("open");
+        var open = btn.parentElement.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
       });
     });
     document.addEventListener("click", function () {
