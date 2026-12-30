@@ -72,8 +72,8 @@ html.lang-anim body>*:not(header):not(script){animation:pageLangFade .45s ease}
 #ukulele{background-image:url("assets/ukulele.svg");background-position:52% 47%}
 #blog{background-image:url("assets/blog.svg");min-height:901px;display:flex;align-items:center}
 #contact{background-image:url("assets/contact.svg");background-position:37% 34%;text-align:center}
-#students{background-image:url("assets/knowing-guitar.svg");background-position:center;padding:120px 8%}
-#software{background-image:url("assets/gc-hero-uhd.svg");background-position:center;padding:120px 8%}
+#students{background-image:url("assets/students-uhd.svg");background-position:center;padding:120px 8%}
+#software{background-image:url("assets/software-uhd.svg");background-position:center;padding:120px 8%}
 #software::before{background:rgba(0,0,0,.82)}
 blockquote{font-family:var(--font-serif);font-weight:700;border-left:3px solid rgba(255,255,255,.85);margin:26px 0 0;padding:4px 0 4px 20px;font-size:1.12rem;color:#fff}
 
@@ -173,7 +173,7 @@ body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18
 .tool-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.78));transition:background .25s}
 .tool-card>*{position:relative}
 .tool-card:hover{transform:translateY(-4px);border-color:rgba(232,207,158,.8)}
-.tool-card-tuner{background-image:url("assets/gc-hero-uhd.svg")}
+.tool-card-tuner{background-image:url("assets/tuner-card-uhd.svg")}
 .tool-card-metro{background-image:url("assets/metronome-hero-uhd.svg");background-position:70% 50%}
 .tool-card h3{font-size:clamp(1.6rem,2.8vw,2.2rem);margin:0 0 16px}
 .tool-card p{font-family:var(--font-serif);font-size:1.06rem;line-height:1.95;color:rgba(255,255,255,.9);margin:0 0 26px}
@@ -268,8 +268,8 @@ article img{transition:transform .6s ease}
 .home #guitar::after{background-image:url("assets/guitar.svg");background-position:52% 47%}
 .home #ukulele::after{background-image:url("assets/ukulele.svg");background-position:52% 47%}
 .home #blog::after{background-image:url("assets/blog.svg");background-position:center}
-.home #students::after{background-image:url("assets/knowing-guitar.svg");background-position:center}
-.home #software::after{background-image:url("assets/gc-hero-uhd.svg");background-position:center}
+.home #students::after{background-image:url("assets/students-uhd.svg");background-position:center}
+.home #software::after{background-image:url("assets/software-uhd.svg");background-position:center}
 .home #contact::after{background-image:url("assets/contact.svg");background-position:37% 34%}
 .home .band:hover::before{transform:none}
 /* 滾動淡入更明顯（錯開由 JS 給 delay） */
@@ -361,7 +361,6 @@ html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
 #course-guitar::after{background-image:url("assets/gc-hero-uhd.svg");background-position:50% 50%}
 #course-ukulele::after{background-image:url("assets/ukulele.svg");background-position:52% 47%}
 .course-inner{position:relative;z-index:2;padding:40px 24px;display:flex;flex-direction:column;align-items:center;animation:heroSub 1s cubic-bezier(.22,.61,.36,1) both}
-#course-ukulele .course-inner{animation-delay:.15s}
 .course-inner .kicker{color:#e8cf9e;margin:0 0 16px}
 .course-inner h2{font-family:var(--font-serif);font-weight:900;font-size:clamp(2rem,3.6vw,3.2rem);line-height:1.24;color:#fff;margin:0;text-shadow:0 2px 22px rgba(0,0,0,.6)}
 .course-inner .btn{margin-top:28px}
@@ -371,7 +370,6 @@ html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
 /* 課件總覽雙封面（15:24，同課程雙封面） */
 #materials-guitar::after{background-image:url("assets/mat-guitar.svg");background-position:50% 62%}
 #materials-ukulele::after{background-image:url("assets/mat-uke.svg");background-position:49% 100%}
-#materials-ukulele .course-inner{animation-delay:.15s}
 
 /* 全站頂欄按首頁統一鎖定（15:23/15:24）：逐頁核，工具頁內嵌樣式也不許改頂欄 */
 header{height:66px;min-height:66px;padding:0 4%;flex-wrap:nowrap;gap:8px 20px}
@@ -508,3 +506,31 @@ header .drop:hover>a .caret,header .drop:focus-within>a .caret{transform:rotate(
 .pdf-modal-close:hover{border-color:#c9a15a;background:rgba(201,161,90,.14)}
 .pdf-modal-frame{flex:1;width:100%;border:0;background:#222}
 @media (max-width:760px){.pdf-modal-bar{padding:10px 14px}.pdf-modal-title{font-size:.9rem}.pdf-modal-close{padding:7px 14px}}
+
+/* 頁面切換柔和淡入淡出（15:43）：跨頁 View Transition，頂欄同名過渡不生硬；不支援的瀏覽器靠 body 淡入 */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtFadeOut .32s ease both}
+::view-transition-new(root){animation:vtFadeIn .48s ease both}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+header{view-transition-name:site-header}
+::view-transition-old(site-header){animation:vtFadeOut .32s ease both}
+::view-transition-new(site-header){animation:vtFadeIn .48s ease both}
+body{animation:pageFadeIn .48s ease both}
+@keyframes pageFadeIn{from{opacity:0}to{opacity:1}}
+/* 雙封面左右同時出現（15:43）：兩邊同動畫同時長，無錯開延遲 */
+.course-split .course-cover{animation:coverIn .9s cubic-bezier(.22,.61,.36,1) both}
+@keyframes coverIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body,.course-split .course-cover{animation:none}::view-transition-old(root),::view-transition-new(root),::view-transition-old(site-header),::view-transition-new(site-header){animation:none}}
+
+/* PDF 彈層開啟過渡 + 退回按鈕（15:46）：退回/關閉常駐頂欄，修卡住退不了 */
+.pdf-modal{animation:pdfModalIn .45s ease both}
+@keyframes pdfModalIn{from{opacity:0}to{opacity:1}}
+.pdf-modal-bar{position:relative;z-index:2;flex:none;animation:pdfBarIn .5s cubic-bezier(.22,.61,.36,1) both}
+@keyframes pdfBarIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.pdf-modal-frame{min-height:0;animation:pdfFrameIn .55s cubic-bezier(.22,.61,.36,1) both}
+@keyframes pdfFrameIn{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:none}}
+.pdf-modal-back{flex:none;font-family:var(--font-serif);font-weight:900;font-size:.98rem;color:#171207;background:#c9a15a;border:1.5px solid #c9a15a;border-radius:5px;padding:8px 20px;cursor:pointer;transition:background .25s,transform .25s}
+.pdf-modal-back:hover{background:#dcbc7d;transform:translateX(-2px)}
+@media (max-width:760px){.pdf-modal-back{padding:7px 14px}}
+@media (prefers-reduced-motion:reduce){.pdf-modal,.pdf-modal-bar,.pdf-modal-frame{animation:none}}
