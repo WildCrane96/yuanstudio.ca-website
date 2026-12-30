@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>寫真集 – 朝霧澪羽 × 韓藝琳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
+.wrap{display:flex;height:100dvh}
+.cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff;transition:flex .9s cubic-bezier(.22,.61,.36,1)}
+.cover:hover{flex:1.22}
+.bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}
+.cover:hover .bg{transform:scale(1.09)}
+.miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z7');background-position:50% 28%}
+.yerin .bg{background-image:url('assets/entrance-yerin.svg?v=20261230z7');background-position:50% 30%}
+.cover+.cover{border-left:1px solid rgba(255,255,255,.55)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 40%,rgba(0,0,0,.68))}
+.label{position:absolute;left:0;right:0;bottom:7%;text-align:center;animation:rise 1.1s cubic-bezier(.22,.61,.36,1) both}
+.yerin .label{animation-delay:.08s}
+.kicker{font-family:"Playfair Display",serif;letter-spacing:.4em;font-size:.8rem;color:#e8c98a;text-transform:uppercase}
+h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin:.16em 0;text-shadow:0 4px 28px rgba(0,0,0,.55)}
+.sub{font-weight:700;letter-spacing:.16em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.line{display:block;width:56px;height:2px;background:#e8c98a;margin:16px auto 0;transition:width .8s}
+.cover:hover .line{width:112px}
+.back{position:fixed;top:20px;left:22px;z-index:5;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.12em;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;backdrop-filter:blur(6px)}
+.title{position:fixed;top:24px;left:0;right:0;z-index:4;text-align:center;font-weight:900;letter-spacing:.5em;text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:760px){h1{font-size:1.55rem}.label{bottom:5%}.title{top:70px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<a class="back" href="entrance.html">← 回入口</a>
+<div class="title">寫真集</div>
+<main class="wrap">
+<a class="cover miu" href="entrance.html" aria-label="朝霧澪羽寫真">
+<span class="bg"></span><span class="shade"></span>
+<span class="label"><span class="kicker">Asagiri Miu</span><h1>朝霧澪羽</h1><span class="sub">進入澪羽的空間</span><span class="line"></span></span>
+</a>
+<a class="cover yerin" href="entrance.html" aria-label="韓藝琳寫真">
+<span class="bg"></span><span class="shade"></span>
+<span class="label"><span class="kicker">Han Yerin</span><h1>韓藝琳</h1><span class="sub">進入藝琳的空間</span><span class="line"></span></span>
+</a>
+</main></body></html>
