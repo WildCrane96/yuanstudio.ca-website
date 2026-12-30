@@ -619,3 +619,14 @@ body{animation:pageFadeIn .48s ease both}
 .gc-page .media-text td{border-color:rgba(255,255,255,.3);color:#fff}
 .gc-page .level img,.gc-page .mt-media{filter:brightness(.7) contrast(1.06) saturate(.86)}
 .gc-page .sep-wide{border-top-color:rgba(255,255,255,.22)}
+
+/* Logo 方案二（2026-12-30 稀源選定，先用方案二）：取景框＋大 Y 音孔＋紅點，圖標在 YUAN'S STUDIO 文字前面，左上角 */
+header .logo{display:inline-flex;align-items:center;gap:11px}
+header .logo .logo-mark{width:40px;height:40px;flex:none;display:block}
+@media (max-width:760px){
+  header .logo{justify-content:center}
+  header .logo .logo-mark{width:34px;height:34px}
+}
+@media (max-width:380px){
+  header .logo .logo-mark{width:30px;height:30px}
+}
