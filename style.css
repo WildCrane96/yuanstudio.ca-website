@@ -581,3 +581,10 @@ body{animation:pageFadeIn .48s ease both}
 .stu-play:hover span{transform:scale(1.08);background:rgba(0,0,0,.65)}
 .stu-play[disabled]{cursor:wait}
 .stu-body .stu-soon{margin-top:56px}
+/* blog card: whole card clickable (image/title/text) */
+.post{cursor:pointer}
+.post h2{position:static!important}
+.post h2 a::after{content:"";position:absolute;inset:0;z-index:5}
+.post p,.post .date{pointer-events:none}
+.post .read{position:relative;z-index:6;pointer-events:auto}
+.post:nth-child(6)::after,.home .post:nth-child(6)::after{background-image:url("assets/blog.svg")}
