@@ -620,13 +620,26 @@ body{animation:pageFadeIn .85s ease both}
 .gc-page .level img,.gc-page .mt-media{filter:brightness(.7) contrast(1.06) saturate(.86)}
 .gc-page .sep-wide{border-top-color:rgba(255,255,255,.22)}
 
-/* Logo 方案二（2026-12-30 稀源選定，先用方案二）：取景框＋大 Y 音孔＋紅點，圖標在 YUAN'S STUDIO 文字前面，左上角 */
+/* Logo 方案二原樣（2026-12-30）：直接照 logo-options.html 方案二的 HTML/CSS 等比縮小，
+   不重畫 SVG——取景框四角(26px/4px #e8cf9e 直角)＋REC＋大 Y(Playfair 800)＋金色音孔圓(34px) */
 header .logo{display:inline-flex;align-items:center;gap:11px}
-header .logo .logo-mark{width:40px;height:40px;flex:none;display:block}
+header .logo .logo-mark{width:58px;height:58px;flex:none;display:block;position:relative}
+header .logo .lm-frame{position:absolute;left:0;top:9px;width:142px;height:122px;padding:18px;box-sizing:border-box;text-align:center;transform:scale(.408);transform-origin:top left}
+header .logo .lm-frame i{position:absolute;width:26px;height:26px;border:4px solid #e8cf9e;box-sizing:border-box}
+header .logo .lm-frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+header .logo .lm-frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+header .logo .lm-frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+header .logo .lm-frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+header .logo .lm-rec{position:absolute;right:8px;top:-22px;color:#e8cf9e;font-size:10px;letter-spacing:.25em;font-weight:900}
+header .logo .lm-rec::before{content:"\25CF";color:#d84b3a;margin-right:5px}
+header .logo .lm-y{font-family:"Playfair Display",serif;font-weight:800;font-size:86px;line-height:.9;position:relative;display:inline-block;padding:4px 22px;color:#fff}
+header .logo .lm-y::after{content:"";position:absolute;left:50%;top:58%;width:34px;height:34px;box-sizing:border-box;border:3px solid #c9a15a;border-radius:50%;background:radial-gradient(circle,#e8cf9e 0 3px,transparent 4px);transform:translate(-50%,-50%)}
 @media (max-width:760px){
   header .logo{justify-content:center}
-  header .logo .logo-mark{width:34px;height:34px}
+  header .logo .logo-mark{width:46px;height:46px}
+  header .logo .lm-frame{top:7px;transform:scale(.324)}
 }
 @media (max-width:380px){
-  header .logo .logo-mark{width:30px;height:30px}
+  header .logo .logo-mark{width:40px;height:40px}
+  header .logo .lm-frame{top:6px;transform:scale(.282)}
 }
