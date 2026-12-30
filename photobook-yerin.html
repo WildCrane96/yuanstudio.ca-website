@@ -88,7 +88,8 @@ figure img{height:auto}
 @media(max-width:760px){.back,.back-home{position:absolute}}
 @media(max-width:760px){.lb .nav{display:none}.lb{touch-action:pan-y;padding:18px}.lb img{touch-action:pan-y;will-change:transform,opacity;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}}
 /* 手機適配 z102：底部播放器避讓——封面底部留播放器高度，分類欄初始不露在播放器下；頁尾留間距，滾到底不被播放器擋（桌面不動） */
-@media(max-width:760px){.hero{min-height:100svh;padding-bottom:176px}body{padding-bottom:124px}.other{margin-bottom:24px}}
+/* 手機適配 z103：介紹字縮小後名字+介紹整體往下移、把臉讓出來——封面底距176→124px（仍避開播放器）、背景臉位上移、介紹上距收緊（桌面不動） */
+@media(max-width:760px){.hero{min-height:100svh;padding-bottom:124px}.hero::before{background-position:center 16%}body{padding-bottom:124px}.other{margin-bottom:24px}.hero .intro{margin-top:18px}.hero .line{margin-top:16px}}
 </style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
 <header class="hero"><div class="wordmark">YUAN'S STUDIO</div><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張 · 影片集 1 支</p><span class="line"></span><p class="intro">冬日的光落在藍圍巾上，寒意便有了顏色。眼尾藏著媚，淚痣落在光影交界處，像一句話說到一半，留給人慢慢猜。斑駁的樹影從她肩頭走過，書咖的暖燈在她身後亮著，她回眸的瞬間，整條街都安靜了一秒。有些美不喧嘩，只在擦身而過時，輕輕勾住你的目光。</p></header>

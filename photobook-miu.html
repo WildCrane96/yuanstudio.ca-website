@@ -88,7 +88,8 @@ figure img{height:auto}
 @media(max-width:760px){.back,.back-home{position:absolute}}
 @media(max-width:760px){.lb .nav{display:none}.lb{touch-action:pan-y;padding:18px}.lb img{touch-action:pan-y;will-change:transform,opacity;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}}
 /* 手機適配 z102：底部播放器避讓——封面底部留播放器高度，分類欄初始不露在播放器下；頁尾留間距，滾到底不被播放器擋（桌面不動） */
-@media(max-width:760px){.hero{min-height:100svh;padding-bottom:176px}body{padding-bottom:124px}.other{margin-bottom:24px}}
+/* 手機適配 z103：介紹字縮小後名字+介紹整體往下移、把臉讓出來——封面底距176→124px（仍避開播放器）、背景臉位上移、介紹上距收緊（桌面不動） */
+@media(max-width:760px){.hero{min-height:100svh;padding-bottom:124px}.hero::before{background-position:center 16%}body{padding-bottom:124px}.other{margin-bottom:24px}.hero .intro{margin-top:18px}.hero .line{margin-top:16px}}
 </style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
 <header class="hero"><div class="wordmark">YUAN'S STUDIO</div><p class="kicker">Asagiri Miu</p><h1>朝霧澪羽</h1><p class="sub">寫真集 · 28 張 · 影片集 1 支</p><span class="line"></span><p class="intro">陽光落在側臉上的時候，時間便放輕了腳步。冬夜的燈、海邊的風、窗邊斜斜的一束光，都曾在她眉眼之間停留片刻。她不急著回望，只把目光交給遠方，任髮絲被風吹亂，又被光一一撫平。歲月若有形狀，大概就是這樣——安靜，明亮，帶著一點不肯說出口的溫柔。</p></header>
