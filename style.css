@@ -244,3 +244,67 @@ body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18
 article img{transition:transform .6s ease}
 header nav>a,header .drop>a{transition:color .25s}
 @media (prefers-reduced-motion:reduce){.hero h1,.hero p,.contact-hero h1,.contact-hero p,.mat-hero h1,.cover-inner h1,.cover-inner h2{animation:none}.reveal-on .rv{opacity:1;transform:none;transition:none}}
+
+/* 首頁動態加強：Ken Burns / 逐行入場 / 金線 / 視差 / hover（克制精美） */
+@keyframes kenBurns{from{transform:scale(1) translateY(0)}to{transform:scale(1.13) translateY(-2.2%)}}
+@keyframes heroTitle{from{opacity:0;transform:translateY(42px);letter-spacing:.09em;filter:blur(7px)}to{opacity:1;transform:none;letter-spacing:.01em;filter:blur(0)}}
+@keyframes heroSub{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes goldLine{from{width:0;opacity:0}to{width:min(210px,42vw);opacity:1}}
+@keyframes cueIn{from{opacity:0}to{opacity:.85}}
+@keyframes cueBob{0%,100%{transform:translate(-50%,0) rotate(45deg)}50%{transform:translate(-50%,9px) rotate(45deg)}}
+.home .hero{overflow:hidden;background:none}
+.home .hero::after{content:"";position:absolute;inset:-7% 0;z-index:0;background:url("assets/hero.svg") 52% 40%/cover no-repeat;animation:kenBurns 26s ease-in-out infinite alternate;will-change:transform}
+.home .hero::before{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.74))}
+.home .hero>*{z-index:2}
+.home .hero h1{animation:heroTitle 1.25s cubic-bezier(.22,.61,.36,1) .15s both}
+.hero-line{display:block;height:2px;width:0;margin-top:34px;background:linear-gradient(90deg,transparent,#c9a15a 22%,#e8cf9e 50%,#c9a15a 78%,transparent);animation:goldLine 1s cubic-bezier(.22,.61,.36,1) .75s both}
+.home .hero p{animation:heroSub 1.05s cubic-bezier(.22,.61,.36,1) 1s both}
+.home .scroll-cue{position:absolute;left:50%;bottom:36px;width:17px;height:17px;border-right:2px solid rgba(232,207,158,.9);border-bottom:2px solid rgba(232,207,158,.9);opacity:0;animation:cueIn 1s ease 1.7s both,cueBob 2.4s ease-in-out 1.7s infinite}
+/* 分區背景視差層 */
+.home .band{overflow:hidden;background-image:none}
+.home .band::after{content:"";position:absolute;inset:-13% 0;z-index:0;background-size:cover;background-repeat:no-repeat;transform:translateY(var(--par,0px)) scale(1.04);will-change:transform}
+.home .band::before{z-index:1}
+.home .band>*{z-index:2}
+.home #guitar::after{background-image:url("assets/guitar.svg");background-position:52% 47%}
+.home #ukulele::after{background-image:url("assets/ukulele.svg");background-position:52% 47%}
+.home #materials::after{background-image:url("assets/materials.svg");background-position:center}
+.home #blog::after{background-image:url("assets/blog.svg");background-position:center}
+.home #students::after{background-image:url("assets/knowing-guitar.svg");background-position:center}
+.home #software::after{background-image:url("assets/gc-hero-uhd.svg");background-position:center}
+.home #contact::after{background-image:url("assets/contact.svg");background-position:37% 34%}
+.home .band:hover::before{transform:none}
+/* 滾動淡入更明顯（錯開由 JS 給 delay） */
+html.reveal-on body.home .rv{opacity:0;transform:translateY(46px) scale(.985);transition:opacity .95s cubic-bezier(.22,.61,.36,1),transform .95s cubic-bezier(.22,.61,.36,1)}
+html.reveal-on body.home .rv.in{opacity:1;transform:none}
+/* Blog 卡 hover 放大上浮，背景圖緩慢放大 */
+.home .post{background-image:none;transition:transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .55s ease}
+.home .post::after{content:"";position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;transition:transform .9s cubic-bezier(.22,.61,.36,1)}
+.home .post::before{z-index:1;transition:none}
+.home .post>*{z-index:2}
+.home .post:nth-child(1)::after{background-image:url("assets/guitar.svg")}
+.home .post:nth-child(2)::after{background-image:url("assets/knowing-guitar.svg")}
+.home .post:nth-child(3)::after{background-image:url("assets/singing-tips.svg")}
+.home .post:nth-child(4)::after{background-image:url("assets/what-is-ukulele.svg")}
+.home .post:nth-child(5)::after{background-image:url("assets/first-guitar.svg")}
+.home .post:hover{transform:translateY(-9px) scale(1.012);box-shadow:0 26px 54px rgba(0,0,0,.55)}
+.home .post:hover::after{transform:scale(1.09)}
+.home .post:hover::before{transform:none}
+/* 按鈕 / 工具卡 hover */
+.home .btn{transition:background .3s,color .3s,transform .35s cubic-bezier(.22,.61,.36,1),border-color .3s,box-shadow .35s}
+.home .btn:hover{transform:translateY(-3px);border-color:#e8cf9e;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px rgba(201,161,90,.35)}
+.home .tool-card{transition:transform .5s cubic-bezier(.22,.61,.36,1),border-color .3s,box-shadow .5s ease}
+.home .tool-card:hover{transform:translateY(-8px);box-shadow:0 26px 54px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){
+ .home .hero::after,.home .hero h1,.home .hero p,.hero-line,.home .scroll-cue{animation:none}
+ .hero-line{width:min(210px,42vw)}
+ .home .scroll-cue{opacity:.85;transform:translate(-50%,0) rotate(45deg)}
+ .home .band::after{transform:none}
+ html.reveal-on body.home .rv{opacity:1;transform:none;transition:none}
+ .home .post,.home .post::after,.home .btn,.home .tool-card{transition:none}
+ .home .post:hover,.home .btn:hover,.home .tool-card:hover{transform:none}
+ .home .post:hover::after{transform:none}
+}
+html.reveal-on body.home .rv.done{transition:transform .5s cubic-bezier(.22,.61,.36,1),box-shadow .5s ease,background .3s,color .3s,border-color .3s}
+html.reveal-on body.home .post.rv.in:hover{transform:translateY(-9px) scale(1.012)}
+html.reveal-on body.home .tool-card.rv.in:hover{transform:translateY(-8px)}
+html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
