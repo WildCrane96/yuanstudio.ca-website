@@ -3,14 +3,24 @@
 <title>YUAN'S STUDIO – 音樂 / 寫真</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="prefetch" href="index.html"><link rel="prefetch" href="photobook.html">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
-.wrap{display:flex;height:100dvh}
-.panel{position:relative;flex:1 1 50%;overflow:hidden;text-decoration:none;color:#fff;transition:flex .9s cubic-bezier(.22,.61,.36,1)}
-.panel:hover{flex:1.28 1 50%}
-.bg{position:absolute;inset:0;background-size:cover;background-position:50% 42%;transform:scale(1.02);transition:transform 1.2s cubic-bezier(.22,.61,.36,1),filter .9s}
-.panel:hover .bg{transform:scale(1.09)}
+.wrap{position:relative;display:flex;height:100dvh}
+/* 中央金線：入場時緩緩拉開 */
+.wrap::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;z-index:3;pointer-events:none;
+background:linear-gradient(180deg,transparent,rgba(232,201,138,.55) 22%,rgba(232,201,138,.55) 78%,transparent);
+transform-origin:50% 50%;animation:seam 1.8s cubic-bezier(.22,.61,.36,1) .15s backwards;transition:opacity .6s ease}
+@keyframes seam{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.panel{position:relative;flex:1 1 50%;overflow:hidden;text-decoration:none;color:#fff;outline:none;
+animation:panelIn 1.7s ease backwards}
+@keyframes panelIn{from{opacity:0}to{opacity:1}}
+.panel:focus-visible{box-shadow:inset 0 0 0 2px rgba(232,201,138,.9)}
+.bg{position:absolute;inset:0;background-size:cover;background-position:50% 42%;transform:scale(1.03);
+transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease;
+animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform}
+@keyframes bgSettle{from{transform:scale(1.15)}to{transform:scale(1.03)}}
 .music .bg{background-image:url('assets/hero.svg?v=20261230z27');background-position:52% 40%;filter:brightness(.88) saturate(.95)}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.08) 45%,rgba(0,0,0,.72));z-index:1}
 .duo{position:absolute;inset:0;display:flex}
@@ -19,27 +29,54 @@ body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;
 .miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z7');background-position:50% 28%}
 .yerin .bg{background-image:url('assets/entrance-yerin.svg?v=20261230z7');background-position:50% 30%}
 .duo .half+.half{border-left:1px solid rgba(255,255,255,.55)}
-.label{position:absolute;left:0;right:0;bottom:7%;z-index:2;text-align:center;padding:0 18px;animation:rise 1.1s cubic-bezier(.22,.61,.36,1) both}
-.photo .label{animation-delay:.08s}
-.kicker{font-family:"Playfair Display",serif;letter-spacing:.42em;font-size:.82rem;color:#e8c98a;text-transform:uppercase}
+.label{position:absolute;left:0;right:0;bottom:7%;z-index:2;display:block;text-align:center;padding:0 18px;
+transition:transform 1.1s cubic-bezier(.22,.61,.36,1),opacity .8s ease;
+animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}
+.kicker{display:block;font-family:"Playfair Display",serif;letter-spacing:.42em;font-size:.82rem;color:#e8c98a;text-transform:uppercase}
 h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:900;letter-spacing:.18em;margin:.18em 0 .12em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
-.sub{font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:700;letter-spacing:.14em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
-.line{display:block;width:64px;height:2px;background:#e8c98a;margin:18px auto 0;transition:width .8s}
-.panel:hover .line{width:128px}
-.names{position:absolute;left:0;right:0;bottom:calc(7% + 150px);z-index:2;display:flex}
+.sub{display:block;font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:700;letter-spacing:.14em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.line{display:block;width:64px;height:2px;background:#e8c98a;margin:18px auto 0;transition:width 1.1s cubic-bezier(.22,.61,.36,1)}
+.names{position:absolute;left:0;right:0;bottom:calc(7% + 150px);z-index:2;display:flex;
+transition:opacity .8s ease;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}
 .names span{flex:1;text-align:center;font-weight:900;letter-spacing:.22em;font-size:clamp(.9rem,1.6vw,1.15rem);text-shadow:0 2px 16px rgba(0,0,0,.75)}
-.top{position:fixed;top:22px;left:0;right:0;z-index:5;text-align:center;font-family:"Playfair Display",serif;letter-spacing:.34em;font-size:.95rem;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none}
-@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@media(max-width:760px){.wrap{flex-direction:column}.music{flex:0 0 38%}.photo{flex:1}.panel:hover{flex:1}.music:hover{flex:0 0 38%}h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14px;font-size:.78rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{position:fixed;top:22px;left:0;right:0;z-index:5;text-align:center;font-family:"Playfair Display",serif;letter-spacing:.34em;font-size:.95rem;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none;
+transition:opacity .6s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s backwards}
+@keyframes topIn{from{opacity:0;letter-spacing:.58em}to{opacity:1;letter-spacing:.34em}}
+@keyframes rise{from{opacity:0;transform:translateY(30px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
 
-.wrap.leaving .panel{transition:flex 1s cubic-bezier(.22,.61,.36,1),opacity .9s ease,filter .9s ease}
-.wrap.leaving .panel.chosen{flex:4 1 80%}
-.wrap.leaving .panel:not(.chosen){flex:.25 1 12%;opacity:.25;filter:blur(3px) brightness(.6)}
-.wrap.leaving .panel.chosen .bg{transform:scale(1.14);transition:transform 1.1s cubic-bezier(.22,.61,.36,1)}
-body.leaving::after{content:"";position:fixed;inset:0;background:#0b0908;opacity:0;pointer-events:none;transition:opacity .55s ease .55s;z-index:50}
-body.leaving.fade::after{opacity:1}
-@media(max-width:760px){.wrap.leaving{flex-direction:column}.wrap.leaving .panel.chosen{flex:4}.wrap.leaving .panel:not(.chosen){flex:.3}}
+/* 懸停：版面不動，只輕推圖片、另一邊沉下去 */
+@media(hover:hover) and (pointer:fine){
+.panel:hover .bg,.panel:focus-visible .bg{transform:scale(1.09)}
+.panel:hover .label,.panel:focus-visible .label{transform:translateY(-6px)}
+.panel:hover .line,.panel:focus-visible .line{width:128px}
+.music:hover .bg,.music:focus-visible .bg{filter:brightness(1.02) saturate(1)}
+.photo:hover .duo .bg,.photo:focus-visible .duo .bg{filter:brightness(1.05)}
+.wrap:has(.panel:hover) .panel:not(:hover) .bg{filter:brightness(.58) saturate(.75)}
+.wrap:has(.panel:hover) .panel:not(:hover) .label,
+.wrap:has(.panel:hover) .panel:not(:hover) .names{opacity:.45}
+}
+
+/* 點擊：所選一邊慢慢拉滿，另一邊化開，不轉黑 */
+.wrap.leaving::after{opacity:0}
+.wrap.leaving .panel{animation:none;transition:flex 1.4s cubic-bezier(.65,0,.25,1),opacity 1.15s ease}
+.wrap.leaving .panel.chosen{flex:9 1 90%}
+.wrap.leaving .panel:not(.chosen){flex:.04 1 1%;opacity:0}
+.wrap.leaving .panel.chosen .bg{transform:scale(1.05);transition:transform 1.4s cubic-bezier(.22,.61,.36,1),filter 1.1s ease}
+.wrap.leaving .panel:not(.chosen) .label,.wrap.leaving .panel:not(.chosen) .names{opacity:0;transition:opacity .45s ease}
+.wrap.leaving .panel.chosen .label{opacity:0;transform:translateY(-10px);transition:opacity .75s ease .55s,transform 1.2s cubic-bezier(.22,.61,.36,1)}
+.wrap.leaving .panel.chosen .names{opacity:0;transition:opacity .6s ease .35s}
+body.leaving .top{opacity:0}
+
+@media(max-width:760px){
+.wrap{flex-direction:column}.music{flex:0 0 38%}.photo{flex:1}
+.wrap::after{top:38%;bottom:auto;left:0;right:0;width:auto;height:1px;
+background:linear-gradient(90deg,transparent,rgba(232,201,138,.55) 22%,rgba(232,201,138,.55) 78%,transparent);
+animation-name:seamH}
+@keyframes seamH{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14px;font-size:.78rem}
+.wrap.leaving .panel.chosen{flex:9 1 90%}.wrap.leaving .panel:not(.chosen){flex:.04 1 1%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top">YUAN'S STUDIO</div>
 <main class="wrap">
@@ -57,14 +94,23 @@ body.leaving.fade::after{opacity:1}
 <span class="label"><span class="kicker">Photobook</span><h1>寫真</h1><span class="sub">澪羽 × 藝琳</span><span class="line"></span></span>
 </a>
 </main><script>
+(function(){
+var wrap=document.querySelector(".wrap"),leaving=false;
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll(".panel").forEach(function(panel){
 panel.addEventListener("click",function(e){
-if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-e.preventDefault();var href=panel.getAttribute("href");
+if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving)return;
+if(reduce)return;
+e.preventDefault();leaving=true;
+var href=panel.getAttribute("href");
 panel.classList.add("chosen");
-document.querySelector(".wrap").classList.add("leaving");
+wrap.classList.add("leaving");
 document.body.classList.add("leaving");
-requestAnimationFrame(function(){document.body.classList.add("fade");});
-setTimeout(function(){location.href=href;},1150);
+setTimeout(function(){location.href=href;},1400);
 });});
+window.addEventListener("pageshow",function(){
+leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");
+document.querySelectorAll(".panel.chosen").forEach(function(p){p.classList.remove("chosen");});
+});
+})();
 </script></body></html>
