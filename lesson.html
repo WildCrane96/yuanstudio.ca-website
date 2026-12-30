@@ -56,6 +56,18 @@ h1::after{content:"";display:block;width:56px;height:2px;margin:14px auto 0;back
 .stage.swapped video#remote{left:auto;right:14px;top:auto;bottom:14px;width:26%;height:auto;max-width:224px;aspect-ratio:16/10;border:1px solid rgba(227,192,124,.55);border-radius:14px;z-index:3;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .stage.swapped .placeholder{inset:auto;right:14px;bottom:14px;width:26%;max-width:224px;aspect-ratio:16/10;font-size:13px;padding:8px;z-index:2}
 .stage:not(.split) video#local{cursor:pointer}
+.fs-btn{position:absolute;z-index:5;width:40px;height:40px;border-radius:12px;border:1px solid rgba(227,192,124,.5);background:rgba(12,10,7,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--gold-2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:border-color .2s,background .2s,transform .15s}
+.fs-btn:hover{border-color:var(--gold);background:rgba(30,24,15,.8)}
+.fs-btn:active{transform:scale(.94)}
+.fs-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#fsRemoteBtn{left:12px;bottom:12px}
+#fsLocalBtn{right:20px;bottom:20px}
+.stage.split #fsRemoteBtn{left:auto;right:calc(50% + 10px);bottom:10px}
+.stage.split #fsLocalBtn{right:10px;bottom:10px}
+.stage.swapped #fsLocalBtn{left:12px;right:auto;bottom:12px}
+.stage.swapped #fsRemoteBtn{left:auto;right:20px;bottom:20px}
+.stage video:fullscreen{width:100%;height:100%;object-fit:contain;background:#000;transform:none;border:0;border-radius:0}
+.stage video:-webkit-full-screen{width:100%;height:100%;object-fit:contain;background:#000;transform:none;border:0;border-radius:0}
 .stage .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;letter-spacing:.1em;text-align:center;padding:20px;z-index:1}
 /* 畫質實測框：低調精緻 */
 .quality{position:absolute;left:12px;top:12px;z-index:4;background:rgba(12,10,7,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(200,164,93,.3);border-radius:12px;padding:8px 12px;font-size:11.5px;line-height:1.7;color:rgba(243,231,207,.92);cursor:pointer;max-width:min(78%,420px);white-space:pre-line;font-variant-numeric:tabular-nums;transition:background .25s,border-color .25s}
@@ -121,6 +133,13 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
   .stage.split .placeholder{right:0;bottom:50%}
   .stage.swapped video#remote{width:34%;right:10px;bottom:10px}
   .stage.swapped .placeholder{width:34%;right:10px;bottom:10px}
+  .fs-btn{width:38px;height:38px;border-radius:11px}
+  #fsRemoteBtn{left:10px;bottom:10px}
+  #fsLocalBtn{right:16px;bottom:16px}
+  .stage.split #fsRemoteBtn{left:auto;right:10px;bottom:calc(50% + 8px)}
+  .stage.split #fsLocalBtn{right:10px;bottom:10px}
+  .stage.swapped #fsLocalBtn{left:10px;right:auto;bottom:10px}
+  .stage.swapped #fsRemoteBtn{left:auto;right:16px;bottom:16px}
   .quality{left:8px;top:8px;font-size:11px;max-width:86%}
   .panel{padding:16px;border-radius:18px;gap:13px}
   #callRow{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
@@ -163,6 +182,8 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
     <video id="remote" autoplay playsinline></video>
     <div class="placeholder" id="placeholder" data-i18n="placeholder">對方畫面會出現在這裡</div>
     <video id="local" autoplay playsinline muted></video>
+    <button class="fs-btn" id="fsRemoteBtn" type="button" aria-label="對方畫面全屏" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    <button class="fs-btn" id="fsLocalBtn" type="button" aria-label="自己畫面全屏" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     <div class="quality" id="quality" title="點一下收起／展開"><span class="qtitle" id="qTitle">畫質</span><div class="qbody" id="qBody">—</div></div>
   </div>
 
@@ -222,11 +243,8 @@ stRoomGone:"找不到這個房間",hintRoomGone:"老師可能還沒開房間，�
 stRoomTaken:"房間號被佔用，正在換一個…",
 stNoRoom:"請輸入6位房間號",stInsecure:"目前不是 https，攝像頭無法開啟",hintInsecure:"請用 https 地址打開本頁（例如 github.io 地址）。",
 defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English",
-devAudioOnly:"沒開到攝像頭，先用聲音連。房間號照常可用；檢查攝像頭有沒有接好、瀏覽器有沒有允許。",
-devVideoOnly:"沒開到麥克風，先用畫面連。房間號照常可用；檢查麥克風有沒有接好、瀏覽器有沒有允許。",
-devNone:"攝像頭和麥克風都沒開到（可能被瀏覽器擋了，或設備沒接好）。房間號照常可用、照常能連上；請在瀏覽器地址欄旁允許攝像頭和麥克風，允許後刷新本頁重新開房間。",
 qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",qShareLevel:"共享聲音電平",qSilent:"無聲",qMic:"麥克風",qMicOn:"開",qMicMuted:"已靜音（對方聽不到你說話）",qSendAudio:"發送音頻",qMix:"混音（音樂+麥克風）",qMicOnly:"麥克風",qMicLevel:"麥克風電平",qSendVideo:"發送視頻",qScreen:"屏幕",qCamera:"攝像頭",qNoneTrack:"無",shareStoppedNoCam:"已停止共享；目前沒開到攝像頭，對方看不到你的畫面。接好攝像頭後會自動嘗試開啟，也可以點「刷新設備」。",
-devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
+fsRemote:"對方畫面全屏",fsLocal:"自己畫面全屏",fsUnsupported:"此設備不支持全屏"},
 en:{title:"Video Call",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
 mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",shareNoAudio:"No audio shared — tick \u201cAlso share tab audio\u201d when sharing to include sound.",shareAudioOn:"Sharing audio together with your microphone; headphones recommended to avoid echo.",shareAudioFail:"Shared audio failed to start — click anywhere on the page, or stop and share again with \u201cAlso share tab audio\u201d ticked.",
@@ -244,11 +262,8 @@ stRoomGone:"Room not found",hintRoomGone:"The teacher may not have opened the ro
 stRoomTaken:"Room code taken, trying another…",
 stNoRoom:"Please enter the 6-digit room code",stInsecure:"Not https — camera can't start",hintInsecure:"Open this page via its https address (e.g. the github.io address).",
 defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文",
-devAudioOnly:"Camera didn't start — connecting with audio only. The room code still works; check the camera is plugged in and allowed in the browser.",
-devVideoOnly:"Microphone didn't start — connecting with video only. The room code still works; check the microphone is plugged in and allowed in the browser.",
-devNone:"Camera and microphone didn't start (browser may have blocked them, or devices aren't connected). The room code still works and you can still connect; allow camera/mic in the browser's site permissions, then reload and create the room again.",
 qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",qShareLevel:"Shared audio level",qSilent:"silent",qMic:"Mic",qMicOn:"on",qMicMuted:"muted (they can't hear you)",qSendAudio:"Sending audio",qMix:"mix (music+mic)",qMicOnly:"mic",qMicLevel:"Mic level",qSendVideo:"Sending video",qScreen:"screen",qCamera:"camera",qNoneTrack:"none",shareStoppedNoCam:"Sharing stopped; no camera is on, so they can't see you. Plug in a camera and it will try to start automatically, or tap Refresh devices.",
-devInsecure:"Not https, so camera/mic can't start — but the room and code still work. Open this page via https to use the camera."}
+fsRemote:"Fullscreen: other side",fsLocal:"Fullscreen: my video",fsUnsupported:"Fullscreen is not supported on this device"}
 };
 var lang=(localStorage.getItem("yuanstudio-lang")==="en")?"en":"zh";
 var $=function(id){return document.getElementById(id)};
@@ -256,7 +271,7 @@ var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("l
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
 callRow:$("callRow"),layoutBtn:$("layoutBtn"),shareBtn:$("shareBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
-musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
+musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody"),fsRemoteBtn:$("fsRemoteBtn"),fsLocalBtn:$("fsLocalBtn")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
 var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var SHARE_BITRATE=6000000;
 var mixCtx=null,mixDest=null,mixMicSrc=null,mixScreenSrc=null,mixTrack=null,mixMicTrack=null;
@@ -275,6 +290,7 @@ function applyLang(){
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   els.layoutBtn.textContent=splitView?t("layoutPip"):t("layoutSplit");
   els.shareBtn.textContent=sharing?t("stopShare"):t("shareScreen");
+  els.fsRemoteBtn.setAttribute("aria-label",t("fsRemote"));els.fsLocalBtn.setAttribute("aria-label",t("fsLocal"));
   setState(state,true);
   if(devNoteKey)els.devNote.textContent=t(devNoteKey);
   if(els.qTitle)updateQuality();
@@ -357,6 +373,9 @@ function getStream(){
   return navigator.mediaDevices.getUserMedia(constraints()).then(function(s){return adoptStream(s)});
 }
 function setDevNote(key){
+  // Device-failure fallback notes are intentionally not shown (owner request);
+  // the fallback logic itself is unchanged.
+  if(key==="devAudioOnly"||key==="devVideoOnly"||key==="devNone"||key==="devInsecure")key=null;
   devNoteKey=key;
   if(key){els.devNote.textContent=t(key);els.devNote.classList.add("show")}
   else{els.devNote.textContent="";els.devNote.classList.remove("show")}
@@ -1089,6 +1108,23 @@ function toggleSwap(){
 }
 els.local.addEventListener("click",toggleSwap);
 els.remote.addEventListener("click",function(){if(swapped)toggleSwap()});
+function toggleFullscreen(video){
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit){try{var r=exit.call(document);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+    return;
+  }
+  var req=video.requestFullscreen||video.webkitRequestFullscreen;
+  if(req){
+    try{var p=req.call(video);if(p&&p.catch)p.catch(function(){iosFullscreen(video)})}catch(e){iosFullscreen(video)}
+  }else iosFullscreen(video);
+}
+function iosFullscreen(video){
+  if(video.webkitEnterFullscreen){try{video.webkitEnterFullscreen();return}catch(e){}}
+  setDevNote("fsUnsupported");
+}
+els.fsRemoteBtn.addEventListener("click",function(ev){ev.stopPropagation();toggleFullscreen(els.remote)});
+els.fsLocalBtn.addEventListener("click",function(ev){ev.stopPropagation();toggleFullscreen(els.local)});
 function cleanup(stopTracks){
   closePendingMix();
   if(sharing||screenTrack){var str=screenTrack,satr=screenAudioTrack,sss=screenStream;
