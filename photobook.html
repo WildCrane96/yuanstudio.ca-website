@@ -26,7 +26,12 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 .title{position:fixed;top:24px;left:0;right:0;z-index:4;text-align:center;font-weight:900;letter-spacing:.5em;text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none}
 @keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @media(max-width:760px){h1{font-size:1.55rem}.label{bottom:5%}.title{top:70px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtBlurOut .9s ease both}
+::view-transition-new(root){animation:vtBlurIn .9s ease both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(18px)}}
+@keyframes vtBlurIn{from{opacity:0;filter:blur(18px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
 .wrap.leaving .cover{transition:flex 1s cubic-bezier(.22,.61,.36,1),opacity .9s ease,filter .9s ease}
 .wrap.leaving .cover.chosen{flex:4}

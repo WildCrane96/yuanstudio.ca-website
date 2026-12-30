@@ -13,6 +13,12 @@ body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;
 background:linear-gradient(180deg,transparent,rgba(232,201,138,.55) 22%,rgba(232,201,138,.55) 78%,transparent);
 transform-origin:50% 50%;animation:seam 1.8s cubic-bezier(.22,.61,.36,1) .15s backwards;transition:opacity .6s ease}
 @keyframes seam{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtBlurOut .9s ease both}
+::view-transition-new(root){animation:vtBlurIn .9s ease both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(18px)}}
+@keyframes vtBlurIn{from{opacity:0;filter:blur(18px)}}
+
 .panel{position:relative;flex:1 1 50%;overflow:hidden;text-decoration:none;color:#fff;outline:none;
 animation:panelIn 1.7s ease backwards}
 @keyframes panelIn{from{opacity:0}to{opacity:1}}
@@ -56,15 +62,11 @@ transition:opacity .6s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s
 .wrap:has(.panel:hover) .panel:not(:hover) .names{opacity:.45}
 }
 
-/* 點擊：所選一邊慢慢拉滿，另一邊化開，不轉黑 */
+/* 點擊：整幅慢慢模糊化開，不放大、不拉伸、不轉黑 */
+.wrap{transition:filter 1.05s ease}
+.wrap.leaving{filter:blur(22px) brightness(1.07) saturate(1.06)}
 .wrap.leaving::after{opacity:0}
-.wrap.leaving .panel{animation:none;transition:flex 1.4s cubic-bezier(.65,0,.25,1),opacity 1.15s ease}
-.wrap.leaving .panel.chosen{flex:9 1 90%}
-.wrap.leaving .panel:not(.chosen){flex:.04 1 1%;opacity:0}
-.wrap.leaving .panel.chosen .bg{transform:scale(1.05);transition:transform 1.4s cubic-bezier(.22,.61,.36,1),filter 1.1s ease}
-.wrap.leaving .panel:not(.chosen) .label,.wrap.leaving .panel:not(.chosen) .names{opacity:0;transition:opacity .45s ease}
-.wrap.leaving .panel.chosen .label{opacity:0;transform:translateY(-10px);transition:opacity .75s ease .55s,transform 1.2s cubic-bezier(.22,.61,.36,1)}
-.wrap.leaving .panel.chosen .names{opacity:0;transition:opacity .6s ease .35s}
+.wrap.leaving .label,.wrap.leaving .names{opacity:0;transition:opacity .55s ease}
 body.leaving .top{opacity:0}
 
 @media(max-width:760px){
@@ -74,9 +76,8 @@ background:linear-gradient(90deg,transparent,rgba(232,201,138,.55) 22%,rgba(232,
 animation-name:seamH}
 @keyframes seamH{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14px;font-size:.78rem}
-.wrap.leaving .panel.chosen{flex:9 1 90%}.wrap.leaving .panel:not(.chosen){flex:.04 1 1%}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 </style></head><body>
 <div class="top">YUAN'S STUDIO</div>
 <main class="wrap">
@@ -106,7 +107,7 @@ var href=panel.getAttribute("href");
 panel.classList.add("chosen");
 wrap.classList.add("leaving");
 document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},1400);
+setTimeout(function(){location.href=href;},1050);
 });});
 window.addEventListener("pageshow",function(){
 leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");
