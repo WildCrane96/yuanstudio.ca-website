@@ -173,7 +173,7 @@ body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18
 .tool-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.78));transition:background .25s}
 .tool-card>*{position:relative}
 .tool-card:hover{transform:translateY(-4px);border-color:rgba(232,207,158,.8)}
-.tool-card-tuner{background-image:url("assets/tuner-card-uhd.svg")}
+.tool-card-tuner{background-image:url("assets/gc-hero-uhd.svg")}
 .tool-card-metro{background-image:url("assets/metronome-hero-uhd.svg");background-position:70% 50%}
 .tool-card h3{font-size:clamp(1.6rem,2.8vw,2.2rem);margin:0 0 16px}
 .tool-card p{font-family:var(--font-serif);font-size:1.06rem;line-height:1.95;color:rgba(255,255,255,.9);margin:0 0 26px}
