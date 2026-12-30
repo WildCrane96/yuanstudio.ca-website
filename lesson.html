@@ -204,6 +204,70 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
   .devices .refresh{width:100%}
 }
 
+/* 手機橫屏（z94 稀源：豎屏轉橫屏自動轉橫屏）：只改 CSS 佈局，旋轉不重連不斷通話；
+   豎屏與平板/桌面（高度>500px）完全不變 */
+@media (orientation:landscape) and (max-height:500px){
+  header{height:44px;min-height:44px;padding:0 12px;gap:4px 10px}
+  header .logo{font-size:16px}
+  header nav>a,header .drop>a,.lang-btn{font-size:12.5px;padding:8px 4px;margin-left:0;line-height:1.5;min-height:0}
+  header>a.main-back{display:none}
+  main{max-width:none;padding:8px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) 252px;grid-template-areas:"title status" "start start" "stage panel" "hint panel";gap:8px 12px;align-items:start}
+  main h1{grid-area:title;font-size:21px;margin:0;text-align:left;letter-spacing:.1em;text-indent:0}
+  main h1::after{display:none}
+  .sub{display:none}
+  .status{grid-area:status;margin:0;justify-self:end;padding:5px 14px;font-size:13px;min-height:0}
+  .startpanel{grid-area:start;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px;padding:10px 12px;margin:0;border-radius:16px}
+  .bigbtn{flex:1.1;min-width:180px;min-height:48px;font-size:18px;border-radius:12px}
+  .orline{flex:0 1 140px;font-size:12px;gap:8px}
+  .joinrow{flex:1;min-width:220px}
+  .joinrow input{min-height:48px;font-size:22px;border-radius:12px}
+  .joinrow button{min-height:48px;font-size:16px;padding:8px 18px;border-radius:12px}
+  .roomline{flex:1.2;min-width:240px;padding:6px 12px;border-radius:12px}
+  .roomcode{font-size:28px}
+  .roomline button{min-height:40px;padding:6px 16px;font-size:14px}
+  .stage{grid-area:stage;width:100%;height:calc(100dvh - 186px);min-height:170px;aspect-ratio:auto;border-radius:14px}
+  .stage video#local{width:24%;max-width:180px;right:10px;bottom:10px;border-radius:10px}
+  .stage.split video#remote{width:50%;height:100%}
+  .stage.split video#local{left:50%;top:0;width:50%;height:100%}
+  .stage.split .placeholder{right:50%;bottom:auto}
+  .stage.swapped video#remote{width:24%;max-width:180px;right:10px;bottom:10px}
+  .stage.swapped .placeholder{width:24%;max-width:180px;right:10px;bottom:10px}
+  .fs-btn{width:34px;height:34px;border-radius:10px}
+  #fsRemoteBtn{left:8px;bottom:8px}
+  #fsLocalBtn{right:14px;bottom:14px}
+  .stage.split #fsRemoteBtn{left:auto;right:calc(50% + 8px);bottom:8px}
+  .stage.split #fsLocalBtn{right:8px;bottom:8px}
+  .stage.swapped #fsLocalBtn{left:8px;right:auto;bottom:8px}
+  .stage.swapped #fsRemoteBtn{left:auto;right:14px;bottom:14px}
+  .quality{left:8px;top:8px;font-size:10px;line-height:1.55;padding:6px 9px;max-width:62%;border-radius:9px}
+  .hint{grid-area:hint;margin:0;font-size:12px;text-align:left;line-height:1.6}
+  .devnote{grid-column:1;margin:0;font-size:13px;padding:8px 14px}
+  .panel{grid-area:panel;max-width:none;padding:12px;border-radius:16px;gap:10px;max-height:calc(100dvh - 120px);overflow-y:auto}
+  #callRow{grid-template-columns:1fr 1fr;gap:8px}
+  #callRow button{min-height:44px;font-size:14px;padding:8px 6px}
+  .panel .row{gap:8px}
+  .switch{width:100%;justify-content:space-between;min-height:44px;font-size:12.5px;padding:6px 12px 6px 10px}
+  .switch input{width:42px;height:24px}
+  .switch input::after{width:18px;height:18px}
+  .switch input:checked::after{left:21px}
+  .devices{grid-template-columns:1fr;gap:8px}
+  .devices .field:nth-child(1),.devices .field:nth-child(2){grid-column:auto}
+  .devices .refresh{width:100%;min-height:42px}
+  select{min-height:42px;padding:8px 30px 8px 10px;font-size:13px}
+  .note{display:none}
+  /* 通話中：畫面佔滿高度，開房間行與控制面板收進右側欄 */
+  body.incall main{grid-template-areas:"stage status" "stage start" "stage panel";grid-template-rows:auto auto minmax(0,1fr)}
+  body.incall main h1,body.incall .hint{display:none}
+  body.incall .stage{height:calc(100dvh - 60px)}
+  body.incall .startpanel{flex-direction:column;flex-wrap:nowrap;padding:10px}
+  body.incall .bigbtn,body.incall .joinrow,body.incall .roomline{min-width:0;width:100%}
+  body.incall .bigbtn{min-height:42px;font-size:16px}
+  body.incall .orline{display:none}
+  body.incall .joinrow input{min-height:42px;font-size:19px}
+  body.incall .joinrow button{min-height:42px;font-size:14px;padding:6px 12px}
+  body.incall .panel{max-height:none;height:100%}
+}
+
 /* 動態（z87，與全站一致節奏）：左右進場、淡入上浮，不太快；文字只淡入不模糊不縮放 */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vtFadeOut .45s ease both}
