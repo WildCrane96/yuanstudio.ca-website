@@ -550,3 +550,7 @@ body{animation:pageFadeIn .48s ease both}
  .split-page .course-inner .btn{margin-top:14px;padding:8px 22px}
  .split-page footer{padding:14px 16px}
 }
+/* Blog卡整卡可點：圖片/標題/空白進文章，繼續閱讀保留 */
+.post{cursor:pointer}
+.post h2 a::after{content:"";position:absolute;inset:0;z-index:3}
+.post .read{position:relative;z-index:4}
