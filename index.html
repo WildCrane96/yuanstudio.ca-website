@@ -14,10 +14,10 @@ background:linear-gradient(180deg,transparent,rgba(232,201,138,.55) 22%,rgba(232
 transform-origin:50% 50%;animation:seam 1.8s cubic-bezier(.22,.61,.36,1) .15s backwards;transition:opacity .6s ease}
 @keyframes seam{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .9s ease both}
-::view-transition-new(root){animation:vtBlurIn .9s ease both}
-@keyframes vtBlurOut{to{opacity:0;filter:blur(18px)}}
-@keyframes vtBlurIn{from{opacity:0;filter:blur(18px)}}
+::view-transition-old(root){animation:vtBlurOut .5s ease both}
+::view-transition-new(root){animation:vtBlurIn .5s ease both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(14px);transform:scale(1.035)}}
+@keyframes vtBlurIn{from{opacity:0;filter:blur(14px);transform:scale(.988)}}
 
 .panel{position:relative;flex:1 1 50%;overflow:hidden;text-decoration:none;color:#fff;outline:none;
 animation:panelIn 1.7s ease backwards}
@@ -62,9 +62,11 @@ transition:opacity .6s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s
 .wrap:has(.panel:hover) .panel:not(:hover) .names{opacity:.45}
 }
 
-/* 點擊：整幅慢慢模糊化開，不放大、不拉伸、不轉黑 */
-.wrap{transition:filter 1.05s ease}
-.wrap.leaving{filter:blur(22px) brightness(1.07) saturate(1.06)}
+/* 點擊：照片緩緩放大＋短模糊化開，不拉伸、不轉黑 */
+.wrap{transition:filter .7s ease}
+.wrap.leaving{filter:blur(16px) brightness(1.07) saturate(1.06)}
+.wrap.leaving .panel.chosen .bg{transform:scale(1.16);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
+.wrap.leaving .panel:not(.chosen) .bg{filter:brightness(.62) saturate(.8)}
 .wrap.leaving::after{opacity:0}
 .wrap.leaving .label,.wrap.leaving .names{opacity:0;transition:opacity .55s ease}
 body.leaving .top{opacity:0}
@@ -107,7 +109,7 @@ var href=panel.getAttribute("href");
 panel.classList.add("chosen");
 wrap.classList.add("leaving");
 document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},1050);
+setTimeout(function(){location.href=href;},700);
 });});
 window.addEventListener("pageshow",function(){
 leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");

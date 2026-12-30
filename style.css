@@ -509,15 +509,15 @@ header .drop:hover>a .caret,header .drop:focus-within>a .caret{transform:rotate(
 
 /* 頁面切換柔和淡入淡出（15:43）：跨頁 View Transition，頂欄同名過渡不生硬；不支援的瀏覽器靠 body 淡入 */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtFadeOut .9s ease both}
-::view-transition-new(root){animation:vtFadeIn .9s ease both}
-@keyframes vtFadeOut{to{opacity:0;filter:blur(18px)}}
-@keyframes vtFadeIn{from{opacity:0;filter:blur(18px)}}
+::view-transition-old(root){animation:vtFadeOut .5s ease both}
+::view-transition-new(root){animation:vtFadeIn .5s ease both}
+@keyframes vtFadeOut{to{opacity:0;filter:blur(14px);transform:scale(1.035)}}
+@keyframes vtFadeIn{from{opacity:0;filter:blur(14px);transform:scale(.988)}}
 header{view-transition-name:site-header}
-::view-transition-old(site-header){animation:vtFadeOut .9s ease both}
-::view-transition-new(site-header){animation:vtFadeIn .9s ease both}
-body{animation:pageFadeIn .85s ease both}
-@keyframes pageFadeIn{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+::view-transition-old(site-header){animation:vtFadeOut .5s ease both}
+::view-transition-new(site-header){animation:vtFadeIn .5s ease both}
+body{animation:pageFadeIn .55s ease both}
+@keyframes pageFadeIn{from{opacity:0;filter:blur(10px);transform:scale(.994)}to{opacity:1;filter:none;transform:none}}
 /* 雙封面左右同時出現（15:43）：兩邊同動畫同時長，無錯開延遲 */
 .course-split .course-cover{animation:coverIn .9s cubic-bezier(.22,.61,.36,1) both}
 @keyframes coverIn{from{opacity:0}to{opacity:1}}

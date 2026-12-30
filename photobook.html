@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
-.wrap{display:flex;height:100dvh;transition:filter 1.05s ease}
+.wrap{display:flex;height:100dvh;transition:filter .7s ease}
 .cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff}
 .bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease}
 .cover:hover .bg{transform:scale(1.09)}
@@ -26,19 +26,22 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 @keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @media(max-width:760px){h1{font-size:1.55rem}.label{bottom:5%}.title{top:70px}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .9s ease both}
-::view-transition-new(root){animation:vtBlurIn .9s ease both}
-@keyframes vtBlurOut{to{opacity:0;filter:blur(18px)}}
-@keyframes vtBlurIn{from{opacity:0;filter:blur(18px)}}
+::view-transition-old(root){animation:vtBlurOut .5s ease both}
+::view-transition-new(root){animation:vtBlurIn .5s ease both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(14px);transform:scale(1.035)}}
+@keyframes vtBlurIn{from{opacity:0;filter:blur(14px);transform:scale(.988)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
-/* 雙封面不互轉：版面不動，整幅模糊化開，不放大不轉黑 */
-.wrap.leaving{filter:blur(22px) brightness(1.07) saturate(1.06)}
+/* 雙封面不互轉：點誰誰的照片緩緩放大＋短模糊化開，不轉黑 */
+.wrap.leaving{filter:blur(16px) brightness(1.07) saturate(1.06)}
+.wrap.leaving .cover.chosen .bg{transform:scale(1.16);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
+.wrap.leaving .cover:not(.chosen) .bg{filter:brightness(.62) saturate(.8)}
+.wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s ease}
 .wrap.leaving .label{opacity:0}
 body.leaving .title,body.leaving .back{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
-body{transition:filter 1.05s ease}
-body.returning{filter:blur(22px) brightness(1.07) saturate(1.06)}
+body{transition:filter .7s ease}
+body.returning{filter:blur(16px) brightness(1.07) saturate(1.06)}
 </style></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div>
@@ -59,10 +62,10 @@ document.querySelectorAll(".cover").forEach(function(panel){
 panel.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving||reduce)return;
 e.preventDefault();leaving=true;var href=panel.getAttribute("href");
-wrap.classList.add("leaving");document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},1050);
+panel.classList.add("chosen");wrap.classList.add("leaving");document.body.classList.add("leaving");
+setTimeout(function(){location.href=href;},700);
 });});
-window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");});
+window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving","return-zoom");document.body.classList.remove("leaving");document.querySelectorAll(".cover.chosen").forEach(function(c){c.classList.remove("chosen");});});
 })();
 </script><script>
 (function(){
@@ -72,10 +75,10 @@ if(back)back.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||going||reduce)return;
 e.preventDefault();going=true;var href=back.getAttribute("href");
 var wrap=document.querySelector(".wrap");
-if(wrap)wrap.classList.add("leaving");
+if(wrap)wrap.classList.add("leaving","return-zoom");
 document.body.classList.add("leaving");if(!wrap)document.body.classList.add("returning");
-setTimeout(function(){location.href=href;},1050);
+setTimeout(function(){location.href=href;},700);
 });
-window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
+window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving","return-zoom");});
 })();
 </script></body></html>

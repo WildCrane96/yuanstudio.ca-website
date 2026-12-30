@@ -22,10 +22,10 @@ footer{text-align:center;padding:28px;letter-spacing:.3em;color:rgba(255,255,255
 .lb button{position:absolute;top:20px;right:22px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:9px 18px;font-weight:900;cursor:pointer}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .9s ease both}
-::view-transition-new(root){animation:vtBlurIn .9s ease both}
-@keyframes vtBlurOut{to{opacity:0;filter:blur(18px)}}
-@keyframes vtBlurIn{from{opacity:0;filter:blur(18px)}}
+::view-transition-old(root){animation:vtBlurOut .5s ease both}
+::view-transition-new(root){animation:vtBlurIn .5s ease both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(14px);transform:scale(1.035)}}
+@keyframes vtBlurIn{from{opacity:0;filter:blur(14px);transform:scale(.988)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
 /* 照Space做厚：大封面+介紹+分類欄+燈箱前後張 */
@@ -44,8 +44,10 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 .other:hover{background:rgba(232,201,138,.14)}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}.lb .nav{width:46px;height:46px}}
 /* 返回動態：整幅模糊化開，不黑不跳 */
-body{transition:filter 1.05s ease}
-body.returning{filter:blur(22px) brightness(1.07) saturate(1.06)}
+body{transition:filter .7s ease}
+.hero{transition:transform .7s cubic-bezier(.22,.61,.36,1);transform-origin:50% 38%}
+body.returning{filter:blur(16px) brightness(1.07) saturate(1.06)}
+body.returning .hero{transform:scale(1.045)}
 </style></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a>
 <header class="hero"><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 76 張</p><span class="line"></span><p class="intro">韓系的媚，藏在眼尾和淚痣裡。這裡收著藝琳的寫真：冬日、書咖、斑駁光影與各種角度，每一張都有她自己的故事。慢慢看，不用趕。</p></header>
@@ -151,7 +153,7 @@ e.preventDefault();going=true;var href=back.getAttribute("href");
 var wrap=document.querySelector(".wrap");
 if(wrap)wrap.classList.add("leaving");
 document.body.classList.add("leaving");if(!wrap)document.body.classList.add("returning");
-setTimeout(function(){location.href=href;},1050);
+setTimeout(function(){location.href=href;},700);
 });
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
 })();
