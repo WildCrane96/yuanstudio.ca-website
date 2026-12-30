@@ -367,3 +367,49 @@ html.reveal-on body.home #contact .btn.rv.in:hover{transform:translateY(-3px)}
 .course-inner .btn{margin-top:28px}
 @media (max-width:760px){.course-split{grid-template-columns:1fr}.course-cover{min-height:62vh}}
 @media (prefers-reduced-motion:reduce){.course-cover::after{transition:none}.course-cover:hover::after{transform:none}.course-inner{animation:none}}
+
+/* 課件總覽雙封面（15:24，同課程雙封面） */
+#materials-guitar::after{background-image:url("assets/mat-guitar.svg");background-position:50% 62%}
+#materials-ukulele::after{background-image:url("assets/mat-uke.svg");background-position:49% 100%}
+#materials-ukulele .course-inner{animation-delay:.15s}
+
+/* 全站頂欄按首頁統一鎖定（15:23/15:24）：逐頁核，工具頁內嵌樣式也不許改頂欄 */
+header{height:66px;min-height:66px;padding:0 4%;flex-wrap:nowrap;gap:8px 20px}
+header .logo{font-size:24px}
+header nav>a,header .drop>a,.lang-btn{font-family:var(--font-serif);font-weight:900;font-size:18px;line-height:1.85}
+.drop .menu a,.lang-menu button{font-family:var(--font-serif);font-weight:900;font-size:1.02rem}
+@media (max-width:760px){
+  header{height:auto;min-height:0;padding:12px 5%;flex-wrap:wrap}
+  header nav>a,header .drop>a,.lang-btn{font-size:16px}
+}
+
+/* 切語言柔和虛化漸變（15:23 太硬）：淡出模糊→換字→淡入去模糊，間距緩動拉長 */
+header nav>a,header .drop>a,.lang-btn{transition:color .25s,padding .85s cubic-bezier(.22,.61,.36,1),margin .85s cubic-bezier(.22,.61,.36,1),letter-spacing .85s cubic-bezier(.22,.61,.36,1)}
+.lang-switch{transition:margin .85s cubic-bezier(.22,.61,.36,1)}
+html.lang-out header nav,html.lang-out body>*:not(header):not(script){opacity:.12;filter:blur(7px);transform:translateY(4px);transition:opacity .28s ease,filter .28s ease,transform .28s ease}
+@keyframes navLangSoft{from{opacity:.12;filter:blur(7px);transform:translateY(4px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes pageLangSoft{from{opacity:.12;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
+html.lang-anim header nav{animation:navLangSoft .7s cubic-bezier(.22,.61,.36,1)}
+html.lang-anim body>*:not(header):not(script){animation:pageLangSoft .65s cubic-bezier(.22,.61,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  html.lang-out header nav,html.lang-out body>*:not(header):not(script){opacity:1;filter:none;transform:none;transition:none}
+  html.lang-anim header nav,html.lang-anim body>*:not(header):not(script){animation:none}
+  header nav>a,header .drop>a,.lang-btn,.lang-switch{transition:color .25s}
+}
+
+/* 課程頁結尾「讓我們共同領略音樂的精彩」AI超高清圖+動態（15:25） */
+.gc-end{overflow:hidden}
+.gc-end::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.78),rgba(0,0,0,.58) 45%,rgba(13,13,13,.85))}
+.gc-end-inner{max-width:980px}
+.gc-end-line{margin:0 auto 36px}
+.gc-end-inner .gc-end-h{font-family:var(--font-serif);font-weight:900;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.35;color:#fff;margin:0;text-shadow:0 2px 22px rgba(0,0,0,.65);animation:none}
+.gc-end-btn{margin-top:36px}
+.reveal-on .gc-end-inner.rv{opacity:1;transform:none;transition:none}
+.reveal-on .gc-end-inner.rv .gc-end-h,.reveal-on .gc-end-inner.rv .gc-end-line,.reveal-on .gc-end-inner.rv .gc-end-btn{opacity:0}
+.reveal-on .gc-end-inner.rv.in .gc-end-line{animation:goldLine 1s cubic-bezier(.22,.61,.36,1) .15s both}
+.reveal-on .gc-end-inner.rv.in .gc-end-h{animation:heroTitle 1.2s cubic-bezier(.22,.61,.36,1) .45s both}
+.reveal-on .gc-end-inner.rv.in .gc-end-btn{animation:heroSub 1.05s cubic-bezier(.22,.61,.36,1) 1.05s both}
+@media (prefers-reduced-motion:reduce){
+  .reveal-on .gc-end-inner.rv .gc-end-h,.reveal-on .gc-end-inner.rv .gc-end-line,.reveal-on .gc-end-inner.rv .gc-end-btn{opacity:1;animation:none}
+  .gc-end-line{width:min(210px,42vw)}
+}

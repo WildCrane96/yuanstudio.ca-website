@@ -86,6 +86,7 @@
       "card5.date": "2026 年 12 月 30 日",
       "title.guitarCourse": "吉他課程 – YUAN'S STUDIO",
       "title.courses": "課程 – YUAN'S STUDIO",
+      "title.materials": "課件 – YUAN'S STUDIO",
       "gc.l0.h": "學前級課程",
       "gc.l0.p": "在此階段，主要幫助學生了解樂器構造，掌握正確的持琴姿態與手型，認識曲譜和基本的音符信息，并且初步建立對音樂的感知力和音樂術語的概念。 在演奏方面，可以演奏簡單節奏的單音旋律，並且對演奏的音符有清晰的概念。",
       "gc.l1.h": "入門級課程",
@@ -209,6 +210,7 @@
       "card5.date": "December 30, 2026",
       "title.guitarCourse": "Guitar Course – YUAN'S STUDIO",
       "title.courses": "Courses – YUAN'S STUDIO",
+      "title.materials": "Materials – YUAN'S STUDIO",
       "gc.l0.h": "Pre-Beginner Course",
       "gc.l0.p": "At this stage, students are mainly helped to understand the structure of the instrument, master correct posture and hand position, learn to read sheet music and basic note information, and begin building a sense of music and musical terminology. In playing, students can perform simple single-note melodies with basic rhythms and gain a clear understanding of the notes they play.",
       "gc.l1.h": "Introductory Course",
@@ -332,6 +334,7 @@
       "card5.date": "30 décembre 2026",
       "title.guitarCourse": "Cours de guitare – YUAN'S STUDIO",
       "title.courses": "Cours – YUAN'S STUDIO",
+      "title.materials": "Supports – YUAN'S STUDIO",
       "gc.l0.h": "Cours pré-débutant",
       "gc.l0.p": "À cette étape, l'élève découvre surtout la structure de l'instrument, apprend une posture et une position des mains correctes, lit les partitions et les informations de base sur les notes, et commence à développer le sens musical et le vocabulaire de la musique. Côté jeu, il peut interpréter de simples mélodies monodiques sur des rythmes simples, avec une idée claire des notes jouées.",
       "gc.l1.h": "Cours d'initiation",
@@ -455,6 +458,7 @@
       "card5.date": "2026年12月30日",
       "title.guitarCourse": "ギターコース – YUAN'S STUDIO",
       "title.courses": "レッスン – YUAN'S STUDIO",
+      "title.materials": "教材 – YUAN'S STUDIO",
       "gc.l0.h": "プレ入門コース",
       "gc.l0.p": "この段階では、主に楽器の構造を理解し、正しい構え方と手の形を身につけ、楽譜や基本的な音符の情報を読み、音楽への感覚と音楽用語の概念を初步的に築きます。演奏面では、簡単なリズムの単音メロディーを演奏し、弾いている音符を明確に理解できるようになります。",
       "gc.l1.h": "入門コース",
@@ -502,18 +506,31 @@
 
   var currentLang = null;
   var animTimer = null;
+  var swapTimer = null;
   function apply(lang, animate) {
     if (!I18N[lang]) lang = "zh";
     var changed = currentLang !== null && currentLang !== lang;
-    currentLang = lang;
-    if (animate && changed && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    var soft = animate && changed && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (soft) {
+      /* 柔和虛化漸變：先淡出+模糊，模糊最深時才換字，再淡入去模糊；間距同步緩動 */
       var root = document.documentElement;
-      root.classList.remove("lang-anim");
-      void root.offsetWidth;
-      root.classList.add("lang-anim");
+      clearTimeout(swapTimer);
       clearTimeout(animTimer);
-      animTimer = setTimeout(function () { root.classList.remove("lang-anim"); }, 550);
+      root.classList.remove("lang-anim");
+      root.classList.add("lang-out");
+      swapTimer = setTimeout(function () {
+        root.classList.remove("lang-out");
+        swap(lang);
+        void root.offsetWidth;
+        root.classList.add("lang-anim");
+        animTimer = setTimeout(function () { root.classList.remove("lang-anim"); }, 750);
+      }, 280);
+      return;
     }
+    swap(lang);
+  }
+  function swap(lang) {
+    currentLang = lang;
     var dict = I18N[lang];
     document.documentElement.lang = HTML_LANG[lang];
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
@@ -573,7 +590,7 @@
 /* 全站動態：滾動淡入上浮（克制） */
 (function(){"use strict";if(typeof document==="undefined")return;
 function init(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var sel=".band .cols>div,.band .wide>h2,.band .wide>.body,#contact .btn,.post,.level,.media-text,.mat-level .cover-inner,.episode,.pdf-list li,.tool-card,.contact-card,.mat-inner,.gc-dream-inner,article>p,article>h2,article>h3,#blog h1,#students h2,#software h2";
+var sel=".band .cols>div,.band .wide>h2,.band .wide>.body,#contact .btn,.post,.level,.media-text,.mat-level .cover-inner,.episode,.pdf-list li,.tool-card,.contact-card,.mat-inner,.gc-dream-inner,.gc-end-inner,article>p,article>h2,article>h3,#blog h1,#students h2,#software h2";
 var els=document.querySelectorAll(sel);if(!els.length||!("IntersectionObserver" in window))return;
 document.documentElement.classList.add("reveal-on");
 var seen=new Map();els.forEach(function(el){el.classList.add("rv");var par=el.parentElement;if(par&&/(^|\s)(grid|tool-cards|mat-cols|pdf-list|cols)(\s|$)/.test(par.className)){var n=seen.get(par)||0;seen.set(par,n+1);el.style.transitionDelay=(Math.min(n,5)*130)+"ms";}});
