@@ -167,7 +167,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
 var I18N={
 zh:{title:"視頻上課",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
 roomCode:"房間號",orStudent:"學生在下面輸入房間號",copy:"複製連結",copied:"已複製",create:"老師開房間",join:"學生加入",roomPh:"6位房間號",
-mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",shareScreen:"共享屏幕",stopShare:"停止共享",shareUnsupported:"此設備不支持共享屏幕，請用電腦共享。",shareDenied:"共享屏幕已取消，或被瀏覽器擋住。",
+mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",shareScreen:"共享屏幕",stopShare:"停止共享",shareUnsupported:"此設備不支持共享屏幕，請用電腦共享。",shareDenied:"共享屏幕已取消，或被瀏覽器擋住。",shareNoAudio:"未共享聲音，共享時勾選「同時分享標籤頁音頻」即可帶聲音。",shareAudioOn:"正在共享聲音，連同麥克風一起發出；建議戴耳機避免回聲。",
 musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",devices:"設備",refreshDevices:"刷新設備",backCam:"後置鏡頭",frontCam:"前置鏡頭",
 httpsNote:"攝像頭需要 https 才能開啟；若打不開，請用 https 地址進入本頁。",
 stIdle:"尚未開始",hintIdle:"老師點上面的大按鈕開房間，把6位房間號告訴學生；學生輸入號碼點「學生加入」。",
@@ -189,7 +189,7 @@ qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSen
 devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
-mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",
+mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",shareNoAudio:"No audio shared — tick \u201cAlso share tab audio\u201d when sharing to include sound.",shareAudioOn:"Sharing audio together with your microphone; headphones recommended to avoid echo.",
 musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",devices:"Devices",refreshDevices:"Refresh devices",backCam:"Rear camera",frontCam:"Front camera",
 httpsNote:"Camera requires https. If it won't start, open this page via its https address.",
 stIdle:"Not started",hintIdle:"Teacher taps the big button, tells the student the 6-digit code; student enters it and taps join.",
@@ -218,7 +218,8 @@ roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeTe
 callRow:$("callRow"),layoutBtn:$("layoutBtn"),shareBtn:$("shareBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
 musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
-var sharing=false,screenStream=null,screenTrack=null;var SHARE_BITRATE=6000000;
+var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var SHARE_BITRATE=6000000;
+var mixCtx=null,mixDest=null,mixMicSrc=null,mixScreenSrc=null,mixTrack=null,mixMicTrack=null;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
 
@@ -334,12 +335,14 @@ function adoptStream(s){
   var old=localStream;localStream=s;els.local.srcObject=(sharing&&screenStream)?screenStream:s;
   s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
   s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff;maximizeTrack(tr)});
+  if(sharing&&screenAudioTrack)refreshMixMic();
   if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
   refreshDevices();
   if(call&&call.peerConnection){
     var senders=call.peerConnection.getSenders();
     s.getTracks().forEach(function(track){
       if(sharing&&track.kind==="video")return;
+      if(sharing&&screenAudioTrack&&track.kind==="audio")return;
       var sender=senders.filter(function(x){return x.track&&x.track.kind===track.kind})[0];
       if(sender&&sender.replaceTrack)sender.replaceTrack(track).then(boostBitrate).catch(function(){});
       else if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,s)}catch(e){}}
@@ -366,6 +369,7 @@ function replaceTracks(){
   if(!call||!call.peerConnection||!localStream)return;
   var senders=call.peerConnection.getSenders();
   localStream.getTracks().forEach(function(track){
+    if(sharing&&(track.kind==="video"||(screenAudioTrack&&track.kind==="audio")))return;
     var sender=senders.filter(function(s){return s.track&&s.track.kind===track.kind})[0];
     if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(function(){});
   });
@@ -555,6 +559,7 @@ setInterval(updateQuality,1000);
 function bindCall(c){
   call=c;setState("connecting");
   if(sharing&&screenTrack)replaceVideoSender(screenTrack);
+  if(sharing&&mixTrack)replaceAudioSender(mixTrack);
   boostBitrate();
   if(c.peerConnection&&c.peerConnection.addEventListener){
     c.peerConnection.addEventListener("iceconnectionstatechange",boostBitrate);
@@ -635,28 +640,88 @@ function updateShareUI(){
   els.shareBtn.setAttribute("aria-pressed",String(sharing));
   els.stage.classList.toggle("sharing-local",sharing);
 }
+function replaceAudioSender(track){
+  if(!call||!call.peerConnection||!track)return Promise.resolve();
+  var senders=call.peerConnection.getSenders?call.peerConnection.getSenders():[];
+  var sender=senders.filter(function(x){return x.track&&x.track.kind==="audio"})[0];
+  if(sender&&sender.replaceTrack)return sender.replaceTrack(track).then(boostBitrate).catch(function(){});
+  if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,mixDest?mixDest.stream:(screenStream||localStream))}catch(e){}}
+  boostBitrate();return Promise.resolve();
+}
+function refreshMixMic(){
+  if(!mixCtx||!mixDest)return;
+  var mic=localStream&&localStream.getAudioTracks()[0];
+  if(mic===mixMicTrack&&mixMicSrc)return;
+  if(mixMicSrc){try{mixMicSrc.disconnect()}catch(e){}mixMicSrc=null}
+  mixMicTrack=mic||null;
+  if(mic){
+    mic.enabled=!muted;
+    try{mixMicSrc=mixCtx.createMediaStreamSource(new MediaStream([mic]));mixMicSrc.connect(mixDest)}catch(e){mixMicSrc=null}
+  }
+}
+function setupMix(){
+  teardownMix();
+  if(!screenAudioTrack)return false;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  try{
+    mixCtx=new AC({sampleRate:48000});
+    if(mixCtx.resume)mixCtx.resume().catch(function(){});
+    mixDest=mixCtx.createMediaStreamDestination();
+    try{mixDest.channelCount=2}catch(e){}
+    mixScreenSrc=mixCtx.createMediaStreamSource(new MediaStream([screenAudioTrack]));
+    mixScreenSrc.connect(mixDest);
+    mixMicTrack=null;refreshMixMic();
+    mixTrack=mixDest.stream.getAudioTracks()[0]||null;
+    if(mixTrack){try{mixTrack.contentHint="music"}catch(e){}replaceAudioSender(mixTrack);return true}
+  }catch(e){}
+  teardownMix();return false;
+}
+function teardownMix(){
+  if(mixMicSrc){try{mixMicSrc.disconnect()}catch(e){}}
+  if(mixScreenSrc){try{mixScreenSrc.disconnect()}catch(e){}}
+  if(mixCtx){try{mixCtx.close()}catch(e){}}
+  mixCtx=null;mixDest=null;mixMicSrc=null;mixScreenSrc=null;mixTrack=null;mixMicTrack=null;
+}
 function stopShare(){
   if(!sharing&&!screenTrack)return;
-  var tr=screenTrack;sharing=false;screenTrack=null;screenStream=null;
+  var tr=screenTrack,atr=screenAudioTrack,ss=screenStream;
+  sharing=false;screenTrack=null;screenAudioTrack=null;screenStream=null;
+  teardownMix();
   if(tr){tr.onended=null;try{tr.stop()}catch(e){}}
+  if(atr){atr.onended=null;try{atr.stop()}catch(e){}}
+  if(ss)ss.getTracks().forEach(function(x){try{x.stop()}catch(e){}});
   els.local.srcObject=localStream;
   var cam=localStream&&localStream.getVideoTracks()[0];
   if(cam)cam.enabled=!camOff;
+  var mic=localStream&&localStream.getAudioTracks()[0];
+  if(mic)mic.enabled=!muted;
   updateShareUI();
+  if(mic)replaceAudioSender(mic);
   if(cam)replaceVideoSender(cam);else boostBitrate();
 }
 function startShare(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){setDevNote("shareUnsupported");return}
-  navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false})
+  navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},
+    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},sampleRate:{ideal:48000},suppressLocalAudioPlayback:false}})
   .then(function(s){
     screenStream=s;screenTrack=s.getVideoTracks()[0];
-    if(!screenTrack){s.getTracks().forEach(function(x){x.stop()});screenStream=null;return}
+    screenAudioTrack=s.getAudioTracks()[0]||null;
+    if(!screenTrack){s.getTracks().forEach(function(x){x.stop()});screenStream=null;screenAudioTrack=null;return}
     try{screenTrack.contentHint="detail"}catch(e){}
-    sharing=true;setDevNote(null);
+    sharing=true;
     els.local.srcObject=s;
     screenTrack.onended=function(){stopShare()};
+    if(screenAudioTrack)screenAudioTrack.onended=function(){
+      if(!sharing)return;screenAudioTrack=null;teardownMix();
+      var mic=localStream&&localStream.getAudioTracks()[0];
+      if(mic)replaceAudioSender(mic);
+      setDevNote("shareNoAudio");
+    };
     updateShareUI();
     replaceVideoSender(screenTrack);
+    if(screenAudioTrack&&setupMix())setDevNote("shareAudioOn");
+    else{screenAudioTrack=null;setDevNote("shareNoAudio")}
   }).catch(function(){setDevNote("shareDenied")});
 }
 els.shareBtn.addEventListener("click",function(){if(sharing)stopShare();else startShare()});
@@ -674,8 +739,12 @@ function toggleSwap(){
 els.local.addEventListener("click",toggleSwap);
 els.remote.addEventListener("click",function(){if(swapped)toggleSwap()});
 function cleanup(stopTracks){
-  if(sharing||screenTrack){var str=screenTrack;sharing=false;screenTrack=null;screenStream=null;
-    if(str){str.onended=null;try{str.stop()}catch(e){}}updateShareUI()}
+  if(sharing||screenTrack){var str=screenTrack,satr=screenAudioTrack,sss=screenStream;
+    sharing=false;screenTrack=null;screenAudioTrack=null;screenStream=null;teardownMix();
+    if(str){str.onended=null;try{str.stop()}catch(e){}}
+    if(satr){satr.onended=null;try{satr.stop()}catch(e){}}
+    if(sss)sss.getTracks().forEach(function(x){try{x.stop()}catch(e){}});
+    updateShareUI()}
   if(call){try{call.close()}catch(e){}call=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
   els.remote.srcObject=null;els.placeholder.style.display="";
