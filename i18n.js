@@ -557,7 +557,7 @@
 /* 全站動態：滾動淡入上浮（克制） */
 (function(){"use strict";if(typeof document==="undefined")return;
 function init(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var sel=".band .cols>div,.band .wide>h2,.band .wide>.body,#contact .btn,.post,.level,.media-text,.mat-level .cover-inner,.episode,.pdf-list li,.tool-card,.contact-card,.mat-inner,article>p,article>h2,article>h3,#blog h1,#students h2,#software h2";
+var sel=".band .cols>div,.band .wide>h2,.band .wide>.body,#contact .btn,.post,.level,.media-text,.mat-level .cover-inner,.episode,.pdf-list li,.tool-card,.contact-card,.mat-inner,.gc-dream-inner,article>p,article>h2,article>h3,#blog h1,#students h2,#software h2";
 var els=document.querySelectorAll(sel);if(!els.length||!("IntersectionObserver" in window))return;
 document.documentElement.classList.add("reveal-on");
 var seen=new Map();els.forEach(function(el){el.classList.add("rv");var par=el.parentElement;if(par&&/(^|\s)(grid|tool-cards|mat-cols|pdf-list|cols)(\s|$)/.test(par.className)){var n=seen.get(par)||0;seen.set(par,n+1);el.style.transitionDelay=(Math.min(n,5)*130)+"ms";}});
