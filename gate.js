@@ -1,6 +1,6 @@
 (function(){
 var KEY="yuanstudio-materials-unlocked";
-try{if(sessionStorage.getItem(KEY)==="1")return;}catch(e){}
+try{if(sessionStorage.getItem(KEY)==="1"||localStorage.getItem(KEY)==="1")return;}catch(e){}
 var T={
 zh:{h:"課件專區",p:"請輸入課件密碼，正確後即可進入。",ph:"請輸入密碼",btn:"進入課件",err:"密碼不正確，請再試一次。",back:"← 回首頁"},
 en:{h:"Course Materials",p:"Please enter the materials password to continue.",ph:"Enter password",btn:"Enter Materials",err:"Incorrect password. Please try again.",back:"← Back to Home"},
@@ -17,10 +17,14 @@ var gate=document.createElement("div");gate.className="gate";gate.setAttribute("
 gate.innerHTML='<div class="gate-card"><p class="gate-kicker">YUAN\'S STUDIO</p><h1>'+t.h+'</h1><span class="gate-line"></span><p>'+t.p+'</p><form id="gateForm"><input id="gateInput" type="password" inputmode="numeric" autocomplete="off" placeholder="'+t.ph+'" aria-label="'+t.ph+'"><button type="submit">'+t.btn+'</button></form><p class="gate-err" id="gateErr"></p><a class="gate-back" href="'+home+'">'+t.back+'</a></div>';
 function mount(){document.body.appendChild(gate);document.body.style.overflow="hidden";
 var input=document.getElementById("gateInput");input.focus();
-document.getElementById("gateForm").addEventListener("submit",function(e){e.preventDefault();
-if(input.value.trim()==="4455"){try{sessionStorage.setItem(KEY,"1");}catch(err){}
-gate.style.transition="opacity .7s ease";gate.style.opacity="0";
+function norm(v){return v.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^0-9]/g,"");}
+function unlock(){try{sessionStorage.setItem(KEY,"1");localStorage.setItem(KEY,"1");}catch(err){}
+gate.style.transition="opacity .7s ease";gate.style.opacity="0";gate.style.pointerEvents="none";
 setTimeout(function(){gate.remove();document.body.style.overflow="";},720);}
-else{document.getElementById("gateErr").textContent=t.err;gate.classList.remove("shake");void gate.offsetWidth;gate.classList.add("shake");input.select();}});}
+function attempt(){if(norm(input.value)==="4455"){unlock();return true;}
+document.getElementById("gateErr").textContent=t.err;gate.classList.remove("shake");void gate.offsetWidth;gate.classList.add("shake");input.select();return false;}
+document.getElementById("gateForm").addEventListener("submit",function(e){e.preventDefault();attempt();});
+input.addEventListener("input",function(){document.getElementById("gateErr").textContent="";if(norm(input.value)==="4455")unlock();});
+input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();attempt();}});}
 if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
 })();
