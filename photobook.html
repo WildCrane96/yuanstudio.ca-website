@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
 .wrap{display:flex;height:100dvh}
-.cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff}
+.cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff;transition:flex-grow .95s cubic-bezier(.22,.61,.36,1) .45s}
 .bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease;will-change:transform,filter;backface-visibility:hidden}
 .cover:hover .bg{transform:scale(1.09)}
 .miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z26');background-position:50% 28%}
@@ -32,11 +32,13 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 @keyframes vtBlurIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
-/* 雙封面不互轉：點誰誰的照片緩緩放大＋短模糊化開，不轉黑 */
-.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .65s cubic-bezier(.22,.61,.36,1),filter .75s ease}
-.wrap.leaving .cover.chosen .bg{transform:scale(1.16);transition:transform .65s cubic-bezier(.22,.61,.36,1),filter .75s ease}
+/* 雙封面：放大與模糊同速同步，之後被點那邊稍慢展開 */
+.wrap.leaving .cover.chosen{flex-grow:3.2}
+.wrap.leaving .cover:not(.chosen){flex-grow:.22}
+.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1)}
+.wrap.leaving .cover.chosen .bg{transform:scale(1.16);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1)}
 .wrap.leaving .cover:not(.chosen) .bg{filter:blur(16px) brightness(.62) saturate(.8)}
-.wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .65s cubic-bezier(.22,.61,.36,1),filter .75s ease}
+.wrap.leaving.return-zoom .bg{transform:scale(1.1);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1)}
 .wrap.leaving .label{opacity:0}
 body.leaving .title,body.leaving .back{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
@@ -62,7 +64,7 @@ panel.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving||reduce)return;
 e.preventDefault();leaving=true;var href=panel.getAttribute("href");
 panel.classList.add("chosen");wrap.classList.add("leaving");document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},750);
+setTimeout(function(){location.href=href;},1400);
 });});
 window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving","return-zoom");document.body.classList.remove("leaving");document.querySelectorAll(".cover.chosen").forEach(function(c){c.classList.remove("chosen");});});
 })();
