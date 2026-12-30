@@ -2,7 +2,8 @@
    切頁音樂會停（靜態站限制）；進度/音量/循環記在 sessionStorage，
    進下一頁以呼吸光提示點播放續播，不承諾無縫連續。 */
 (function () {
-  var TRACK_SRC = "assets/music/track.js?v=20261230z59";
+  if (document.querySelector(".music-player")) return;
+  var TRACK_SRC = "assets/music/track.js?v=20261230z61";
   var KEY = "yuanstudio-music";
   var saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
@@ -69,7 +70,7 @@
   }
   function paint() {
     var d = audio.duration || 212.8;
-    var t = audio.currentTime || 0;
+    var t = loaded ? (audio.currentTime || 0) : (resumeAt || 0);
     if (!seeking) seek.value = d ? Math.round(t / d * 1000) : 0;
     seek.style.setProperty("--mp-fill", (d ? t / d * 100 : 0) + "%");
     curEl.textContent = fmt(t);
@@ -145,5 +146,39 @@
   audio.addEventListener("timeupdate", function () { paint(); save(); });
   audio.addEventListener("loadedmetadata", paint);
   window.addEventListener("pagehide", save);
+  /* 返回修復：bfcache 恢復舊頁時 body 可能殘留 leaving/returning，
+     播放器淡出狀態卡住看不見；pageshow 時主動清掉並與 sessionStorage 重新同步。 */
+  function restore() {
+    document.body.classList.remove("leaving", "returning");
+    var w = document.querySelector(".wrap");
+    if (w) w.classList.remove("leaving", "return-zoom");
+    box.classList.add("mp-restored");
+    var s2 = {};
+    try { s2 = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    if (audio.paused || audio.ended) {
+      if (typeof s2.time === "number" && s2.time > 3) resumeAt = s2.time;
+      if (typeof s2.volume === "number") { audio.volume = s2.volume; vol.value = Math.round(s2.volume * 100); }
+      if (typeof s2.loop === "boolean") { audio.loop = s2.loop; loopBtn.classList.toggle("on", audio.loop); }
+      if (s2.playing && resumeAt) {
+        box.classList.add("resume");
+        sub.textContent = "點播放續播 · Kevin MacLeod";
+      } else if (!s2.playing) {
+        box.classList.remove("resume");
+        sub.textContent = "Kevin MacLeod · 鋼琴";
+      }
+    }
+    setPlayingUI();
+    paint();
+  }
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { restore(); return; }
+    /* 一般載入：等入場淡入播完再兜底確保可見，不打斷動態 */
+    setTimeout(function () {
+      if (!document.body.classList.contains("leaving")) restore();
+    }, 2100);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !document.body.classList.contains("leaving")) restore();
+  });
   paint();
 })();
