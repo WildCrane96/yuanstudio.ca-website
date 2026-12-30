@@ -21,15 +21,15 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 .line{display:block;width:56px;height:2px;background:#e8c98a;margin:16px auto 0;transition:width .8s}
 .cover:hover .line{width:112px}
 @media(hover:hover) and (pointer:fine){.wrap:has(.cover:hover) .cover:not(:hover) .bg{filter:brightness(.62) saturate(.8)}.wrap:has(.cover:hover) .cover:not(:hover) .label{opacity:.45}}
-.back{transition:opacity .55s ease;position:fixed;top:20px;left:22px;z-index:5;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.12em;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;backdrop-filter:blur(6px)}
+.back{transition:opacity .55s ease;position:fixed;top:20px;left:22px;z-index:5;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.12em;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;}
 .title{transition:opacity .55s ease;position:fixed;top:24px;left:0;right:0;z-index:4;text-align:center;font-weight:900;letter-spacing:.5em;text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none}
-@keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes rise{from{opacity:0}to{opacity:1}}
 @media(max-width:760px){h1{font-size:1.55rem}.label{bottom:5%}.title{top:70px}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .5s ease both}
-::view-transition-new(root){animation:vtBlurIn .5s ease both}
-@keyframes vtBlurOut{to{opacity:0;filter:blur(14px)}}
-@keyframes vtBlurIn{from{opacity:0;filter:blur(14px)}}
+::view-transition-old(root){animation:vtBlurOut .38s ease both}
+::view-transition-new(root){animation:vtBlurIn .38s ease both}
+@keyframes vtBlurOut{to{opacity:0}}
+@keyframes vtBlurIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
 /* 雙封面不互轉：點誰誰的照片緩緩放大＋短模糊化開，不轉黑 */
