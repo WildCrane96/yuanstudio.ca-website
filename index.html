@@ -20,7 +20,7 @@ transform-origin:50% 50%;animation:seam 1.8s cubic-bezier(.22,.61,.36,1) .15s ba
 @keyframes vtBlurIn{from{opacity:0}}
 
 .panel{position:relative;flex:1 1 50%;overflow:hidden;text-decoration:none;color:#fff;outline:none;
-animation:panelIn 1.7s ease backwards;transition:flex-grow .95s cubic-bezier(.22,.61,.36,1) .45s,flex-basis .95s cubic-bezier(.22,.61,.36,1) .45s}
+animation:panelIn 1.7s ease backwards;transition:flex-grow 1.2s cubic-bezier(.22,.61,.36,1) .45s,flex-basis 1.2s cubic-bezier(.22,.61,.36,1) .45s}
 @keyframes panelIn{from{opacity:0}to{opacity:1}}
 .panel:focus-visible{box-shadow:inset 0 0 0 2px rgba(232,201,138,.9)}
 .bg{position:absolute;inset:0;background-size:cover;background-position:50% 42%;transform:scale(1.03);
@@ -111,7 +111,7 @@ var href=panel.getAttribute("href");
 panel.classList.add("chosen");
 wrap.classList.add("leaving");
 document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},1400);
+setTimeout(function(){location.href=href;},1650);
 });});
 window.addEventListener("pageshow",function(){
 leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");

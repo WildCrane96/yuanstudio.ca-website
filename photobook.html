@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
 .wrap{display:flex;height:100dvh}
-.cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff;transition:flex-grow .95s cubic-bezier(.22,.61,.36,1) .45s}
+.cover{position:relative;flex:1;overflow:hidden;text-decoration:none;color:#fff;transition:flex-grow 1.2s cubic-bezier(.22,.61,.36,1) .45s}
 .bg{position:absolute;inset:0;background-size:cover;transform:scale(1.02);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.1s ease;will-change:transform,filter;backface-visibility:hidden}
 .cover:hover .bg{transform:scale(1.09)}
 .miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z26');background-position:50% 28%}
@@ -64,7 +64,7 @@ panel.addEventListener("click",function(e){
 if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving||reduce)return;
 e.preventDefault();leaving=true;var href=panel.getAttribute("href");
 panel.classList.add("chosen");wrap.classList.add("leaving");document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},1400);
+setTimeout(function(){location.href=href;},1650);
 });});
 window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving","return-zoom");document.body.classList.remove("leaving");document.querySelectorAll(".cover.chosen").forEach(function(c){c.classList.remove("chosen");});});
 })();
