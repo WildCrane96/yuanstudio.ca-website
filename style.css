@@ -661,3 +661,31 @@ body.returning-main .home .hero::after,body.returning-main .course-cover::after,
 body.returning-main .home .band::after{transform:translateY(var(--par,0px)) scale(1.1);filter:blur(16px) brightness(.85) saturate(.9);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1)}
 body.returning-main .hero>*,body.returning-main .course-inner,body.returning-main .contact-hero>*,body.returning-main .stu-hero>*{animation:none;opacity:0;transition:opacity .55s ease}
 @media (prefers-reduced-motion:reduce){body::after{transition:none}header,footer{transition:none}.course-cover::after,.course-inner{animation:none}}
+
+/* 手機適配 z63（360/390/412px）：只加手機 media query，桌面版式不動。
+   成因：頂欄觸控目標不足 44px、下拉選單置中展開在邊緣溢出、雙封面按鈕偏小。 */
+@media (max-width:760px){
+ header nav>a,header .drop>a,.lang-btn{min-height:44px;padding:11px 7px}
+ .drop .menu{left:0;transform:translateY(-8px);max-width:min(86vw,280px)}
+ .drop:hover .menu,.drop:focus-within .menu{transform:translateY(0)}
+ .drop .menu a,.lang-menu button{min-height:44px;display:flex;align-items:center}
+ .lang-menu{max-width:min(86vw,260px)}
+ header>a.main-back{min-height:40px;padding:9px 14px}
+ .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .split-page .course-inner{padding:12px 16px}
+ .split-page .course-inner .btn{margin-top:12px;padding:9px 22px}
+ .split-page footer{padding:12px 14px;font-size:.85rem}
+ .pdf-modal-close,.pdf-modal-back{min-height:44px}
+ .contact-card .value{overflow-wrap:anywhere}
+}
+@media (max-width:412px){
+ header .logo{font-size:19px;letter-spacing:.01em}
+ header nav>a,header .drop>a,.lang-btn{font-size:14.5px;padding:11px 5px}
+ .hero h1{font-size:clamp(1.55rem,7.6vw,2rem)}
+ .course-inner h2{font-size:1.85rem}
+ .mat-inner h2{font-size:1.6rem}
+}
+@media (max-width:380px){
+ header nav>a,header .drop>a,.lang-btn{font-size:14px;padding:10px 4px}
+ .split-page .course-inner h2{font-size:1.45rem}
+}

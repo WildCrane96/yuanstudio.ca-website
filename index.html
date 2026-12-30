@@ -83,6 +83,10 @@ h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14p
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 .wrap.leaving .bg,.wrap.leaving .label,.wrap.leaving .panel,.wrap.leaving .cover{animation:none}
+
+/* 手機適配 z63：名字列與標籤不再同行擠壓，字距收斂防 360px 溢出 */
+@media(max-width:760px){.names{bottom:calc(5% + 152px)}.names span{letter-spacing:.14em;font-size:.95rem}.kicker{letter-spacing:.3em}.sub{letter-spacing:.08em}.top{letter-spacing:.22em;padding:0 12px}}
+@media(max-width:412px){h1{font-size:2.05rem;letter-spacing:.12em}.label{padding:0 12px}.names{bottom:calc(5% + 140px)}}
 </style></head><body>
 <div class="top">YUAN'S STUDIO</div>
 <main class="wrap">

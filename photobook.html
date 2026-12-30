@@ -51,7 +51,11 @@ body.leaving .title,body.leaving .back,body.leaving .wordmark{opacity:0}
 /* 返回動態：整幅模糊化開，不黑不跳 */
 /* 小字不顫：模糊只加在照片層，文字只淡出，不對含文字的容器套 filter/scale */
 .wrap.leaving .bg,.wrap.leaving .label,.wrap.leaving .panel,.wrap.leaving .cover,body.leaving .back,body.leaving .title,body.leaving .wordmark{animation:none}
-.wordmark{position:fixed;top:30px;right:24px;z-index:5;font-family:"Playfair Display",serif;font-weight:700;font-size:.85rem;letter-spacing:.3em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none;transition:opacity .55s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s backwards}@media(max-width:760px){.wordmark{top:28px;right:14px;font-size:.68rem;letter-spacing:.18em}}@media(prefers-reduced-motion:reduce){.wordmark{animation:none;transition:none}}</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
+.wordmark{position:fixed;top:30px;right:24px;z-index:5;font-family:"Playfair Display",serif;font-weight:700;font-size:.85rem;letter-spacing:.3em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none;transition:opacity .55s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s backwards}@media(max-width:760px){.wordmark{top:28px;right:14px;font-size:.68rem;letter-spacing:.18em}}@media(prefers-reduced-motion:reduce){.wordmark{animation:none;transition:none}}
+/* 手機適配 z63：雙封面一屏、回主畫面/標題/wordmark 三者不擠、名字字距收斂 */
+@media(max-width:760px){h1{letter-spacing:.1em}.kicker{letter-spacing:.22em;font-size:.68rem}.label{padding:0 8px}.back{top:14px;left:12px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}.title{top:66px;letter-spacing:.34em}.wordmark{top:22px;right:12px}}
+@media(max-width:412px){h1{font-size:1.4rem}.title{font-size:.95rem}}
+</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div><div class="wordmark">YUAN'S STUDIO</div>
 <main class="wrap">
