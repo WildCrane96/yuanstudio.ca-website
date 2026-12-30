@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z26"></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z29"></head><body>
 <style>
       .tuner-scope {
         color-scheme: light dark;
@@ -322,18 +322,17 @@ body{background:#0d0d0d}
 .tuner-scope .hint{font-size:13px;line-height:1.75;margin:18px auto 0}
 @media(max-width:560px){.tuner-scope .note-display{min-height:76px}.tuner-scope .string-btn .s-note{font-size:20px}.tool-title{padding-top:20px}}
 
-/* 模式切換動態（15:27）：頁籤/弦格/文字柔和過渡，自動偵測淡出但佔位，開始聆聽大小不動 */
-.tuner-scope .mode-btn{transition:color .9s ease,border-color .9s ease,background .9s ease}
-.tuner-scope .chip{transition:color .9s ease,border-color .9s ease,background .9s ease}
-.tuner-scope .strings,.tuner-scope .chips{transition:opacity 1s ease,filter 1s ease}
+/* 模式切換動態：全部同一節奏 1.6s 同步出現/消失，無先後、無延遲；自動偵測淡出但佔位，開始聆聽大小不動 */
+.tuner-scope .mode-btn{transition:color 1.6s cubic-bezier(.22,.61,.36,1),border-color 1.6s cubic-bezier(.22,.61,.36,1),background 1.6s cubic-bezier(.22,.61,.36,1)}
+.tuner-scope .chip{transition:color 1.6s cubic-bezier(.22,.61,.36,1),border-color 1.6s cubic-bezier(.22,.61,.36,1),background 1.6s cubic-bezier(.22,.61,.36,1)}
+.tuner-scope .strings,.tuner-scope .chips{transition:opacity 1.6s cubic-bezier(.22,.61,.36,1),filter 1.6s cubic-bezier(.22,.61,.36,1)}
 .tuner-scope.free-mode .strings,.tuner-scope.free-mode .chips{filter:saturate(.75)}
-.tuner-scope .btn-auto{transition:opacity .95s ease,transform .95s ease,filter .95s ease,background .25s,color .25s,border-color .25s}
-.tuner-scope .btn-auto.is-hidden{opacity:0;pointer-events:none;transform:translateY(5px);filter:blur(4px)}
-.tuner-scope .target-label,.tuner-scope .verdict,.tuner-scope .hint,.tuner-scope .section-label{transition:opacity .9s ease}
+.tuner-scope .btn-auto{transition:opacity 1.6s cubic-bezier(.22,.61,.36,1),filter 1.6s cubic-bezier(.22,.61,.36,1),background 1.6s cubic-bezier(.22,.61,.36,1),color 1.6s cubic-bezier(.22,.61,.36,1),border-color 1.6s cubic-bezier(.22,.61,.36,1)}
+.tuner-scope .btn-auto.is-hidden{opacity:0;pointer-events:none;filter:blur(4px)}
+.tuner-scope .target-label,.tuner-scope .verdict,.tuner-scope .hint,.tuner-scope .section-label{transition:opacity 1.6s cubic-bezier(.22,.61,.36,1),filter 1.6s cubic-bezier(.22,.61,.36,1)}
 @keyframes tunerModeIn{from{opacity:.15;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}
-.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips{animation:tunerModeIn 1.15s cubic-bezier(.22,.61,.36,1) both}
-.tuner-scope.mode-anim .chips{animation-delay:.15s}
-@media (prefers-reduced-motion:reduce){.tuner-scope .mode-btn,.tuner-scope .strings,.tuner-scope .chips,.tuner-scope .btn-auto{transition:none}.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips{animation:none}}
+.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .target-label,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips,.tuner-scope.mode-anim .section-label,.tuner-scope.mode-anim .hint{animation:tunerModeIn 1.6s cubic-bezier(.22,.61,.36,1) both;animation-delay:0s}
+@media (prefers-reduced-motion:reduce){.tuner-scope .mode-btn,.tuner-scope .chip,.tuner-scope .strings,.tuner-scope .chips,.tuner-scope .btn-auto,.tuner-scope .target-label,.tuner-scope .verdict,.tuner-scope .hint,.tuner-scope .section-label{transition:none}.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .target-label,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips,.tuner-scope.mode-anim .section-label,.tuner-scope.mode-anim .hint{animation:none}}
 
 /* 切模式背景固定不震：背景獨立固定層，只文字淡入淡出，版面高度預留不跳 */
 html{scrollbar-gutter:stable}
@@ -345,8 +344,10 @@ html{scrollbar-gutter:stable}
 .tuner-scope .note-display{height:92px;min-height:92px}
 .tuner-scope .verdict{height:24px;min-height:24px}
 .tuner-scope .controls{min-height:48px}
-.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips{animation:tunerTextIn 1.15s cubic-bezier(.22,.61,.36,1) both}
+.tuner-scope.mode-anim .note-display,.tuner-scope.mode-anim .target-label,.tuner-scope.mode-anim .verdict,.tuner-scope.mode-anim .strings,.tuner-scope.mode-anim .chips,.tuner-scope.mode-anim .section-label,.tuner-scope.mode-anim .hint{animation:tunerTextIn 1.6s cubic-bezier(.22,.61,.36,1) both;animation-delay:0s}
 @keyframes tunerTextIn{from{opacity:.15;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+@keyframes tunerTextInDim{from{opacity:.15;filter:blur(6px)}to{opacity:.5;filter:blur(0)}}
+.tuner-scope.free-mode.mode-anim .strings,.tuner-scope.free-mode.mode-anim .chips{animation:tunerTextInDim 1.6s cubic-bezier(.22,.61,.36,1) both;animation-delay:0s}
 @media(max-width:560px){.tuner-scope .note-display{height:76px;min-height:76px}.tuner-scope .hint{min-height:10em}}
 </style>
 <header><a class="logo" href="../index.html">YUAN'S STUDIO</a><nav><a href="../index.html#top" data-i18n="nav.home">首頁</a><span class="drop"><a href="../courses.html"><span data-i18n="nav.courses">課程</span><span class="caret">▾</span></a><span class="menu"><a href="../guitar-course.html" data-i18n="nav.guitar">吉他課程</a><a href="../ukulele-course.html" data-i18n="nav.ukulele">尤克里里課程</a></span></span><span class="drop"><a href="../materials.html"><span data-i18n="nav.materialsShort">課件</span><span class="caret">▾</span></a><span class="menu"><a href="../guitar-materials.html" data-i18n="mat.guitar.h">吉他課件</a><a href="../ukulele-materials.html" data-i18n="mat.uke.h">尤克里里課件</a></span></span><a href="../index.html#blog" data-i18n="nav.blog">Blog</a><a href="../students.html" data-i18n="nav.worksShort">學生作品</a><span class="drop"><a href="../index.html#software" class="sw-link active"><span data-i18n="nav.softwareShort">音樂軟件</span><span class="caret">▾</span></a><span class="menu"><a href="tuner.html" data-i18n="sw.tuner">調音器 Tuner</a><a href="metronome.html" data-i18n="sw.metro">節拍器</a></span></span><a href="../contact.html" data-i18n="nav.contactShort">聯絡</a><span class="lang-switch"><button type="button" class="lang-btn" aria-haspopup="true"><span data-i18n="nav.language">語言</span><span class="caret">▾</span></button><span class="lang-menu"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button><button type="button" data-lang="fr">Français</button><button type="button" data-lang="ja">日本語</button></span></span></nav></header>
@@ -592,7 +593,7 @@ html{scrollbar-gutter:stable}
         function animateMode() {
           var sc = document.getElementById("tunerScope");
           sc.classList.remove("mode-anim"); void sc.offsetWidth; sc.classList.add("mode-anim");
-          setTimeout(function () { sc.classList.remove("mode-anim"); }, 1350);
+          setTimeout(function () { sc.classList.remove("mode-anim"); }, 1750);
         }
         function setFreeMode(on) {
           if (state.freeMode === on) { updateTargetLabel(); return; }
@@ -979,5 +980,5 @@ html{scrollbar-gutter:stable}
     </script>
 </section>
 <footer data-i18n="footer">YUAN'S STUDIO</footer>
-<script src="../i18n.js?v=20261230z26"></script>
+<script src="../i18n.js?v=20261230z29"></script>
 </body></html>
