@@ -28,6 +28,8 @@ h1{font-weight:900;font-size:clamp(26px,4vw,38px);margin:6px 0 4px;text-align:ce
 .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a8a8a;margin-right:8px;vertical-align:1px}
 .status.ok .dot{background:#7fc97f}.status.wait .dot{background:var(--gold)}
 .hint{color:var(--muted);font-size:14px;text-align:center;margin:2px 0 14px;max-width:640px;line-height:1.7}
+.devnote{color:#e8c98a;font-size:15px;font-weight:700;text-align:center;margin:0 0 12px;max-width:680px;line-height:1.7;display:none}
+.devnote.show{display:block}
 .panel{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 button{font-family:var(--serif);font-weight:900;font-size:16px;cursor:pointer;border-radius:999px;padding:12px 26px;border:1px solid var(--gold);background:transparent;color:#fff;transition:background .25s,color .25s;min-height:48px}
@@ -103,6 +105,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
 
   <p class="status" id="status"><span class="dot"></span><span id="statusText"></span></p>
   <p class="hint" id="hint"></p>
+  <p class="devnote" id="devNote"></p>
 
   <div class="panel">
 
@@ -146,7 +149,11 @@ stNoPeer:"連不上信令服務",hintNoPeer:"檢查網絡後刷新本頁再試�
 stRoomGone:"找不到這個房間",hintRoomGone:"老師可能還沒開房間，或房間號有誤。請確認連結後再試。",
 stRoomTaken:"房間號被佔用，正在換一個…",
 stNoRoom:"請輸入6位房間號",stInsecure:"目前不是 https，攝像頭無法開啟",hintInsecure:"請用 https 地址打開本頁（例如 github.io 地址）。",
-defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English"},
+defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English",
+devAudioOnly:"沒開到攝像頭，先用聲音連。房間號照常可用；檢查攝像頭有沒有接好、瀏覽器有沒有允許。",
+devVideoOnly:"沒開到麥克風，先用畫面連。房間號照常可用；檢查麥克風有沒有接好、瀏覽器有沒有允許。",
+devNone:"攝像頭和麥克風都沒開到（可能被瀏覽器擋了，或設備沒接好）。房間號照常可用、照常能連上；請在瀏覽器地址欄旁允許攝像頭和麥克風，允許後刷新本頁重新開房間。",
+devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
 mute:"Mute",unmute:"Unmute",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",
@@ -163,16 +170,20 @@ stNoPeer:"Can't reach the signaling service",hintNoPeer:"Check your network and 
 stRoomGone:"Room not found",hintRoomGone:"The teacher may not have opened the room yet, or the code is wrong. Check the link and retry.",
 stRoomTaken:"Room code taken, trying another…",
 stNoRoom:"Please enter the 6-digit room code",stInsecure:"Not https — camera can't start",hintInsecure:"Open this page via its https address (e.g. the github.io address).",
-defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文"}
+defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文",
+devAudioOnly:"Camera didn't start — connecting with audio only. The room code still works; check the camera is plugged in and allowed in the browser.",
+devVideoOnly:"Microphone didn't start — connecting with video only. The room code still works; check the microphone is plugged in and allowed in the browser.",
+devNone:"Camera and microphone didn't start (browser may have blocked them, or devices aren't connected). The room code still works and you can still connect; allow camera/mic in the browser's site permissions, then reload and create the room again.",
+devInsecure:"Not https, so camera/mic can't start — but the room and code still work. Open this page via https to use the camera."}
 };
 var lang=(localStorage.getItem("yuanstudio-lang")==="en")?"en":"zh";
 var $=function(id){return document.getElementById(id)};
 var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("local"),remote:$("remote"),
-placeholder:$("placeholder"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
+placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
 callRow:$("callRow"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
 musicMode:$("musicMode"),camSel:$("camSel"),micSel:$("micSel"),langBtn:$("langBtn")};
-var peer=null,call=null,localStream=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle";
+var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle";
 
 function t(k){return I18N[lang][k]||k}
 function applyLang(){
@@ -182,6 +193,7 @@ function applyLang(){
   els.muteBtn.textContent=muted?t("unmute"):t("mute");
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   setState(state,true);
+  if(devNoteKey)els.devNote.textContent=t(devNoteKey);
 }
 els.langBtn.addEventListener("click",function(){
   lang=(lang==="en")?"zh":"en";localStorage.setItem("yuanstudio-lang",lang);applyLang();
@@ -222,12 +234,41 @@ function refreshDevices(){
   }).catch(function(){});
 }
 function getStream(){
-  return navigator.mediaDevices.getUserMedia(constraints()).then(function(s){
-    var old=localStream;localStream=s;els.local.srcObject=s;
-    s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
-    s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff});
-    if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
-    refreshDevices();return s;
+  return navigator.mediaDevices.getUserMedia(constraints()).then(function(s){return adoptStream(s)});
+}
+function setDevNote(key){
+  devNoteKey=key;
+  if(key){els.devNote.textContent=t(key);els.devNote.classList.add("show")}
+  else{els.devNote.textContent="";els.devNote.classList.remove("show")}
+}
+function adoptStream(s){
+  var old=localStream;localStream=s;els.local.srcObject=s;
+  s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
+  s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff});
+  if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
+  refreshDevices();
+  if(call&&call.peerConnection){
+    var senders=call.peerConnection.getSenders();
+    s.getTracks().forEach(function(track){
+      var sender=senders.filter(function(x){return x.track&&x.track.kind===track.kind})[0];
+      if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(function(){});
+      else if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,s)}catch(e){}}
+    });
+  }
+  return s;
+}
+function acquireStream(){
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setDevNote("devInsecure");return Promise.resolve(null);
+  }
+  var c=constraints();
+  return navigator.mediaDevices.getUserMedia(c).then(function(s){setDevNote(null);return adoptStream(s)})
+  .catch(function(){
+    return navigator.mediaDevices.getUserMedia({audio:c.audio}).then(function(s){setDevNote("devAudioOnly");return adoptStream(s)})
+    .catch(function(){
+      return navigator.mediaDevices.getUserMedia({video:c.video}).then(function(s){setDevNote("devVideoOnly");return adoptStream(s)})
+      .catch(function(){setDevNote("devNone");return null});
+    });
   });
 }
 function replaceTracks(){
@@ -239,8 +280,8 @@ function replaceTracks(){
   });
 }
 function onStreamChange(){
-  if(!localStream)return;
-  getStream().then(replaceTracks).catch(function(){setState("denied")});
+  if(!localStream){acquireStream();return}
+  getStream().then(function(){setDevNote(null)}).catch(function(){acquireStream()});
 }
 els.musicMode.addEventListener("change",onStreamChange);
 els.camSel.addEventListener("change",onStreamChange);
@@ -287,37 +328,37 @@ function makePeer(id){
 }
 function peerError(err){
   if(err&&err.type==="peer-unavailable"){setState("roomgone");cleanup(false)}
-  else if(err&&err.type==="unavailable-id"&&isHost){setState("roomtaken");roomId=randomRoom();hostRoom()}
+  else if(err&&err.type==="unavailable-id"&&isHost){setState("roomtaken");roomId=randomRoom();showRoom(roomId);hostRoom()}
   else setState("nopeer");
 }
 function hostRoom(){
   setState("creating");
   peer=makePeer(peerId(roomId));
   peer.on("open",function(){showRoom(roomId);setState("waiting")});
-  peer.on("call",function(c){c.answer(localStream);bindCall(c)});
+  peer.on("call",function(c){c.answer(localStream||new MediaStream());bindCall(c)});
   peer.on("error",peerError);
   peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
 }
 function joinRoom(id){
   setState("joining");
   peer=makePeer(undefined);
-  peer.on("open",function(){bindCall(peer.call(peerId(id),localStream))});
+  peer.on("open",function(){bindCall(peer.call(peerId(id),localStream||new MediaStream()))});
   peer.on("error",peerError);
   peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
 }
-function ensureStreamThen(fn){
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setState("insecure");return}
-  if(typeof Peer==="undefined"){setState("nopeer");return}
-  var p=localStream?Promise.resolve(localStream):getStream();
-  p.then(fn).catch(function(){setState("denied")});
-}
 els.createBtn.addEventListener("click",function(){
-  ensureStreamThen(function(){isHost=true;roomId=randomRoom();startUI();hostRoom()});
+  isHost=true;roomId=randomRoom();startUI();showRoom(roomId);setState("creating");
+  if(typeof Peer==="undefined"){setState("nopeer")}
+  else hostRoom();
+  if(!localStream)acquireStream();
 });
 els.joinBtn.addEventListener("click",function(){
   var id=normalizeCode(els.roomInput.value);
   if(!id){setState("noroom");els.roomInput.focus();return}
-  ensureStreamThen(function(){isHost=false;roomId=id;startUI();joinRoom(id)});
+  isHost=false;roomId=id;startUI();showRoom(id);
+  if(typeof Peer==="undefined"){setState("nopeer")}
+  else joinRoom(id);
+  if(!localStream)acquireStream();
 });
 els.roomInput.addEventListener("keydown",function(e){if(e.key==="Enter")els.joinBtn.click()});
 els.muteBtn.addEventListener("click",function(){
@@ -336,12 +377,13 @@ function cleanup(stopTracks){
   els.remote.srcObject=null;els.placeholder.style.display="";
   if(stopTracks&&localStream){localStream.getTracks().forEach(function(tr){tr.stop()});
     localStream=null;els.local.srcObject=null}
-  els.createBtn.disabled=false;els.joinBtn.disabled=false;els.roomInput.disabled=false;els.callRow.hidden=true;els.roomLine.classList.remove("show");
+  els.createBtn.disabled=false;els.joinBtn.disabled=false;els.roomInput.disabled=false;els.callRow.hidden=true;els.roomLine.classList.remove("show");setDevNote(null);
 }
 els.hangBtn.addEventListener("click",function(){cleanup(true);setState("hung")});
 window.addEventListener("beforeunload",function(){cleanup(true)});
 
-if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)setState("insecure");
+applyLang();
+if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)setDevNote("devInsecure");
 })();
 </script>
 </body>
