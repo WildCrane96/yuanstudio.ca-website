@@ -1,10 +1,7 @@
-/* YUAN'S STUDIO — 思源字體分配
-   標題/加粗：思源宋體 (Source Han Serif / Noto Serif) Heavy 900、Bold 700
-   正文/導航/按鈕：思源黑體 (Source Han Sans / Noto Sans) 400、700
-   Blog 內文：思源宋體 400，提升閱讀感
-   中文 TC、英文/法文 Latin、日文 JP 各用對應思源系 */
+/* YUAN'S STUDIO — 照原站深色全幅分區還原；字體全思源
+   標題：思源宋體 Heavy/Bold；正文/導航/按鈕：思源黑體；Blog 內文思源宋體 */
 :root{
-  --ink:#222;--muted:#666;--accent:#8a5a2b;--bg:#fff;
+  --ink:#fff;--muted:rgba(255,255,255,.72);--bar:#101010;--bg:#0d0d0d;
   --font-sans:"Source Han Sans TC","Noto Sans TC","Source Han Sans","Noto Sans",sans-serif;
   --font-serif:"Source Han Serif TC","Noto Serif TC","Source Han Serif","Noto Serif",serif;
 }
@@ -17,48 +14,96 @@ html[lang="ja"]{
   --font-serif:"Source Han Serif JP","Noto Serif JP","Source Han Serif TC","Noto Serif TC",serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--font-sans);font-weight:400;color:var(--ink);background:var(--bg);line-height:1.8}
-h1,h2,h3{font-family:var(--font-serif);font-weight:900;line-height:1.35}
-strong,b,.card a{font-family:var(--font-sans);font-weight:700}
-header{position:sticky;top:0;background:rgba(255,255,255,.96);padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 18px;border-bottom:1px solid #e8e8e8;z-index:5}
-header nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
-header a{color:var(--ink);text-decoration:none;margin-left:18px;font-family:var(--font-sans)}
-header .logo{font-family:var(--font-serif);font-weight:900;letter-spacing:.15em;margin:0}
-.lang-switch{display:inline-flex;gap:4px;margin-left:22px}
-.lang-switch button{font-family:var(--font-sans);font-size:.85rem;font-weight:400;color:var(--muted);background:transparent;border:1px solid #e5d8c5;border-radius:999px;padding:3px 11px;cursor:pointer;line-height:1.5}
-.lang-switch button:hover{color:var(--accent);border-color:var(--accent)}
-.lang-switch button.active{font-weight:700;color:#fff;background:var(--accent);border-color:var(--accent)}
-.hero{max-width:1100px;margin:auto;padding:24px 24px 8px;text-align:center}
-.hero img{width:100%;display:block}
-.kicker{color:var(--muted);font-family:var(--font-sans);margin:18px 0 0}
-.note{color:var(--muted);font-size:.92rem}
-.date{color:var(--muted);font-family:var(--font-sans);font-size:.92rem}
-blockquote{border-left:3px solid var(--accent);margin:18px 0;padding:4px 0 4px 18px;font-size:1.1rem}
-.post{border-bottom:1px solid #e8e8e8;padding:10px 0 22px}
-.post h2 a{color:var(--ink);text-decoration:none}
-.post h2 a:hover{color:var(--accent)}
-.hero h2{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;letter-spacing:.08em;margin:0 0 12px}
-.hero p{font-family:var(--font-serif);font-weight:700;font-size:1.15rem}
-section{max-width:980px;margin:auto;padding:64px 24px}
-section img{width:100%;display:block}
-section h2{font-size:1.9rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.card{background:#fff;border:1px solid #eadfce;border-radius:18px;padding:22px}
-.card h3{font-weight:700}
-.card a{color:var(--accent)}
-footer{text-align:center;padding:36px;color:var(--muted);font-family:var(--font-sans)}
-.btn{display:inline-block;background:var(--accent);color:#fff!important;padding:10px 22px;border-radius:999px;text-decoration:none;font-family:var(--font-sans);font-weight:700}
-article{max-width:820px;margin:auto;padding:48px 24px}
-section article.post{max-width:none;margin:0;padding:10px 0 22px}
-article img{width:100%;display:block}
-article p,article td{font-family:var(--font-serif);font-weight:400}
-article h1{font-size:2.1rem}
-article h2,article h3{font-weight:700}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-sans);font-weight:400;color:var(--ink);background:var(--bg);line-height:1.85}
+h1,h2,h3{font-family:var(--font-serif);font-weight:900;line-height:1.35;margin:0}
+a{color:#fff}
+strong,b{font-weight:700}
+
+/* 頂部黑色導航欄 */
+header{position:sticky;top:0;z-index:20;background:var(--bar);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 20px;padding:0 6%;min-height:66px}
+header .logo{font-family:var(--font-serif);font-weight:900;font-size:1.45rem;letter-spacing:.06em;color:#fff;text-decoration:none;white-space:nowrap}
+header nav{display:flex;align-items:center;flex-wrap:wrap}
+header nav>a,header .drop>a{color:#fff;text-decoration:none;font-family:var(--font-sans);font-weight:700;font-size:.98rem;margin-left:26px;padding:20px 0;white-space:nowrap}
+header nav>a.active{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+header nav>a:hover,header .drop>a:hover{color:rgba(255,255,255,.75)}
+.drop{position:relative}
+.drop .menu{display:none;position:absolute;top:100%;left:14px;background:#161616;min-width:170px;padding:8px 0;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.drop:hover .menu,.drop:focus-within .menu{display:block}
+.drop .menu a{display:block;color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;padding:10px 20px}
+.drop .menu a:hover{background:rgba(255,255,255,.1)}
+.lang-switch{display:inline-flex;gap:2px;margin-left:28px}
+.lang-switch button{font-family:var(--font-sans);font-size:.82rem;color:rgba(255,255,255,.65);background:transparent;border:0;padding:4px 7px;cursor:pointer}
+.lang-switch button:hover{color:#fff}
+.lang-switch button.active{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+
+/* Hero 全寬深色大圖 */
+.hero{position:relative;min-height:829px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 24px;background:url("assets/hero.svg") 52% 40%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.70)}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(1.9rem,4.6vw,3.4rem);font-weight:900;letter-spacing:.04em;color:#fff}
+.hero p{font-family:var(--font-sans);font-weight:400;font-size:clamp(1.3rem,2.8vw,2rem);line-height:1.2;margin:26px 0 0;color:#fff}
+
+/* 深色全幅分區：左標題右文字 */
+.band{position:relative;padding:96px 8%;background-size:cover;background-position:center}
+.band::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.70)}
+.band>*{position:relative}
+.band .cols{display:grid;grid-template-columns:33.33% 1fr;gap:40px 70px;max-width:1240px;margin:auto;align-items:start}
+.kicker{font-family:var(--font-sans);font-size:.95rem;color:#fff;margin:6px 0 14px}
+.band h2{font-family:var(--font-sans);font-weight:900;font-size:clamp(1.9rem,3.4vw,2.7rem);color:#fff}
+.band .body p{margin:0;font-size:1.04rem;line-height:1.95;color:#fff}
+.btn{display:inline-block;margin-top:30px;padding:10px 30px;border:1.5px solid #fff;border-radius:5px;color:#fff;text-decoration:none;font-family:var(--font-sans);font-weight:700;font-size:.98rem;background:transparent}
+.btn:hover{background:#fff;color:#111}
+#guitar{background-image:url("assets/guitar.svg");background-position:52% 47%}
+#ukulele{background-image:url("assets/ukulele.svg");background-position:52% 47%}
+#materials{background-image:url("assets/materials.svg")}
+#blog{background-image:url("assets/blog.svg");min-height:901px;display:flex;align-items:center}
+#contact{background-image:url("assets/contact.svg");background-position:37% 34%;text-align:center}
+#students,#software{background:#141414;padding:84px 8%}
+blockquote{border-left:3px solid rgba(255,255,255,.85);margin:26px 0 0;padding:4px 0 4px 20px;font-size:1.12rem;color:#fff}
+
+/* Blog 列表（深色） */
+#blog .inner{max-width:1240px;margin:auto;width:100%}
+#blog .grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:34px}
+#blog h1{font-size:clamp(2rem,4vw,3rem);color:#fff}
+.post{position:relative;padding:44px 38px;background-size:cover;background-position:center;overflow:hidden}
+.post::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.70)}
+.post>*{position:relative}
+.post:nth-child(1){background-image:url("assets/knowing-guitar.svg")}
+.post:nth-child(2){background-image:url("assets/singing-tips.svg")}
+.post:nth-child(3){background-image:url("assets/what-is-ukulele.svg")}
+.post:nth-child(4){background-image:url("assets/first-guitar.svg")}
+.post h2{font-size:1.65rem}
+.post h2 a{color:#fff;text-decoration:none}
+.post h2 a:hover{text-decoration:underline;text-underline-offset:6px}
+.post p{color:rgba(255,255,255,.92);margin:14px 0 0}
+.post .date{color:var(--muted);font-size:.92rem}
+.post .read a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+
+footer{background:#0a0a0a;text-align:center;padding:40px 24px;color:rgba(255,255,255,.75);font-family:var(--font-serif);font-weight:700;letter-spacing:.12em}
+
+/* Blog 文章頁 */
+article{max-width:840px;margin:auto;padding:70px 24px 90px}
+article h1{font-size:clamp(1.9rem,4vw,2.6rem);color:#fff}
+article .date{color:var(--muted);margin:16px 0 30px}
+article img{width:100%;display:block;margin:0 0 36px}
+article p,article td{font-family:var(--font-serif);font-weight:400;color:rgba(255,255,255,.94)}
+article h2,article h3{font-weight:700;margin:42px 0 14px;color:#fff}
+article a{color:#fff;font-weight:700}
 table{border-collapse:collapse;width:100%}
-td,th{border:1px solid #ddd;padding:8px}
-th{font-family:var(--font-sans);font-weight:700;text-align:left}
-@media (max-width:640px){
+td,th{border:1px solid rgba(255,255,255,.3);padding:9px 12px}
+th{font-family:var(--font-sans);font-weight:700;text-align:left;color:#fff}
+
+@media (max-width:760px){
   header{padding:12px 5%}
-  header a{margin-left:12px}
-  .lang-switch{margin-left:12px}
+  header nav>a,header .drop>a{margin-left:16px;padding:10px 0}
+  .lang-switch{margin-left:14px}
+  .hero{min-height:70vh}
+  .band{padding:84px 7%}
+  .band .cols{grid-template-columns:1fr;gap:26px}
 }
+
+.mat-cols{display:grid;grid-template-columns:1fr 1fr;gap:30px 60px;max-width:1240px;margin:44px auto 0}
+.wide{max-width:1240px;margin:auto}
+#contact .body p{max-width:760px;margin:auto}
+@media (max-width:760px){#blog .grid,.mat-cols{grid-template-columns:1fr}.hero{min-height:640px}}
