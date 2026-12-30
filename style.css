@@ -611,3 +611,11 @@ body{animation:pageFadeIn .48s ease both}
 .home .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.72) 70%,rgba(13,12,10,.96))}
 .home .band::after{backface-visibility:hidden}
 @media (prefers-reduced-motion:reduce){.home .hero::after{animation:none;transform:none}}
+
+/* 吉他課程明亮統一偏黑（2026-12-30）：費用/注意事項不再白底跳亮，全頁圖片同一壓暗 */
+.gc-page{background:#0d0d0d}
+.gc-page .media-text{background:#0a0a0a;color:#fff}
+.gc-page .media-text h2{color:#fff}
+.gc-page .media-text td{border-color:rgba(255,255,255,.3);color:#fff}
+.gc-page .level img,.gc-page .mt-media{filter:brightness(.7) contrast(1.06) saturate(.86)}
+.gc-page .sep-wide{border-top-color:rgba(255,255,255,.22)}
