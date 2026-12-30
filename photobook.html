@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z105"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z107"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>寫真集 – 朝霧澪羽 × 韓藝琳</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230z62">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,22 +68,24 @@ body.leaving .title,body.leaving .back,body.leaving .wordmark{opacity:0}
 .yerin .bg{background-position:44% 18%}
 h1{font-size:2rem;letter-spacing:.16em}
 .kicker{font-size:.72rem}
-.label{bottom:5%}
-.yerin .label{bottom:104px}
+/* z107：名字不挪、兩邊對稱（距各自半區底部同為24px）；播放器移出封面，封面下方留112px黑區放播放器，不擋名字 */
+.wrap{height:calc(100dvh - 112px)}
+.label{bottom:24px}
+.music-player{left:12px;right:12px;bottom:12px;width:auto;max-width:420px;margin:0 auto}
 .title{top:16px;letter-spacing:.4em}
 .wordmark{top:18px}
 }
-@media(max-width:412px){h1{font-size:1.85rem}.yerin .label{bottom:100px}}
+@media(max-width:412px){h1{font-size:1.85rem}}
 
 </style></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div><div class="wordmark">YUAN'S STUDIO</div>
 <main class="wrap">
-<a class="cover miu" href="photobook-miu.html?v=20261231z105" aria-label="朝霧澪羽寫真">
+<a class="cover miu" href="photobook-miu.html?v=20261231z107" aria-label="朝霧澪羽寫真">
 <span class="bg"></span><span class="shade"></span>
 <span class="label"><span class="kicker">Asagiri Miu</span><h1>朝霧澪羽</h1><span class="line"></span></span>
 </a>
-<a class="cover yerin" href="photobook-yerin.html?v=20261231z105" aria-label="韓藝琳寫真">
+<a class="cover yerin" href="photobook-yerin.html?v=20261231z107" aria-label="韓藝琳寫真">
 <span class="bg"></span><span class="shade"></span>
 <span class="label"><span class="kicker">Han Yerin</span><h1>韓藝琳</h1><span class="line"></span></span>
 </a>
