@@ -216,7 +216,7 @@ function constraints(){
   var music=els.musicMode.checked;
   var audio={echoCancellation:!music,noiseSuppression:!music,autoGainControl:!music};
   if(els.micSel.value)audio.deviceId={exact:els.micSel.value};
-  var video={width:{ideal:1280},height:{ideal:720}};
+  var video={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
   if(els.camSel.value)video.deviceId={exact:els.camSel.value};
   return{audio:audio,video:video};
 }
@@ -251,9 +251,10 @@ function adoptStream(s){
     var senders=call.peerConnection.getSenders();
     s.getTracks().forEach(function(track){
       var sender=senders.filter(function(x){return x.track&&x.track.kind===track.kind})[0];
-      if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(function(){});
+      if(sender&&sender.replaceTrack)sender.replaceTrack(track).then(boostBitrate).catch(function(){});
       else if(call.peerConnection.addTrack){try{call.peerConnection.addTrack(track,s)}catch(e){}}
     });
+    boostBitrate();
   }
   return s;
 }
@@ -308,10 +309,29 @@ els.copyBtn.addEventListener("click",function(){
   else{var ta=document.createElement("textarea");ta.value=link;document.body.appendChild(ta);ta.select();
     try{document.execCommand("copy")}catch(e){}ta.remove();done()}
 });
+function boostBitrate(){
+  try{
+    if(!call||!call.peerConnection||!call.peerConnection.getSenders)return;
+    call.peerConnection.getSenders().forEach(function(sender){
+      if(!sender.track||sender.track.kind!=="video"||!sender.getParameters||!sender.setParameters)return;
+      var p=sender.getParameters();
+      if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+      p.encodings.forEach(function(enc){enc.maxBitrate=3500000});
+      try{p.degradationPreference="maintain-resolution"}catch(e){}
+      sender.setParameters(p).catch(function(){});
+    });
+  }catch(e){}
+}
 function bindCall(c){
   call=c;setState("connecting");
+  boostBitrate();
+  if(c.peerConnection&&c.peerConnection.addEventListener){
+    c.peerConnection.addEventListener("iceconnectionstatechange",boostBitrate);
+    c.peerConnection.addEventListener("connectionstatechange",boostBitrate);
+  }
   c.on("stream",function(remote){
     els.remote.srcObject=remote;els.placeholder.style.display="none";setState("connected");
+    boostBitrate();setTimeout(boostBitrate,1500);
   });
   c.on("close",function(){
     if(state==="connected"||state==="connecting"){els.remote.srcObject=null;els.placeholder.style.display="";setState("left")}
