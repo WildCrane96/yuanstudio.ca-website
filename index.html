@@ -116,7 +116,7 @@ h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14p
 }
 @media(max-width:412px){.names{padding:0 14px}.names span{font-size:1rem}}
 
-<style>/*z111 safe-area*/@media(max-width:760px){.top{top:calc(14px + max(env(safe-area-inset-top,0px),34px))}}</style></head><body>
+</style><style>/*z112（修z111樣式嵌在未閉合style內被丟棄、真機沒下移） safe-area下限60px避三星狀態欄；音樂/寫真36/64音樂被壓扁，他定音樂約2/3寫真約1/3*/@media(max-width:760px){.top{top:calc(14px + max(env(safe-area-inset-top,0px),60px))}.music{flex:0 0 67%}.wrap::after{top:67%}}</style></head><body>
 <div class="top">YUAN'S STUDIO</div>
 <main class="wrap">
 <a class="panel music" href="music.html" aria-label="進入音樂網站">

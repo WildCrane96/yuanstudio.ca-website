@@ -710,10 +710,10 @@ body.returning-main .hero>*,body.returning-main .course-inner,body.returning-mai
  header nav>a,header .drop>a,.lang-btn{font-size:13.5px;padding:10px 4px;min-height:44px}
 }
 
-/* 手機適配 z111：app v2.4 無邊全屏後，頂欄 Yuan Studio/導航往下移避開狀態欄（聲音/網絡/電量）；
-   照片/背景仍頂到頭無邊，只頂欄內容下移。env 在 WebView 可能為0，故下限34px。只≤760px，桌面不動 */
+/* 手機適配 z112：app v2.4 無邊全屏後，頂欄 Yuan Studio/導航往下移避開狀態欄（聲音/網絡/電量）；
+   照片/背景仍頂到頭無邊，只頂欄內容下移。env 在 WebView 可能為0，故下限60px（z111的34px真機仍被三星狀態欄擋，加大）。只≤760px，桌面不動 */
 @media (max-width:760px){
- :root{--sat:max(env(safe-area-inset-top,0px),34px)}
+ :root{--sat:max(env(safe-area-inset-top,0px),60px)}
  header{padding-top:calc(10px + var(--sat))}
  html{scroll-padding-top:calc(150px + var(--sat))}
 }
