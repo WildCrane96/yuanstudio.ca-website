@@ -137,7 +137,17 @@
       "sw.open": "開啟 →",
       "title.tuner": "調音器 Tuner – YUAN'S STUDIO",
       "title.metronome": "節拍器 – YUAN'S STUDIO",
-      "gc.end.h": "让我们共同領略音樂的精彩。"
+      "gc.end.h": "让我们共同領略音樂的精彩。",
+      "uc.l1.p": "此階段主要針對4到10歲的兒童學習尤克里里，主要是幫助學生了解樂器的構造，瞭解音樂基本概念，可以演奏簡單的旋律，為之後的學習提供夯實的基礎。",
+      "uc.l2.p": "此階段為全年齡向課程，主要的教學方向為，掌握基本的節奏和彈法，建立音符的關聯性，增強音符的感知力，以達到正確的演奏和表達歌曲内的大部分的信息和内容。",
+      "uc.l3.p": "此階段的學習主要是針對和聲體系，和複雜節奏的學習和一些基本的技巧表達。并且將三者結合從而實現，獨奏，彈唱，二重奏的演奏。",
+      "uc.l4.h": "進階級課程",
+      "uc.l4.p": "將所學知識融會貫通是此階段課程的核心思路。無論是技巧，節奏，細節的處理，都可以巧妙地運用，實現真正的自由演奏。",
+      "uc.dream1": "遠離繁雜紛擾",
+      "uc.dream2": "一起共享音樂無窮魅力",
+      "uc.time.html": "每次課程的時間為一個小時（小班課程可能為一個半小時，具體原因見課程說明）。在此期間的前十到十五分鐘為<span class=\"red\">作業展示與錯誤糾正</span>，學生需要將上次的作業完善的展示出來並且更改其中的錯誤。之後的四十到四十五分鐘為<span class=\"red\">授課時間和指導練習時間</span>，以確保學生可以在課後完成作業。最後的五到十分鐘為<span class=\"red\">提問與解答問題時間</span>，在此期間，學生可以提出自己的疑惑和問題，老師將給與解答。",
+      "uc.desc.html": "<p><strong>尤克里里一對一課程：</strong>針對全年齡段的學生，在此課程中，會給每一個學生製定適合他們的<span class=\"red\">私人教學計劃</span>，加強學習效率，實時改變授課節奏，使學生的學習成果翻倍增長。 （課時一個小時）</p><p><strong>尤克里里小班課程：</strong>小班課程的成班的人數<span class=\"red\">最少不少於2人最多不超過4人</span>，如果人數超過3人，一節課的時長可能會延長至一個半小時。此課程可以為學生們營造良好的課堂氛圍，增加學生的學習興趣，增強學生們的互動性，使學生相互監督和學習。 （課時一個小時到一個半小時）</p>",
+      "uc.fee.html": "<table><tbody><tr><td><strong>一對一授課</strong></td><td><strong>课程费用</strong></td><td><strong>课程时长</strong></td><td><strong>课程人数</strong></td></tr><tr><td>單次課程</td><td>$58</td><td>1/h</td><td>1</td></tr><tr><td>十次課程（有效期三個月）</td><td>$550</td><td>10/h</td><td>1</td></tr><tr><td>二十次課程（有效期六個月）</td><td>$1000</td><td>20/h</td><td>1</td></tr><tr><td><strong>小班授課</strong></td><td><strong>课程费用</strong></td><td><strong>课程时长</strong></td><td><strong>课程人数</strong></td></tr><tr><td>單次課程</td><td>$38</td><td>1-1.5/h</td><td>2-4</td></tr><tr><td>十次課程（有效期三個月）</td><td>$360</td><td>10-15/h</td><td>2-4</td></tr><tr><td>二十次課程（有效期六個月）</td><td>$660</td><td>20-30/h</td><td>2-4</td></tr></tbody></table>"
     },
     "en": {
       "title.home": "YUAN'S STUDIO",
@@ -273,7 +283,17 @@
       "sw.open": "Open →",
       "title.tuner": "Tuner – YUAN'S STUDIO",
       "title.metronome": "Metronome – YUAN'S STUDIO",
-      "gc.end.h": "Let us enjoy the wonder of music together."
+      "gc.end.h": "Let us enjoy the wonder of music together.",
+      "uc.l1.p": "This stage is mainly for children aged 4 to 10 learning the ukulele. It helps students understand how the instrument is built, grasp basic musical concepts, and play simple melodies, laying a solid foundation for later study.",
+      "uc.l2.p": "This stage is open to all ages. The main teaching direction is to master basic rhythms and playing techniques, build connections between notes, and strengthen sensitivity to pitch, so students can play correctly and express most of the information and content of a song.",
+      "uc.l3.p": "Study at this stage focuses mainly on the harmony system, complex rhythms, and some basic expressive techniques, combining all three to achieve solo playing, singing while playing, and duets.",
+      "uc.l4.h": "Advanced Course",
+      "uc.l4.p": "Bringing everything learned together into a unified whole is the core idea of this stage. Technique, rhythm, and attention to detail can all be used skilfully to achieve truly free playing.",
+      "uc.dream1": "Away from the Noise and Bustle",
+      "uc.dream2": "Share the Endless Charm of Music Together",
+      "uc.time.html": "Each lesson lasts one hour (small-group lessons may last an hour and a half; see the course description for details). The first ten to fifteen minutes are for <span class=\"red\">homework presentation and error correction</span>, where students present the previous assignment in polished form and fix its mistakes. The next forty to forty-five minutes are <span class=\"red\">teaching and guided practice time</span>, ensuring students can complete their homework after class. The final five to ten minutes are <span class=\"red\">question and answer time</span>, during which students may raise their doubts and questions for the teacher to answer.",
+      "uc.desc.html": "<p><strong>One-on-One Ukulele Lessons:</strong> For students of all ages. Each student receives a <span class=\"red\">private teaching plan</span> tailored to them, improving learning efficiency, adjusting the teaching pace in real time, and doubling learning outcomes. (One hour per lesson)</p><p><strong>Small-Group Ukulele Lessons:</strong> A small-group class runs with <span class=\"red\">no fewer than 2 and no more than 4 students</span>; if there are more than 3 students, a lesson may be extended to an hour and a half. This format creates a good classroom atmosphere, increases students' interest, strengthens interaction, and lets students supervise and learn from one another. (One to one and a half hours per lesson)</p>",
+      "uc.fee.html": "<table><tbody><tr><td><strong>One-on-One</strong></td><td><strong>Fee</strong></td><td><strong>Duration</strong></td><td><strong>Students</strong></td></tr><tr><td>Single lesson</td><td>$58</td><td>1/h</td><td>1</td></tr><tr><td>Ten lessons (valid three months)</td><td>$550</td><td>10/h</td><td>1</td></tr><tr><td>Twenty lessons (valid six months)</td><td>$1000</td><td>20/h</td><td>1</td></tr><tr><td><strong>Small Group</strong></td><td><strong>Fee</strong></td><td><strong>Duration</strong></td><td><strong>Students</strong></td></tr><tr><td>Single lesson</td><td>$38</td><td>1-1.5/h</td><td>2-4</td></tr><tr><td>Ten lessons (valid three months)</td><td>$360</td><td>10-15/h</td><td>2-4</td></tr><tr><td>Twenty lessons (valid six months)</td><td>$660</td><td>20-30/h</td><td>2-4</td></tr></tbody></table>"
     },
     "fr": {
       "title.home": "YUAN'S STUDIO",
@@ -409,7 +429,17 @@
       "sw.open": "Ouvrir →",
       "title.tuner": "Accordeur – YUAN'S STUDIO",
       "title.metronome": "Métronome – YUAN'S STUDIO",
-      "gc.end.h": "Découvrons ensemble la merveille de la musique."
+      "gc.end.h": "Découvrons ensemble la merveille de la musique.",
+      "uc.l1.p": "Cette étape s'adresse principalement aux enfants de 4 à 10 ans qui apprennent le ukulélé. Elle aide l'élève à comprendre la structure de l'instrument, à saisir les concepts musicaux de base et à jouer des mélodies simples, posant ainsi des bases solides pour la suite.",
+      "uc.l2.p": "Cette étape est ouverte à tous les âges. L'enseignement vise surtout à maîtriser les rythmes et les techniques de jeu de base, à établir des liens entre les notes et à renforcer la perception des sons, afin de jouer correctement et d'exprimer l'essentiel des informations et du contenu d'une chanson.",
+      "uc.l3.p": "À cette étape, l'apprentissage porte principalement sur le système harmonique, les rythmes complexes et quelques techniques d'expression de base, en combinant les trois pour parvenir au jeu en solo, au chant accompagné et au duo.",
+      "uc.l4.h": "Cours avancé",
+      "uc.l4.p": "Relier toutes les connaissances acquises en un tout cohérent est l'idée centrale de cette étape. Technique, rythme et souci du détail peuvent tous être utilisés avec habileté pour parvenir à un jeu véritablement libre.",
+      "uc.dream1": "Loin de l'agitation du quotidien",
+      "uc.dream2": "Partageons ensemble le charme infini de la musique",
+      "uc.time.html": "Chaque cours dure une heure (les cours en petit groupe peuvent durer une heure et demie ; voir la description des cours pour plus de détails). Les dix à quinze premières minutes sont consacrées à la <span class=\"red\">présentation des devoirs et à la correction des erreurs</span>, où l'élève présente le travail précédent sous sa forme aboutie et en corrige les fautes. Les quarante à quarante-cinq minutes suivantes sont le <span class=\"red\">temps d'enseignement et de pratique guidée</span>, afin que l'élève puisse faire ses devoirs après le cours. Les cinq à dix dernières minutes sont le <span class=\"red\">temps des questions et réponses</span>, pendant lequel l'élève peut poser ses doutes et ses questions au professeur.",
+      "uc.desc.html": "<p><strong>Cours de ukulélé individuel :</strong> pour les élèves de tous âges. Chaque élève bénéficie d'un <span class=\"red\">plan d'enseignement privé</span> adapté, qui améliore l'efficacité, ajuste le rythme en temps réel et double les résultats. (Une heure par cours)</p><p><strong>Cours de ukulélé en petit groupe :</strong> la classe compte <span class=\"red\">au moins 2 et au plus 4 élèves</span> ; s'il y a plus de 3 élèves, un cours peut être prolongé jusqu'à une heure et demie. Ce format crée une bonne ambiance, accroît l'intérêt, renforce les échanges et permet aux élèves de se superviser et d'apprendre les uns des autres. (Une heure à une heure et demie par cours)</p>",
+      "uc.fee.html": "<table><tbody><tr><td><strong>Individuel</strong></td><td><strong>Tarif</strong></td><td><strong>Durée</strong></td><td><strong>Élèves</strong></td></tr><tr><td>Cours unique</td><td>$58</td><td>1/h</td><td>1</td></tr><tr><td>Dix cours (valables trois mois)</td><td>$550</td><td>10/h</td><td>1</td></tr><tr><td>Vingt cours (valables six mois)</td><td>$1000</td><td>20/h</td><td>1</td></tr><tr><td><strong>Petit groupe</strong></td><td><strong>Tarif</strong></td><td><strong>Durée</strong></td><td><strong>Élèves</strong></td></tr><tr><td>Cours unique</td><td>$38</td><td>1-1.5/h</td><td>2-4</td></tr><tr><td>Dix cours (valables trois mois)</td><td>$360</td><td>10-15/h</td><td>2-4</td></tr><tr><td>Vingt cours (valables six mois)</td><td>$660</td><td>20-30/h</td><td>2-4</td></tr></tbody></table>"
     },
     "ja": {
       "title.home": "YUAN'S STUDIO",
@@ -545,7 +575,17 @@
       "sw.open": "開く →",
       "title.tuner": "チューナー – YUAN'S STUDIO",
       "title.metronome": "メトロノーム – YUAN'S STUDIO",
-      "gc.end.h": "一緒に音楽の素晴らしさを味わいましょう。"
+      "gc.end.h": "一緒に音楽の素晴らしさを味わいましょう。",
+      "uc.l1.p": "この段階は主に4歳から10歳の子どもがウクレレを学ぶためのもので、楽器の構造を理解し、音楽の基本概念を身につけ、簡単なメロディーを演奏できるようにすることで、その後の学習のための確かな基礎を築きます。",
+      "uc.l2.p": "この段階は全年齢向けのコースです。主な指導の方向は、基本的なリズムと弾き方を身につけ、音符同士のつながりを築き、音への感覚を強めることで、正しく演奏し、曲の情報や内容の大部分を表現できるようにすることです。",
+      "uc.l3.p": "この段階の学習は主に和声体系と複雑なリズム、そして基本的な技巧の表現を対象とし、その三つを結びつけることで、独奏、弾き語り、二重奏の演奏を実現します。",
+      "uc.l4.h": "上級コース",
+      "uc.l4.p": "学んだ知識を一つに統合することが、この段階のコースの核心です。技巧、リズム、細部の処理のいずれも巧みに活用し、本当に自由な演奏を実現します。",
+      "uc.dream1": "煩わしい日常から離れて",
+      "uc.dream2": "一緒に音楽の無限の魅力を分かち合いましょう",
+      "uc.time.html": "毎回の授業は1時間です（小グループの授業は1時間半になる場合があります。詳しくはコース説明をご覧ください）。最初の10〜15分は<span class=\"red\">課題の発表と誤りの訂正</span>で、生徒は前回の課題を完成した形で発表し、その誤りを直します。続く40〜45分は<span class=\"red\">授業と指導練習の時間</span>で、生徒が授業後に課題を完成できるようにします。最後の5〜10分は<span class=\"red\">質問と回答の時間</span>で、生徒は疑問や質問を出し、先生が答えます。",
+      "uc.desc.html": "<p><strong>ウクレレ個人レッスン：</strong>全年齢の生徒を対象とし、生徒一人ひとりに合った<span class=\"red\">プライベート指導計画</span>を立て、学習効率を高め、授業のペースをリアルタイムに調整し、学習成果を倍増させます。（1回1時間）</p><p><strong>ウクレレ小グループレッスン：</strong>小グループの人数は<span class=\"red\">最少2人、最多4人</span>で、3人を超える場合、1回の授業が1時間半まで延長されることがあります。この形式は良い授業の雰囲気を作り、生徒の興味を高め、交流を強め、生徒同士が互いに見守り学び合えるようにします。（1回1時間〜1時間半）</p>",
+      "uc.fee.html": "<table><tbody><tr><td><strong>個人レッスン</strong></td><td><strong>料金</strong></td><td><strong>時間</strong></td><td><strong>人数</strong></td></tr><tr><td>単発レッスン</td><td>$58</td><td>1/h</td><td>1</td></tr><tr><td>10回コース（有効期限3か月）</td><td>$550</td><td>10/h</td><td>1</td></tr><tr><td>20回コース（有効期限6か月）</td><td>$1000</td><td>20/h</td><td>1</td></tr><tr><td><strong>小グループレッスン</strong></td><td><strong>料金</strong></td><td><strong>時間</strong></td><td><strong>人数</strong></td></tr><tr><td>単発レッスン</td><td>$38</td><td>1-1.5/h</td><td>2-4</td></tr><tr><td>10回コース（有効期限3か月）</td><td>$360</td><td>10-15/h</td><td>2-4</td></tr><tr><td>20回コース（有効期限6か月）</td><td>$660</td><td>20-30/h</td><td>2-4</td></tr></tbody></table>"
     }
   };
 
