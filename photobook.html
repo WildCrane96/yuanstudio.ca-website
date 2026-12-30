@@ -36,6 +36,9 @@ h1{font-size:clamp(2rem,4.6vw,3.8rem);font-weight:900;letter-spacing:.2em;margin
 .wrap.leaving{filter:blur(22px) brightness(1.07) saturate(1.06)}
 .wrap.leaving .label{opacity:0}
 body.leaving .title,body.leaving .back{opacity:0}
+/* 返回動態：整幅模糊化開，不黑不跳 */
+body{transition:filter 1.05s ease}
+body.returning{filter:blur(22px) brightness(1.07) saturate(1.06)}
 </style></head><body>
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div>
@@ -60,5 +63,19 @@ wrap.classList.add("leaving");document.body.classList.add("leaving");
 setTimeout(function(){location.href=href;},1050);
 });});
 window.addEventListener("pageshow",function(){leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");});
+})();
+</script><script>
+(function(){
+var back=document.querySelector(".back"),going=false;
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(back)back.addEventListener("click",function(e){
+if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||going||reduce)return;
+e.preventDefault();going=true;var href=back.getAttribute("href");
+var wrap=document.querySelector(".wrap");
+if(wrap)wrap.classList.add("leaving");
+document.body.classList.add("leaving");if(!wrap)document.body.classList.add("returning");
+setTimeout(function(){location.href=href;},1050);
+});
+window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving");});
 })();
 </script></body></html>
