@@ -36,6 +36,7 @@
       "mat.guitar.h": "吉他課件",
       "title.guitarMaterials": "吉他課件 – YUAN'S STUDIO",
       "title.preschool": "學前級課件 – YUAN'S STUDIO",
+    "title.beginner": "入門級課件 – YUAN'S STUDIO",
       "mat.preschool.sub": "EPISODE 0 – 2 · PDF 課件",
       "gm.l0.h": "學前級課件",
       "gm.l1.h": "入門級課件",
@@ -156,6 +157,7 @@
       "mat.guitar.h": "Guitar Materials",
       "title.guitarMaterials": "Guitar Materials – YUAN'S STUDIO",
       "title.preschool": "Pre-Beginner Materials – YUAN'S STUDIO",
+    "title.beginner": "Beginner Materials – YUAN'S STUDIO",
       "mat.preschool.sub": "EPISODE 0 – 2 · PDF MATERIALS",
       "gm.l0.h": "Pre-Beginner Materials",
       "gm.l1.h": "Beginner Materials",
@@ -276,6 +278,7 @@
       "mat.guitar.h": "Supports de guitare",
       "title.guitarMaterials": "Supports de guitare – YUAN'S STUDIO",
       "title.preschool": "Supports pré-débutant – YUAN'S STUDIO",
+    "title.beginner": "Supports débutant – YUAN'S STUDIO",
       "mat.preschool.sub": "EPISODE 0 – 2 · SUPPORTS PDF",
       "gm.l0.h": "Supports pré-débutant",
       "gm.l1.h": "Supports débutant",
@@ -396,6 +399,7 @@
       "mat.guitar.h": "ギター教材",
       "title.guitarMaterials": "ギター教材 – YUAN'S STUDIO",
       "title.preschool": "入門前レベル教材 – YUAN'S STUDIO",
+    "title.beginner": "入門レベル教材 – YUAN'S STUDIO",
       "mat.preschool.sub": "EPISODE 0 – 2 · PDF教材",
       "gm.l0.h": "入門前レベル教材",
       "gm.l1.h": "入門レベル教材",
@@ -545,3 +549,14 @@
     module.exports = I18N;
   }
 })();
+
+/* 全站動態：滾動淡入上浮（克制） */
+(function(){"use strict";if(typeof document==="undefined")return;
+function init(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var sel=".band .cols,.post,.level,.media-text,.mat-level .cover-inner,.episode,.pdf-list li,.tool-card,.contact-card,.mat-cols>div,article>p,article>h2,article>h3,#blog h1,#students h2,#software h2";
+var els=document.querySelectorAll(sel);if(!els.length||!("IntersectionObserver" in window))return;
+document.documentElement.classList.add("reveal-on");
+els.forEach(function(el,idx){el.classList.add("rv");if(el.parentElement&&el.parentElement.classList.contains("pdf-list"))el.style.transitionDelay=(idx%6*60)+"ms";});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+els.forEach(function(el){io.observe(el);});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
