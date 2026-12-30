@@ -78,7 +78,7 @@ figure img{height:auto}
 @keyframes lbIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:560px){.catbar{gap:8px;padding:12px 8px}.catbar a{padding:8px 14px;letter-spacing:.12em;font-size:.92rem}.back,.back-home{top:14px;padding:8px 13px;font-size:.9rem}.back{left:12px}.back-home{right:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lb,.lb img{transition:none;animation:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z59"></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
 <header class="hero"><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張 · 影片集 1 支</p><span class="line"></span><p class="intro">韓系的媚，藏在眼尾和淚痣裡。這裡收著藝琳的寫真：冬日、書咖、斑駁光影與各種角度，每一張都有她自己的故事。慢慢看，不用趕。</p></header>
 <nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影片集</a><a href="photobook-miu.html">朝霧澪羽</a></nav>
@@ -194,4 +194,4 @@ var v=document.getElementById("filmVideo");if(!v)return;var loaded=false;
 function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src=v.getAttribute("data-film");s.onload=function(){v.src=window.__filmData;v.play();};document.body.appendChild(s);}
 v.addEventListener("click",function(){if(!v.src){load();}});
 })();
-</script></body></html>
+</script><script src="assets/music/player.js?v=20261230z59" defer></script></body></html>

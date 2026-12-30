@@ -1,0 +1,32 @@
+/* 寫真音樂播放器（雙封面＋澪羽/藝琳內頁共用，右下角懸浮膠囊） */
+.music-player{position:fixed;right:18px;bottom:18px;z-index:40;width:min(320px,calc(100vw - 36px));background:rgba(16,11,7,.82);border:1px solid rgba(232,201,138,.45);border-radius:20px;padding:12px 14px 10px;color:#fff;font-family:"Noto Serif TC","Source Han Serif TC",serif;box-shadow:0 18px 44px rgba(0,0,0,.5);transition:opacity .55s ease,transform .55s ease;animation:mpIn 1.4s cubic-bezier(.22,.61,.36,1) .5s backwards}
+@keyframes mpIn{from{opacity:0}to{opacity:1}}
+body.leaving .music-player,body.returning .music-player{opacity:0;pointer-events:none}
+.mp-row{display:flex;align-items:center;gap:10px}
+.mp-play{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid #e8c98a;background:#e8c98a;color:#171207;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .35s ease,background .35s ease}
+.mp-play:hover{transform:scale(1.06)}
+.mp-play:disabled{opacity:.55;cursor:wait}
+.mp-meta{flex:1 1 auto;min-width:0}
+.mp-title{font-weight:900;letter-spacing:.06em;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-sub{font-size:.72rem;color:rgba(255,255,255,.68);letter-spacing:.08em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-icon{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:rgba(255,255,255,.85);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .35s ease}
+.mp-icon.on{border-color:#e8c98a;color:#e8c98a}
+.mp-icon:hover{border-color:#e8c98a;color:#e8c98a}
+.mp-progress{display:flex;align-items:center;gap:8px;margin-top:10px}
+.mp-time{font-size:.7rem;color:rgba(255,255,255,.7);letter-spacing:.05em;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.mp-seek{flex:1 1 auto;-webkit-appearance:none;appearance:none;height:3px;border-radius:99px;background:linear-gradient(90deg,#e8c98a var(--mp-fill,0%),rgba(255,255,255,.25) var(--mp-fill,0%));outline:none;cursor:pointer}
+.mp-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;background:#e8c98a;border:2px solid #171207;cursor:pointer}
+.mp-seek::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#e8c98a;border:2px solid #171207;cursor:pointer}
+.mp-more{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.22,.61,.36,1),opacity .45s ease;opacity:0}
+.music-player.open .mp-more{max-height:150px;opacity:1}
+.mp-vol{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.72rem;color:rgba(255,255,255,.7);letter-spacing:.1em}
+.mp-vol input{flex:1 1 auto;-webkit-appearance:none;appearance:none;height:3px;border-radius:99px;background:rgba(255,255,255,.25);outline:none;cursor:pointer}
+.mp-vol input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#e8c98a;border:2px solid #171207;cursor:pointer}
+.mp-vol input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#e8c98a;border:2px solid #171207;cursor:pointer}
+.mp-credit{margin-top:10px;font-size:.68rem;line-height:1.7;color:rgba(255,255,255,.62);letter-spacing:.03em}
+.mp-credit a{color:#e8c98a;text-decoration:none}
+.mp-credit a:hover{text-decoration:underline}
+.music-player.resume .mp-play{animation:mpPulse 1.8s ease-in-out infinite}
+@keyframes mpPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,138,.55)}50%{box-shadow:0 0 0 9px rgba(232,201,138,0)}}
+@media(max-width:560px){.music-player{right:12px;bottom:12px;width:min(280px,calc(100vw - 24px));padding:10px 12px 8px;border-radius:17px}.mp-play{width:38px;height:38px}.mp-title{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){.music-player{animation:none;transition:none}.music-player.resume .mp-play{animation:none}.mp-more{transition:none}}
