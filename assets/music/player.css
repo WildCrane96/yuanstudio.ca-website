@@ -30,4 +30,6 @@ body.leaving .music-player,body.returning .music-player{opacity:0!important;poin
 .music-player.resume .mp-play{animation:mpPulse 1.8s ease-in-out infinite}
 @keyframes mpPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,138,.55)}50%{box-shadow:0 0 0 9px rgba(232,201,138,0)}}
 @media(max-width:560px){.music-player{right:12px;bottom:12px;width:min(280px,calc(100vw - 24px));padding:10px 12px 8px;border-radius:17px}.mp-play{width:38px;height:38px}.mp-title{font-size:.86rem}}
+/* z109 手機：播放器小方塊，只有播放箭頭，點按播放/暫停、按住可拖動懸浮，不擋名字 */
+@media(max-width:760px){.music-player{width:54px;height:54px;padding:5px;border-radius:16px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}.music-player .mp-meta,.music-player .mp-icon,.music-player .mp-progress,.music-player .mp-more{display:none!important}.music-player .mp-row{justify-content:center}.music-player .mp-play{width:44px;height:44px;font-size:1.05rem}.music-player.mp-dragging{transition:none;cursor:grabbing;box-shadow:0 24px 54px rgba(0,0,0,.65)}}
 @media(prefers-reduced-motion:reduce){.music-player{animation:none;transition:none}.music-player.resume .mp-play{animation:none}.mp-more{transition:none}}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z107"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z109"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>寫真集 – 朝霧澪羽 × 韓藝琳</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230z62">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@ body.leaving .title,body.leaving .back,body.leaving .wordmark{opacity:0}
 /* 手機適配 z63：雙封面一屏、回主畫面/標題/wordmark 三者不擠、名字字距收斂 */
 @media(max-width:760px){h1{letter-spacing:.1em}.kicker{letter-spacing:.22em;font-size:.68rem}.label{padding:0 8px}.back{top:14px;left:12px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}.title{top:66px;letter-spacing:.34em}.wordmark{top:22px;right:12px}}
 @media(max-width:412px){h1{font-size:1.4rem}.title{font-size:.95rem}}
-</style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"><style>/*z64-hide-back*/@media(max-width:760px){.back,.back-home{display:none!important}}
+</style><link rel="stylesheet" href="assets/music/player.css?v=20261231z109"><style>/*z64-hide-back*/@media(max-width:760px){.back,.back-home{display:none!important}}
 /* 手機適配 z94：雙封面上下排列各佔一半，臉完整；下半名字避開底部播放器 */
 @media(max-width:760px){
 .wrap{flex-direction:column}
@@ -68,10 +68,9 @@ body.leaving .title,body.leaving .back,body.leaving .wordmark{opacity:0}
 .yerin .bg{background-position:44% 18%}
 h1{font-size:2rem;letter-spacing:.16em}
 .kicker{font-size:.72rem}
-/* z107：名字不挪、兩邊對稱（距各自半區底部同為24px）；播放器移出封面，封面下方留112px黑區放播放器，不擋名字 */
-.wrap{height:calc(100dvh - 112px)}
+/* z109：名字在應該在的位置，兩邊對稱靠下（距各自半區底部同為24px）；播放器小方塊停右下角、可拖動，不擋名字 */
 .label{bottom:24px}
-.music-player{left:12px;right:12px;bottom:12px;width:auto;max-width:420px;margin:0 auto}
+.music-player{right:12px;bottom:12px}
 .title{top:16px;letter-spacing:.4em}
 .wordmark{top:18px}
 }
@@ -81,11 +80,11 @@ h1{font-size:2rem;letter-spacing:.16em}
 <a class="back" href="index.html">← 回主畫面</a>
 <div class="title">寫真集</div><div class="wordmark">YUAN'S STUDIO</div>
 <main class="wrap">
-<a class="cover miu" href="photobook-miu.html?v=20261231z107" aria-label="朝霧澪羽寫真">
+<a class="cover miu" href="photobook-miu.html?v=20261231z109" aria-label="朝霧澪羽寫真">
 <span class="bg"></span><span class="shade"></span>
 <span class="label"><span class="kicker">Asagiri Miu</span><h1>朝霧澪羽</h1><span class="line"></span></span>
 </a>
-<a class="cover yerin" href="photobook-yerin.html?v=20261231z107" aria-label="韓藝琳寫真">
+<a class="cover yerin" href="photobook-yerin.html?v=20261231z109" aria-label="韓藝琳寫真">
 <span class="bg"></span><span class="shade"></span>
 <span class="label"><span class="kicker">Han Yerin</span><h1>韓藝琳</h1><span class="line"></span></span>
 </a>
@@ -116,4 +115,4 @@ setTimeout(function(){location.href=href;},950);
 });
 window.addEventListener("pageshow",function(){going=false;document.body.classList.remove("leaving","returning");var w=document.querySelector(".wrap");if(w)w.classList.remove("leaving","return-zoom");});
 })();
-</script><script src="assets/music/player.js?v=20261230z61" defer></script></body></html>
+</script><script src="assets/music/player.js?v=20261231z109" defer></script></body></html>

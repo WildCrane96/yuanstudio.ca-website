@@ -180,5 +180,78 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && !document.body.classList.contains("leaving")) restore();
   });
+  /* z108 手機：播放器可拖動懸浮。按住播放器空白處（標題/邊框）拖到任意位置，
+     鬆手停住；按鈕、進度條、音量、連結不觸發拖動，拖完不誤觸點擊。
+     初始位置不變（雙封面在下方留白區、內頁右下），不擋名字；桌面不啟用。 */
+  (function () {
+    var mq = window.matchMedia("(max-width:760px)");
+    var POS_KEY = KEY + "-pos";
+    function clampPos(x, y) {
+      var w = box.offsetWidth, h = box.offsetHeight;
+      return {
+        x: Math.max(4, Math.min(x, window.innerWidth - w - 4)),
+        y: Math.max(4, Math.min(y, window.innerHeight - h - 4))
+      };
+    }
+    function place(x, y) {
+      var p = clampPos(x, y);
+      box.style.left = p.x + "px";
+      box.style.top = p.y + "px";
+      box.style.right = "auto";
+      box.style.bottom = "auto";
+      box.style.margin = "0";
+      return p;
+    }
+    /* 還原上次拖到的位置（同一瀏覽會話內切頁也停在那兒） */
+    try {
+      var pos = JSON.parse(sessionStorage.getItem(POS_KEY) || "null");
+      if (pos && mq.matches && typeof pos.x === "number") {
+        requestAnimationFrame(function () { place(pos.x, pos.y); });
+      }
+    } catch (e) {}
+
+    var drag = null, suppressClick = false;
+    box.addEventListener("pointerdown", function (e) {
+      if (!mq.matches) return;
+      /* 小方塊只有播放箭頭：按住箭頭可拖，輕點才是播放/暫停（拖完抑制點擊） */
+      if (e.target.closest("input,a")) return;
+      if (e.target.closest("button") && !e.target.closest(".mp-play")) return;
+      var r = box.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        box.classList.add("mp-dragging");
+        try { box.setPointerCapture(drag.id); } catch (err) {}
+      }
+      e.preventDefault();
+      place(drag.ox + dx, drag.oy + dy);
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved) {
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 350);
+        var r = box.getBoundingClientRect();
+        try { sessionStorage.setItem(POS_KEY, JSON.stringify({ x: r.left, y: r.top })); } catch (err) {}
+      }
+      box.classList.remove("mp-dragging");
+      drag = null;
+    }
+    box.addEventListener("pointerup", endDrag);
+    box.addEventListener("pointercancel", endDrag);
+    box.addEventListener("click", function (e) {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    window.addEventListener("resize", function () {
+      if (!mq.matches || !box.style.left) return;
+      var r = box.getBoundingClientRect();
+      place(r.left, r.top);
+    });
+  })();
   paint();
 })();
