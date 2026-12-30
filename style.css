@@ -636,10 +636,10 @@ body{animation:pageFadeIn .45s ease both}
 .gc-page .sep-wide{border-top-color:rgba(255,255,255,.22)}
 
 
-/* 回主畫面按鈕（音樂區→音樂＋寫真主畫面） */
-header nav>a.main-back{border:1px solid rgba(232,207,158,.65);border-radius:999px;padding:6px 14px;margin-left:0;margin-right:6px;color:#e8cf9e;font-size:15px;line-height:1.4}
-header nav>a.main-back:hover{color:#101010;background:#e8cf9e}
-@media (max-width:760px){header nav>a.main-back{font-size:14px;padding:5px 12px}}
+/* 回主畫面按鈕（音樂區→音樂＋寫真主畫面）：左上角 logo 下方左對齊小膠囊，不占導航、不改頂欄高度 */
+header>a.main-back{position:absolute;left:4%;top:calc(100% + 12px);z-index:101;display:inline-flex;align-items:center;border:1px solid rgba(232,207,158,.65);border-radius:999px;padding:6px 15px;background:rgba(16,16,16,.72);color:#e8cf9e;text-decoration:none;font-family:var(--font-serif);font-weight:900;font-size:14px;line-height:1.4;letter-spacing:.06em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:color .25s,background .25s,border-color .25s}
+header>a.main-back:hover{color:#101010;background:#e8cf9e;border-color:#e8cf9e}
+@media (max-width:760px){header>a.main-back{left:4%;top:calc(100% + 10px);font-size:13px;padding:5px 12px}}
 
 /* 自查修（2026-12-30 晚）：平板頂欄不溢出、雙封面點擊格內放大模糊化黑、錨點不被頂欄擋 */
 html{scroll-padding-top:84px}
@@ -648,7 +648,7 @@ html{scroll-padding-top:84px}
  header .logo{font-size:20px;gap:9px}
  .logo-mark{width:44px;height:44px}.logo-ring{width:32px;height:32px;font-size:11px}
  header nav>a,header .drop>a,.lang-btn{font-size:16px;padding:18px 6px}
- header nav>a.main-back{font-size:13px;padding:5px 10px;margin-right:2px}
+ header>a.main-back{left:2.5%;font-size:13px;padding:5px 12px}
 }
 .course-cover::after{transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.5s cubic-bezier(.22,.61,.36,1)}
 .course-cover:hover::after{transform:scale(1.09)}

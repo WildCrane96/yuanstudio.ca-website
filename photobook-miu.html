@@ -58,7 +58,7 @@ body.returning .hero::before{animation:none;transform:scale(1.1);filter:blur(16p
 body.returning .hero>*{animation:none}body.returning .hero>*,body.returning .back,body.returning .back-home,body.returning .catbar,body.returning .grid,body.returning .other,body.returning footer{opacity:0}
 .back-home{left:auto;right:22px}
 
-/* 影編輯（照Space：寫真集＋影編輯，兩邊一致） */
+/* 影片集（照Space：寫真集＋影片集，兩邊一致） */
 .films{max-width:1500px;margin:0 auto;padding:10px clamp(16px,4vw,56px) 70px;text-align:center;transition:opacity .6s ease}
 body.returning .films{opacity:0}
 .films h2{font-weight:900;font-size:1.5rem;letter-spacing:.34em;margin:0 0 8px}
@@ -80,8 +80,8 @@ figure img{height:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lb,.lb img{transition:none;animation:none}}
 </style></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
-<header class="hero"><p class="kicker">Asagiri Miu</p><h1>朝霧澪羽</h1><p class="sub">寫真集 · 25 張 · 影編輯 1 支</p><span class="line"></span><p class="intro">陽光落在側臉上的時候，時間會慢下來。這裡收著澪羽的寫真：冬夜、夕陽、海邊與窗邊的光，每一張都是她被認真看見的樣子。慢慢看，不用趕。</p></header>
-<nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影編輯</a><a href="photobook-yerin.html">韓藝琳</a></nav>
+<header class="hero"><p class="kicker">Asagiri Miu</p><h1>朝霧澪羽</h1><p class="sub">寫真集 · 25 張 · 影片集 1 支</p><span class="line"></span><p class="intro">陽光落在側臉上的時候，時間會慢下來。這裡收著澪羽的寫真：冬夜、夕陽、海邊與窗邊的光，每一張都是她被認真看見的樣子。慢慢看，不用趕。</p></header>
+<nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影片集</a><a href="photobook-yerin.html">韓藝琳</a></nav>
 <main class="grid" id="photos">
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-01.svg?v=20261230z26" alt="六本木冬夜"><figcaption>六本木冬夜</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-02.svg?v=20261230z26" alt="夕陽笑臉"><figcaption>夕陽笑臉</figcaption></figure>
@@ -109,7 +109,7 @@ figure img{height:auto}
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-24.svg?v=20261230z26" alt="陽光回眸特寫"><figcaption>陽光回眸特寫</figcaption></figure>
 <figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-25.svg?v=20261230z26" alt="陽光抱膝"><figcaption>陽光抱膝</figcaption></figure>
 </main>
-<section class="films" id="films"><h2>影編輯</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/miu-film-poster.svg?v=20261230z49" data-film="assets/film/miu-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
+<section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="none" poster="assets/film/miu-film-poster.svg?v=20261230z49" data-film="assets/film/miu-film.js?v=20261230z49" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-yerin.html">去看韓藝琳的寫真 →</a><footer>YUAN'S STUDIO</footer>
 <div class="lb" id="lb"><button type="button" id="lbClose">關閉 ✕</button><button type="button" class="nav prev" id="lbPrev">‹</button><img id="lbImg" alt=""><button type="button" class="nav next" id="lbNext">›</button><p class="count" id="lbCount"></p></div>
 <script>
