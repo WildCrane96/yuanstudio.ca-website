@@ -80,19 +80,16 @@ figure img{height:auto}
 @media(max-width:560px){.catbar{gap:8px;padding:12px 8px}.catbar a{padding:8px 14px;letter-spacing:.12em;font-size:.92rem}.back,.back-home{top:14px;padding:8px 13px;font-size:.9rem}.back{left:12px}.back-home{right:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lb,.lb img{transition:none;animation:none}}
 .wordmark{position:absolute;top:30px;left:0;right:0;z-index:2;text-align:center;font-family:"Playfair Display",serif;font-weight:700;font-size:.9rem;letter-spacing:.34em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.85);pointer-events:none}@media(max-width:900px){.wordmark{font-size:.78rem;letter-spacing:.24em}}@media(max-width:560px){.wordmark{top:64px;font-size:.72rem;letter-spacing:.22em}}
-/* 手機適配 z95：個人頁底下介紹字放大，兩邊一致；z99 小一兩號，z101 再小一號，z102 再減一號（0.94/0.90rem） */
-@media(max-width:760px){.hero .intro{font-size:0.94rem;line-height:1.95;margin-top:28px;padding:0 6px}}
-@media(max-width:412px){.hero .intro{font-size:0.90rem}}
+/* 手機適配 z95：個人頁底下介紹字放大，兩邊一致；z99 小一兩號，z101 再小一號（原約1rem，z95為1.24rem，z99為1.10/1.06rem） */
+@media(max-width:760px){.hero .intro{font-size:1.02rem;line-height:1.95;margin-top:28px;padding:0 6px}}
+@media(max-width:412px){.hero .intro{font-size:0.98rem}}
 /* 手機適配 z99：燈箱去左右箭頭，改左右滑動切換（桌面保留箭頭原樣） */
 /* 手機適配 z99：返回按鈕不固定懸浮，改絕對定位跟內容一起滑走，不與分類欄/內容重疊（桌面固定不動） */
 @media(max-width:760px){.back,.back-home{position:absolute}}
 @media(max-width:760px){.lb .nav{display:none}.lb{touch-action:pan-y;padding:18px}.lb img{touch-action:pan-y;will-change:transform,opacity;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}}
-/* 手機適配 z102：底部播放器避讓——封面底部留播放器高度，分類欄初始不露在播放器下；頁尾留間距，滾到底不被播放器擋（桌面不動） */
-/* 手機適配 z103：介紹字縮小後名字+介紹整體往下移、把臉讓出來——封面底距176→124px（仍避開播放器）、背景臉位上移、介紹上距收緊（桌面不動） */
-@media(max-width:760px){.hero{min-height:100svh;padding-bottom:124px}.hero::before{background-position:center 16%}body{padding-bottom:124px}.other{margin-bottom:24px}.hero .intro{margin-top:18px}.hero .line{margin-top:16px}}
 </style><link rel="stylesheet" href="assets/music/player.css?v=20261230z61"></head><body>
 <a class="back" href="photobook.html">← 回寫真集</a><a class="back-home" href="index.html">回主畫面 →</a>
-<header class="hero"><div class="wordmark">YUAN'S STUDIO</div><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 75 張 · 影片集 1 支</p><span class="line"></span><p class="intro">冬日的光落在藍圍巾上，寒意便有了顏色。眼尾藏著媚，淚痣落在光影交界處，像一句話說到一半，留給人慢慢猜。斑駁的樹影從她肩頭走過，書咖的暖燈在她身後亮著，她回眸的瞬間，整條街都安靜了一秒。有些美不喧嘩，只在擦身而過時，輕輕勾住你的目光。</p></header>
+<header class="hero"><div class="wordmark">YUAN'S STUDIO</div><p class="kicker">Han Yerin</p><h1>韓藝琳</h1><p class="sub">寫真集 · 72 張 · 影片集 1 支</p><span class="line"></span><p class="intro">冬日的光落在藍圍巾上，寒意便有了顏色。眼尾藏著媚，淚痣落在光影交界處，像一句話說到一半，留給人慢慢猜。斑駁的樹影從她肩頭走過，書咖的暖燈在她身後亮著，她回眸的瞬間，整條街都安靜了一秒。有些美不喧嘩，只在擦身而過時，輕輕勾住你的目光。</p></header>
 <nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影片集</a><a href="photobook-miu.html">朝霧澪羽</a></nav>
 <main class="grid" id="photos">
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-01.svg?v=20261230z26" alt="咖啡桌旁抬頭"><figcaption>咖啡桌旁抬頭</figcaption></figure>
@@ -110,11 +107,8 @@ figure img{height:auto}
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-13.svg?v=20261230z26" alt="書咖裡翻書抬頭"><figcaption>書咖裡翻書抬頭</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-14.svg?v=20261230z26" alt="雙手捧著熱咖啡"><figcaption>雙手捧著熱咖啡</figcaption></figure>
 <figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-15.svg?v=20261230z26" alt="窗邊書桌閱讀"><figcaption>窗邊書桌閱讀</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-16.svg?v=20261230z26" alt="書咖托腮微笑"><figcaption>書咖托腮微笑</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-17.svg?v=20261230z26" alt="抱著書回頭"><figcaption>抱著書回頭</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-18.svg?v=20261230z26" alt="窗邊撥髮"><figcaption>窗邊撥髮</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-19.svg?v=20261230z26" alt="書堆旁閉眼休息"><figcaption>書堆旁閉眼休息</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-20.svg?v=20261230z26" alt="書咖深處讀書"><figcaption>書咖深處讀書</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-21.svg?v=20261230z26" alt="斑駁光影特寫"><figcaption>斑駁光影特寫</figcaption></figure>
 <figure><img width="900" height="1200" loading="lazy" src="assets/photo/yerin-22.svg?v=20261230z26" alt="藍圍巾與綠意"><figcaption>藍圍巾與綠意</figcaption></figure>
 <figure><img width="1200" height="900" loading="lazy" src="assets/photo/yerin-23.svg?v=20261230z26" alt="咖啡館窗邊回眸"><figcaption>咖啡館窗邊回眸</figcaption></figure>
