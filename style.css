@@ -631,3 +631,8 @@ body{animation:pageFadeIn .55s ease both}
 .gc-page .level img,.gc-page .mt-media{filter:brightness(.7) contrast(1.06) saturate(.86)}
 .gc-page .sep-wide{border-top-color:rgba(255,255,255,.22)}
 
+
+/* 回主畫面按鈕（音樂區→音樂＋寫真主畫面） */
+header nav>a.main-back{border:1px solid rgba(232,207,158,.65);border-radius:999px;padding:6px 14px;margin-left:0;margin-right:6px;color:#e8cf9e;font-size:15px;line-height:1.4}
+header nav>a.main-back:hover{color:#101010;background:#e8cf9e}
+@media (max-width:760px){header nav>a.main-back{font-size:14px;padding:5px 12px}}
