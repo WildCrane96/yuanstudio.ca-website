@@ -22,8 +22,22 @@ h1{font-weight:900;font-size:clamp(26px,4vw,38px);margin:6px 0 4px;text-align:ce
 .sub{color:var(--muted);margin:0 0 18px;text-align:center;font-size:15px}
 .stage{position:relative;width:100%;aspect-ratio:16/9;background:#161310;border:1px solid var(--gold-dim);border-radius:14px;overflow:hidden}
 .stage video#remote{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#161310}
-.stage.correct video{filter:contrast(1.08) saturate(1.12) brightness(0.98)}
+.stage.correct video{filter:contrast(1.10) saturate(1.25) brightness(0.97)}
 .stage video#local{position:absolute;right:12px;bottom:12px;width:26%;max-width:220px;aspect-ratio:16/10;object-fit:contain;border-radius:10px;border:1px solid var(--gold-dim);transform:scaleX(-1);background:#000;z-index:3}
+.stage.split video#remote{width:50%}
+.stage.split video#local{left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0}
+.stage.split .placeholder{right:50%}
+.stage.swapped video#local{left:0;right:auto;top:0;bottom:auto;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1}
+.stage.swapped video#remote{left:auto;right:12px;top:auto;bottom:12px;width:26%;height:auto;max-width:220px;aspect-ratio:16/10;border:1px solid var(--gold-dim);border-radius:10px;z-index:3;cursor:pointer}
+.stage.swapped .placeholder{inset:auto;right:12px;bottom:12px;width:26%;max-width:220px;aspect-ratio:16/10;font-size:13px;padding:8px;z-index:2}
+.stage:not(.split) video#local{cursor:pointer}
+@media (max-width:640px){
+  .stage.split video#remote{width:100%;height:50%}
+  .stage.split video#local{left:0;top:50%;width:100%;height:50%}
+  .stage.split .placeholder{right:0;bottom:50%}
+  .stage.swapped video#remote{width:34%}
+  .stage.swapped .placeholder{width:34%}
+}
 .quality{position:absolute;left:10px;top:10px;z-index:4;background:rgba(10,9,7,.72);border:1px solid var(--gold-dim);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.65;color:#f3e7cf;cursor:pointer;max-width:78%;white-space:pre-line;font-variant-numeric:tabular-nums}
 .quality .qtitle{color:var(--gold);font-weight:900}
 .quality.closed .qbody{display:none}
@@ -118,6 +132,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
     <div class="row" id="callRow" hidden>
       <button id="muteBtn" type="button" aria-pressed="false" data-i18n="mute">靜音</button>
       <button id="camBtn" type="button" aria-pressed="false" data-i18n="camOff">關攝像頭</button>
+      <button id="layoutBtn" type="button" aria-pressed="false" data-i18n="layoutSplit">分屏</button>
       <button class="danger" id="hangBtn" type="button" data-i18n="hang">掛斷</button>
     </div>
 
@@ -146,7 +161,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
 var I18N={
 zh:{title:"視頻上課",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
 roomCode:"房間號",orStudent:"學生在下面輸入房間號",copy:"複製連結",copied:"已複製",create:"老師開房間",join:"學生加入",roomPh:"6位房間號",
-mute:"靜音",unmute:"取消靜音",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",
+mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",
 musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",backCam:"後置鏡頭",frontCam:"前置鏡頭",
 httpsNote:"攝像頭需要 https 才能開啟；若打不開，請用 https 地址進入本頁。",
 stIdle:"尚未開始",hintIdle:"老師點上面的大按鈕開房間，把6位房間號告訴學生；學生輸入號碼點「學生加入」。",
@@ -168,7 +183,7 @@ qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSen
 devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
-mute:"Mute",unmute:"Unmute",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",
+mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",
 musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",backCam:"Rear camera",frontCam:"Front camera",
 httpsNote:"Camera requires https. If it won't start, open this page via its https address.",
 stIdle:"Not started",hintIdle:"Teacher taps the big button, tells the student the 6-digit code; student enters it and taps join.",
@@ -194,9 +209,9 @@ var $=function(id){return document.getElementById(id)};
 var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("local"),remote:$("remote"),
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
-callRow:$("callRow"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
+callRow:$("callRow"),layoutBtn:$("layoutBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
 musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
-var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle";
+var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
 
@@ -207,6 +222,7 @@ function applyLang(){
   els.roomInput.placeholder=t("roomPh");els.langBtn.textContent=t("langBtn");
   els.muteBtn.textContent=muted?t("unmute"):t("mute");
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
+  els.layoutBtn.textContent=splitView?t("layoutPip"):t("layoutSplit");
   setState(state,true);
   if(devNoteKey)els.devNote.textContent=t(devNoteKey);
   if(els.qTitle)updateQuality();
@@ -546,6 +562,19 @@ els.camBtn.addEventListener("click",function(){
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   if(localStream)localStream.getVideoTracks().forEach(function(tr){tr.enabled=!camOff});
 });
+els.layoutBtn.addEventListener("click",function(){
+  splitView=!splitView;
+  els.stage.classList.toggle("split",splitView);
+  els.layoutBtn.setAttribute("aria-pressed",String(splitView));
+  els.layoutBtn.textContent=splitView?t("layoutPip"):t("layoutSplit");
+});
+function toggleSwap(){
+  if(splitView)return;
+  swapped=!swapped;
+  els.stage.classList.toggle("swapped",swapped);
+}
+els.local.addEventListener("click",toggleSwap);
+els.remote.addEventListener("click",function(){if(swapped)toggleSwap()});
 function cleanup(stopTracks){
   if(call){try{call.close()}catch(e){}call=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
