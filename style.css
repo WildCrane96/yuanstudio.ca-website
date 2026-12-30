@@ -169,7 +169,7 @@ body>article li{font-size:1.19rem;line-height:2.05;margin:14px 0}
 body>article td,body>article th{font-size:1.1rem;line-height:1.9;padding:14px 18px}
 @media (max-width:760px){body>article{padding:64px 7% 84px}body>article p,body>article li{font-size:1.08rem}}
 
-/* 吉他軟件入口卡片 */
+/* 吉他軟體入口卡片 */
 .tool-cards{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:44px}
 .tool-card{position:relative;display:block;padding:64px 44px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;background-size:cover;background-position:center;overflow:hidden;transition:transform .25s,border-color .25s}
 .tool-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.78));transition:background .25s}
@@ -414,7 +414,7 @@ html.lang-anim body>*:not(header):not(script){animation:pageLangSoft .65s cubic-
   .gc-end-line{width:min(210px,42vw)}
 }
 
-/* 下拉箭頭統一旋轉（15:29）：課程/課件/音樂軟件同語言箭頭 */
+/* 下拉箭頭統一旋轉（15:29）：課程/課件/音樂軟體同語言箭頭 */
 header .drop>a{gap:5px}
 header .drop>a .caret{font-size:.75rem;line-height:1;transition:transform .3s ease}
 header .drop:hover>a .caret,header .drop:focus-within>a .caret{transform:rotate(180deg)}
@@ -693,4 +693,19 @@ body.returning-main .hero>*,body.returning-main .course-inner,body.returning-mai
 /* 手機版取消返回按鈕 z64：只在手機寬度隱藏「回主畫面」膠囊，桌面版保留 */
 @media (max-width:760px){
  header>a.main-back{display:none}
+}
+
+/* 雲端課堂上線掛導航（z85，2026-12-30 稀源明說排學生作品之後、音樂軟體之前）：
+   桌面不變；平板略收間距防英/法長標籤擠爆；手機在 z63 觸控 ≥44px 基礎上字號微調、多一項不擠 */
+@media (max-width:1180px) and (min-width:761px){
+ header nav>a,header .drop>a,.lang-btn{padding:18px 5px}
+}
+@media (max-width:760px){
+ header nav>a,header .drop>a,.lang-btn{font-size:14.5px;min-height:44px}
+}
+@media (max-width:412px){
+ header nav>a,header .drop>a,.lang-btn{font-size:14px;padding:11px 5px;min-height:44px}
+}
+@media (max-width:380px){
+ header nav>a,header .drop>a,.lang-btn{font-size:13.5px;padding:10px 4px;min-height:44px}
 }
