@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff}
 .back,.back-home{position:fixed;top:20px;left:22px;z-index:20;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.12em;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;}
-.hero{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:110px 24px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/yerin-cover-hd.svg?v=20261230z46') center 30%/cover no-repeat}
+.hero{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:110px 24px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/yerin-cover-hd.svg?v=20261230z60') center 30%/cover no-repeat}
 .kicker{font-family:"Playfair Display",serif;letter-spacing:.42em;color:#e8c98a;text-transform:uppercase;font-size:.85rem}
 h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;letter-spacing:.22em;margin:.18em 0;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .sub{font-weight:700;letter-spacing:.18em;color:rgba(255,255,255,.9)}
@@ -45,7 +45,7 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}.lb .nav{width:46px;height:46px}}
 /* 返回動態：只放大＋模糊封面照片層，底下小字只淡出、不跟著縮放/模糊，才不會顫 */
 .hero{position:relative;overflow:hidden;background:#0b0908}
-.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/yerin-cover-hd.svg?v=20261230z46') center 30%/cover no-repeat;transform:scale(1.03);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
+.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/yerin-cover-hd.svg?v=20261230z60') center 30%/cover no-repeat;transform:scale(1.03);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
 @keyframes bgSettle{from{transform:scale(1.15)}to{transform:scale(1.03)}}
 .hero>*{position:relative;z-index:1;transition:opacity .55s ease;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}
 @keyframes rise{from{opacity:0}to{opacity:1}}
