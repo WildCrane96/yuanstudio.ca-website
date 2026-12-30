@@ -61,8 +61,9 @@ button:disabled{opacity:.45;cursor:default}
 input[type=text]{font-family:var(--serif);font-size:16px;background:#171512;color:#fff;border:1px solid var(--gold-dim);border-radius:999px;padding:12px 20px;min-height:48px;width:min(320px,80vw);text-align:center;letter-spacing:.08em}
 select{font-family:var(--serif);font-size:14px;background:#171512;color:#fff;border:1px solid var(--gold-dim);border-radius:10px;padding:10px 12px;min-height:44px;max-width:100%}
 label{font-size:14px;color:var(--muted);font-weight:700}
-.devices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.devices{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px}
 .devices .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.devices .refresh{align-self:end;min-height:44px;padding:10px 18px;font-size:14px;white-space:nowrap}
 .roomline{display:none;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;background:#171512;border:1px solid var(--gold-dim);border-radius:12px;padding:12px 16px}
 .roomline.show{display:flex}
 .roomline code{font-size:15px;color:var(--gold);word-break:break-all}
@@ -149,6 +150,7 @@ label{font-size:14px;color:var(--muted);font-weight:700}
         <option value="1080" selected>1080p</option>
         <option value="4k">4K</option>
       </select></div>
+      <div class="field"><label data-i18n="devices">設備</label><button class="refresh" id="refreshDevicesBtn" type="button" data-i18n="refreshDevices">刷新設備</button></div>
     </div>
 
     <p class="note" data-i18n="httpsNote">攝像頭需要 https 才能開啟；若打不開，請用 https 地址進入本頁。</p>
@@ -162,7 +164,7 @@ var I18N={
 zh:{title:"視頻上課",sub:"一對一線上課 · 點連結即可加入，不用註冊帳號",placeholder:"對方畫面會出現在這裡",
 roomCode:"房間號",orStudent:"學生在下面輸入房間號",copy:"複製連結",copied:"已複製",create:"老師開房間",join:"學生加入",roomPh:"6位房間號",
 mute:"靜音",unmute:"取消靜音",layoutSplit:"分屏",layoutPip:"畫中畫",camOff:"關攝像頭",camOn:"開攝像頭",hang:"掛斷",
-musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",backCam:"後置鏡頭",frontCam:"前置鏡頭",
+musicMode:"音樂模式（關降噪，琴聲不被吃）",colorFix:"畫面校正（去發白）",camera:"攝像頭",mic:"麥克風",qualitySel:"畫質",devices:"設備",refreshDevices:"刷新設備",backCam:"後置鏡頭",frontCam:"前置鏡頭",
 httpsNote:"攝像頭需要 https 才能開啟；若打不開，請用 https 地址進入本頁。",
 stIdle:"尚未開始",hintIdle:"老師點上面的大按鈕開房間，把6位房間號告訴學生；學生輸入號碼點「學生加入」。",
 stPreview:"攝像頭已開啟",hintPreview:"檢查一下畫面和設備，然後開房間或加入房間。",
@@ -184,7 +186,7 @@ devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常�
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
 mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",
-musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",backCam:"Rear camera",frontCam:"Front camera",
+musicMode:"Music mode (noise reduction off, guitar stays clear)",colorFix:"Picture correction (less washed out)",camera:"Camera",mic:"Microphone",qualitySel:"Quality",devices:"Devices",refreshDevices:"Refresh devices",backCam:"Rear camera",frontCam:"Front camera",
 httpsNote:"Camera requires https. If it won't start, open this page via its https address.",
 stIdle:"Not started",hintIdle:"Teacher taps the big button, tells the student the 6-digit code; student enters it and taps join.",
 stPreview:"Camera is on",hintPreview:"Check your picture and devices, then create or join a room.",
@@ -210,7 +212,7 @@ var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("l
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
 callRow:$("callRow"),layoutBtn:$("layoutBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
-musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
+musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
@@ -256,11 +258,20 @@ function constraints(){
   if(els.camSel.value)video.deviceId={exact:els.camSel.value};
   return{audio:audio,video:video};
 }
+var refreshSeq=0,deviceChangeTimer=null;
+function currentDeviceId(kind){
+  if(!localStream)return "";
+  var tracks=(kind==="videoinput")?localStream.getVideoTracks():localStream.getAudioTracks();
+  if(!tracks.length||!tracks[0].getSettings)return "";
+  return tracks[0].getSettings().deviceId||"";
+}
 function refreshDevices(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
-  navigator.mediaDevices.enumerateDevices().then(function(list){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return Promise.resolve();
+  var seq=++refreshSeq;
+  return navigator.mediaDevices.enumerateDevices().then(function(list){
+    if(seq!==refreshSeq)return;
     [["videoinput",els.camSel,t("defaultCam")],["audioinput",els.micSel,t("defaultMic")]].forEach(function(cfg){
-      var sel=cfg[1],cur=sel.value;sel.innerHTML="";
+      var sel=cfg[1],cur=sel.value||currentDeviceId(cfg[0]);sel.innerHTML="";
       list.filter(function(d){return d.kind===cfg[0]}).forEach(function(d,i){
         var o=document.createElement("option");o.value=d.deviceId;
         var label=d.label||(cfg[2]+" "+(i+1));
@@ -273,6 +284,16 @@ function refreshDevices(){
       if(cur&&[].some.call(sel.options,function(o){return o.value===cur}))sel.value=cur;
     });
   }).catch(function(){});
+}
+els.refreshDevicesBtn.addEventListener("click",function(){
+  if(localStream){refreshDevices();return}
+  acquireStream().then(function(){return refreshDevices()});
+});
+if(navigator.mediaDevices){
+  navigator.mediaDevices.ondevicechange=function(){
+    clearTimeout(deviceChangeTimer);
+    deviceChangeTimer=setTimeout(refreshDevices,300);
+  };
 }
 function getStream(){
   return navigator.mediaDevices.getUserMedia(constraints()).then(function(s){return adoptStream(s)});
