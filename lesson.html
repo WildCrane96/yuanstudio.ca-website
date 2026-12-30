@@ -185,7 +185,7 @@ defaultCam:"攝像頭",defaultMic:"麥克風",langBtn:"English",
 devAudioOnly:"沒開到攝像頭，先用聲音連。房間號照常可用；檢查攝像頭有沒有接好、瀏覽器有沒有允許。",
 devVideoOnly:"沒開到麥克風，先用畫面連。房間號照常可用；檢查麥克風有沒有接好、瀏覽器有沒有允許。",
 devNone:"攝像頭和麥克風都沒開到（可能被瀏覽器擋了，或設備沒接好）。房間號照常可用、照常能連上；請在瀏覽器地址欄旁允許攝像頭和麥克風，允許後刷新本頁重新開房間。",
-qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",qShareLevel:"共享聲音電平",qSilent:"無聲",qMic:"麥克風",qMicOn:"開",qMicMuted:"已靜音（對方聽不到你說話）",qSendAudio:"發送音頻",qMix:"混音（音樂+麥克風）",qMicOnly:"麥克風",qMicLevel:"麥克風電平",shareStoppedNoCam:"已停止共享；目前沒開到攝像頭，對方看不到你的畫面。接好攝像頭後會自動嘗試開啟，也可以點「刷新設備」。",
+qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",qShareLevel:"共享聲音電平",qSilent:"無聲",qMic:"麥克風",qMicOn:"開",qMicMuted:"已靜音（對方聽不到你說話）",qSendAudio:"發送音頻",qMix:"混音（音樂+麥克風）",qMicOnly:"麥克風",qMicLevel:"麥克風電平",qSendVideo:"發送視頻",qScreen:"屏幕",qCamera:"攝像頭",qNoneTrack:"無",shareStoppedNoCam:"已停止共享；目前沒開到攝像頭，對方看不到你的畫面。接好攝像頭後會自動嘗試開啟，也可以點「刷新設備」。",
 devInsecure:"目前不是 https，攝像頭麥克風開不了，但房間照常能開、號碼照常能用。請用 https 地址進入本頁才能用鏡頭。"},
 en:{title:"Video Lesson",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter the room code below",copy:"Copy link",copied:"Copied",create:"Teacher: create room",join:"Student: join",roomPh:"6-digit code",
@@ -207,7 +207,7 @@ defaultCam:"Camera",defaultMic:"Microphone",langBtn:"中文",
 devAudioOnly:"Camera didn't start — connecting with audio only. The room code still works; check the camera is plugged in and allowed in the browser.",
 devVideoOnly:"Microphone didn't start — connecting with video only. The room code still works; check the microphone is plugged in and allowed in the browser.",
 devNone:"Camera and microphone didn't start (browser may have blocked them, or devices aren't connected). The room code still works and you can still connect; allow camera/mic in the browser's site permissions, then reload and create the room again.",
-qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",qShareLevel:"Shared audio level",qSilent:"silent",qMic:"Mic",qMicOn:"on",qMicMuted:"muted (they can't hear you)",qSendAudio:"Sending audio",qMix:"mix (music+mic)",qMicOnly:"mic",qMicLevel:"Mic level",shareStoppedNoCam:"Sharing stopped; no camera is on, so they can't see you. Plug in a camera and it will try to start automatically, or tap Refresh devices.",
+qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",qShareLevel:"Shared audio level",qSilent:"silent",qMic:"Mic",qMicOn:"on",qMicMuted:"muted (they can't hear you)",qSendAudio:"Sending audio",qMix:"mix (music+mic)",qMicOnly:"mic",qMicLevel:"Mic level",qSendVideo:"Sending video",qScreen:"screen",qCamera:"camera",qNoneTrack:"none",shareStoppedNoCam:"Sharing stopped; no camera is on, so they can't see you. Plug in a camera and it will try to start automatically, or tap Refresh devices.",
 devInsecure:"Not https, so camera/mic can't start — but the room and code still work. Open this page via https to use the camera."}
 };
 var lang=(localStorage.getItem("yuanstudio-lang")==="en")?"en":"zh";
@@ -222,6 +222,7 @@ var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var S
 var mixCtx=null,mixDest=null,mixMicSrc=null,mixScreenSrc=null,mixTrack=null,mixMicTrack=null;
 var mixSink=null,mixAnalyser=null,pendingMixCtx=null,mixMaster=null,mixMicAnalyser=null,mixMicGain=null,mixScreenGain=null;
 var senderRefs={audio:null,video:null};
+var placeholderTracks={audio:null,video:null},placeholderCtx=null,placeholderCanvas=null;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
 
@@ -351,7 +352,7 @@ function adoptStream(s){
   if(call&&call.peerConnection){
     s.getTracks().forEach(function(track){
       if(sharing&&track.kind==="video")return;
-      if(sharing&&screenAudioTrack&&track.kind==="audio")return;
+      if(sharing&&(screenAudioTrack||mixTrack)&&track.kind==="audio")return;
       var sender=getSender(track.kind);
       if(sender&&sender.replaceTrack)withTimeout(sender.replaceTrack(track),2500).then(boostBitrate).catch(function(){});
       else if(call.peerConnection.addTrack){try{var ad=call.peerConnection.addTrack(track,s);if(ad)senderRefs[track.kind]=ad}catch(e){}}
@@ -377,7 +378,7 @@ function acquireStream(){
 function replaceTracks(){
   if(!call||!call.peerConnection||!localStream)return;
   localStream.getTracks().forEach(function(track){
-    if(sharing&&(track.kind==="video"||(screenAudioTrack&&track.kind==="audio")))return;
+    if(sharing&&(track.kind==="video"||((screenAudioTrack||mixTrack)&&track.kind==="audio")))return;
     var sender=getSender(track.kind);
     if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(function(){});
   });
@@ -419,6 +420,7 @@ els.copyBtn.addEventListener("click",function(){
 });
 function preferCodecs(pc){
   try{
+    if(pc&&pc._codecsPreferred)return;
     if(!pc||!pc.getTransceivers||!window.RTCRtpReceiver||!RTCRtpReceiver.getCapabilities)return;
     var caps=RTCRtpReceiver.getCapabilities("video");
     if(!caps||!caps.codecs)return;
@@ -435,6 +437,7 @@ function preferCodecs(pc){
       var kind=(tr.receiver&&tr.receiver.track&&tr.receiver.track.kind)||(tr.sender&&tr.sender.track&&tr.sender.track.kind);
       if(kind==="video"&&tr.setCodecPreferences){try{tr.setCodecPreferences(codecs)}catch(e){}}
     });
+    pc._codecsPreferred=true;
   }catch(e){}
 }
 var AUDIO_BITRATE=320000;
@@ -528,6 +531,15 @@ function analyserDb(an){
     return Math.round(20*Math.log10(rms));
   }catch(e){return null}
 }
+function sendStateText(){
+  var v=t("qNoneTrack"),a=t("qNoneTrack");
+  if(call&&call.peerConnection){
+    var vs=getSender("video"),as=getSender("audio");
+    if(vs&&vs.track)v=(vs.track===screenTrack)?t("qScreen"):(vs.track===placeholderTracks.video)?t("qNoneTrack"):t("qCamera");
+    if(as&&as.track)a=(as.track===mixTrack)?t("qMix"):(as.track===placeholderTracks.audio)?t("qNoneTrack"):t("qMicOnly");
+  }
+  return t("qSendVideo")+" "+v+" \u00b7 "+t("qSendAudio")+" "+a;
+}
 function shareLevelText(){
   if(!sharing)return null;
   var ctxState=(mixCtx&&mixCtx.state!=="running")?" ("+mixCtx.state+")":"";
@@ -558,7 +570,7 @@ function updateQuality(){
   try{var rvt=els.remote.srcObject&&els.remote.srcObject.getVideoTracks&&els.remote.srcObject.getVideoTracks()[0];
   var rds=rvt&&rvt.getSettings?rvt.getSettings().displaySurface:null;
   els.stage.classList.toggle("sharing-remote",!!rds);}catch(e){}
-  if(!(call&&call.peerConnection)){lines.push(micStateText());var lvl0=shareLevelText();if(lvl0)lines.push(lvl0);lines.push(t("qRemote")+" "+t("qNone"));lines.push(t("qAudio")+" "+t("qNone"));els.qBody.textContent=lines.join("\n");return}
+  if(!(call&&call.peerConnection)){lines.push(sendStateText());lines.push(micStateText());var lvl0=shareLevelText();if(lvl0)lines.push(lvl0);lines.push(t("qRemote")+" "+t("qNone"));lines.push(t("qAudio")+" "+t("qNone"));els.qBody.textContent=lines.join("\n");return}
   call.peerConnection.getStats().then(function(report){
     var inbound=null,outbound=null,inboundAudio=null,codecs={};
     report.forEach(function(r){
@@ -594,6 +606,7 @@ function updateQuality(){
     if(ch)aLine+=" \u00b7 "+ch+(lang==="en"?"ch":"聲道");
     if(inboundAudio&&codecs[inboundAudio.codecId])aLine+=" \u00b7 "+codecs[inboundAudio.codecId].replace("audio/","");
     lines.push(aLine);
+    lines.push(sendStateText());
     lines.push(micStateText());
     var lvl=shareLevelText();if(lvl)lines.push(lvl);
     els.qBody.textContent=lines.join("\n");
@@ -601,6 +614,49 @@ function updateQuality(){
 }
 els.quality.addEventListener("click",function(){els.quality.classList.toggle("closed")});
 setInterval(updateQuality,1000);
+function placeholderTrack(kind){
+  if(placeholderTracks[kind]&&placeholderTracks[kind].readyState==="live")return placeholderTracks[kind];
+  try{
+    if(kind==="video"){
+      placeholderCanvas=document.createElement("canvas");
+      placeholderCanvas.width=640;placeholderCanvas.height=360;
+      var g=placeholderCanvas.getContext("2d");
+      g.fillStyle="#161310";g.fillRect(0,0,640,360);
+      var vs=placeholderCanvas.captureStream(5);
+      placeholderTracks.video=vs.getVideoTracks()[0]||null;
+      return placeholderTracks.video;
+    }
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    if(!placeholderCtx)placeholderCtx=new AC({sampleRate:48000});
+    if(placeholderCtx.resume)placeholderCtx.resume().catch(function(){});
+    var dest=placeholderCtx.createMediaStreamDestination();
+    var osc=placeholderCtx.createOscillator();osc.frequency.value=440;
+    var gain=placeholderCtx.createGain();gain.gain.value=0;
+    osc.connect(gain);gain.connect(dest);osc.start();
+    placeholderTracks.audio=dest.stream.getAudioTracks()[0]||null;
+    return placeholderTracks.audio;
+  }catch(e){
+    if(window.console&&console.warn)console.warn("placeholder track failed",kind,e);
+    return null;
+  }
+}
+// PeerJS never renegotiates: if the call starts without a camera or mic
+// track, that transceiver is recvonly and a later replaceTrack (screen or
+// mix) silently never reaches the other side — audio without video or
+// video without audio. Always hand PeerJS one audio + one video track,
+// filling a missing kind with a silent/black placeholder, so both
+// senders exist as sendrecv from the start and replaceTrack just works.
+function callStream(){
+  var tracks=[];
+  if(sharing&&screenTrack)tracks.push(screenTrack);
+  else if(localStream&&localStream.getVideoTracks()[0])tracks.push(localStream.getVideoTracks()[0]);
+  else{var pv=placeholderTrack("video");if(pv)tracks.push(pv)}
+  if(sharing&&mixTrack)tracks.push(mixTrack);
+  else if(localStream&&localStream.getAudioTracks()[0])tracks.push(localStream.getAudioTracks()[0]);
+  else{var pa=placeholderTrack("audio");if(pa)tracks.push(pa)}
+  return new MediaStream(tracks);
+}
 function bindCall(c){
   call=c;setState("connecting");
   if(sharing&&screenTrack)replaceVideoSender(screenTrack);
@@ -613,7 +669,11 @@ function bindCall(c){
   c.on("stream",function(remote){
     els.remote.srcObject=remote;els.placeholder.style.display="none";setState("connected");
     if(els.remote.play)els.remote.play().catch(function(){});
-    remote.getTracks().forEach(function(tr){tr.onunmute=function(){if(els.remote.play)els.remote.play().catch(function(){})}});
+    remote.getTracks().forEach(function(tr){
+      tr.onunmute=function(){els.placeholder.style.display="none";if(els.remote.play)els.remote.play().catch(function(){})};
+      tr.onmute=function(){if(tr.kind==="video"&&state==="connected"&&window.console&&console.warn)console.warn("remote video track muted")};
+    });
+    els.remote.onloadedmetadata=function(){if(els.remote.play)els.remote.play().catch(function(){})};
     getSender("audio");getSender("video");
     boostBitrate();setTimeout(boostBitrate,1500);
   });
@@ -639,14 +699,14 @@ function hostRoom(){
   setState("creating");
   peer=makePeer(peerId(roomId));
   peer.on("open",function(){showRoom(roomId);setState("waiting")});
-  peer.on("call",function(c){preferCodecs(c.peerConnection);c.answer(localStream||new MediaStream(),{sdpTransform:mungeOpus});bindCall(c)});
+  peer.on("call",function(c){preferCodecs(c.peerConnection);c.answer(callStream(),{sdpTransform:mungeOpus});bindCall(c)});
   peer.on("error",peerError);
   peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
 }
 function joinRoom(id){
   setState("joining");
   peer=makePeer(undefined);
-  peer.on("open",function(){bindCall(peer.call(peerId(id),localStream||new MediaStream(),{sdpTransform:mungeOpus}))});
+  peer.on("open",function(){bindCall(peer.call(peerId(id),callStream(),{sdpTransform:mungeOpus}))});
   peer.on("error",peerError);
   peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
 }
@@ -692,7 +752,20 @@ function getSender(kind){
   if(sender)senderRefs[kind]=sender;
   return sender;
 }
+function ensureSendDirection(kind){
+  try{
+    if(!call||!call.peerConnection||!call.peerConnection.getTransceivers)return;
+    call.peerConnection.getTransceivers().forEach(function(tr){
+      var k=(tr.receiver&&tr.receiver.track&&tr.receiver.track.kind)||(tr.sender&&tr.sender.track&&tr.sender.track.kind);
+      if(k===kind&&(tr.direction==="recvonly"||tr.direction==="inactive")){
+        if(window.console&&console.warn)console.warn("fixing transceiver direction",kind,tr.direction,"-> sendrecv");
+        try{tr.direction="sendrecv"}catch(e){}
+      }
+    });
+  }catch(e){}
+}
 function replaceVideoSender(track){
+  ensureSendDirection("video");
   if(!call||!call.peerConnection)return Promise.resolve(false);
   var sender=getSender("video");
   if(sender&&sender.replaceTrack){
@@ -719,6 +792,7 @@ function updateShareUI(){
   els.stage.classList.toggle("sharing-local",sharing);
 }
 function replaceAudioSender(track){
+  ensureSendDirection("audio");
   if(!call||!call.peerConnection||!track)return Promise.resolve(false);
   if(track===mixTrack)track.enabled=true;
   var sender=getSender("audio");
@@ -885,6 +959,25 @@ function stopShare(){
     }
   });
 }
+function verifyShareSenders(){
+  if(!sharing||!call||!call.peerConnection)return;
+  setTimeout(function(){
+    if(!sharing||!call||!call.peerConnection)return;
+    var vs=getSender("video");
+    if(screenTrack&&(!vs||vs.track!==screenTrack)){
+      if(window.console&&console.warn)console.warn("verify: video sender is not the screen track, re-replacing");
+      replaceVideoSender(screenTrack);
+    }
+    if(mixTrack){
+      var as=getSender("audio");
+      if(!as||as.track!==mixTrack){
+        if(window.console&&console.warn)console.warn("verify: audio sender is not the mix track, re-replacing");
+        replaceAudioSender(mixTrack);
+      }
+    }
+    boostBitrate();
+  },900);
+}
 function startShare(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){setDevNote("shareUnsupported");return}
   // Create/resume the mix AudioContext inside the click gesture; after the
@@ -917,14 +1010,20 @@ function startShare(){
       setDevNote("shareNoAudio");
     };
     updateShareUI();
-    replaceVideoSender(screenTrack);
-    if(screenAudioTrack){
-      setupMix().then(function(ok){
-        if(!sharing)return;
-        if(ok)setDevNote("shareAudioOn");
-        else if(devNoteKey!=="shareAudioFail")setDevNote("shareAudioFail");
-      });
-    }else{closePendingMix();setDevNote("shareNoAudio")}
+    // Sequential, independently verified: video first, then audio mix.
+    // A failure on one side must never roll back the other.
+    replaceVideoSender(screenTrack).then(function(vOk){
+      if(!sharing)return;
+      if(!vOk&&window.console&&console.warn)console.warn("screen video sender not confirmed");
+      if(screenAudioTrack){
+        setupMix().then(function(ok){
+          if(!sharing)return;
+          if(ok)setDevNote("shareAudioOn");
+          else if(devNoteKey!=="shareAudioFail")setDevNote("shareAudioFail");
+          verifyShareSenders();
+        });
+      }else{closePendingMix();setDevNote("shareNoAudio");verifyShareSenders()}
+    });
   }).catch(function(){closePendingMix();setDevNote("shareDenied")});
 }
 document.addEventListener("pointerdown",function(){
@@ -958,6 +1057,7 @@ function cleanup(stopTracks){
     if(satr){satr.onended=null;try{satr.stop()}catch(e){}}
     if(sss)sss.getTracks().forEach(function(x){try{x.stop()}catch(e){}});
     updateShareUI()}
+  senderRefs={audio:null,video:null};
   if(call){try{call.close()}catch(e){}call=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
   els.remote.srcObject=null;els.placeholder.style.display="";
