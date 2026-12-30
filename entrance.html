@@ -14,8 +14,8 @@ background:linear-gradient(180deg,transparent,rgba(232,201,138,.55) 22%,rgba(232
 transform-origin:50% 50%;animation:seam 1.8s cubic-bezier(.22,.61,.36,1) .15s backwards;transition:opacity .6s ease}
 @keyframes seam{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtBlurOut .3s ease both}
-::view-transition-new(root){animation:vtBlurIn .3s ease both}
+::view-transition-old(root){animation:vtBlurOut .45s ease both}
+::view-transition-new(root){animation:vtBlurIn .45s ease both}
 @keyframes vtBlurOut{to{opacity:0}}
 @keyframes vtBlurIn{from{opacity:0}}
 
@@ -63,11 +63,11 @@ transition:opacity .6s ease;animation:topIn 1.8s cubic-bezier(.22,.61,.36,1) .2s
 }
 
 /* 點擊：照片緩緩放大＋短模糊化開，不拉伸、不轉黑 */
-.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease}
-.wrap.leaving .panel.chosen .bg{transform:scale(1.16);transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .5s ease}
+.wrap.leaving .bg{filter:blur(16px) brightness(1.07) saturate(1.06);transition:transform .65s cubic-bezier(.22,.61,.36,1),filter .75s ease}
+.wrap.leaving .panel.chosen .bg{transform:scale(1.16);transition:transform .65s cubic-bezier(.22,.61,.36,1),filter .75s ease}
 .wrap.leaving .panel:not(.chosen) .bg{filter:blur(16px) brightness(.62) saturate(.8)}
 .wrap.leaving::after{opacity:0}
-.wrap.leaving .label,.wrap.leaving .names{opacity:0;transition:opacity .4s ease}
+.wrap.leaving .label,.wrap.leaving .names{opacity:0;transition:opacity .55s ease}
 body.leaving .top{opacity:0}
 
 @media(max-width:760px){
@@ -108,7 +108,7 @@ var href=panel.getAttribute("href");
 panel.classList.add("chosen");
 wrap.classList.add("leaving");
 document.body.classList.add("leaving");
-setTimeout(function(){location.href=href;},500);
+setTimeout(function(){location.href=href;},750);
 });});
 window.addEventListener("pageshow",function(){
 leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");
