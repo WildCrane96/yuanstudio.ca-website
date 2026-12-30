@@ -76,10 +76,11 @@ blockquote{font-family:var(--font-serif);font-weight:700;border-left:3px solid r
 .post{position:relative;padding:44px 38px;background-size:cover;background-position:center;overflow:hidden}
 .post::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.70)}
 .post>*{position:relative}
-.post:nth-child(1){background-image:url("assets/knowing-guitar.svg")}
-.post:nth-child(2){background-image:url("assets/singing-tips.svg")}
-.post:nth-child(3){background-image:url("assets/what-is-ukulele.svg")}
-.post:nth-child(4){background-image:url("assets/first-guitar.svg")}
+.post:nth-child(1){background-image:url("assets/guitar.svg")}
+.post:nth-child(2){background-image:url("assets/knowing-guitar.svg")}
+.post:nth-child(3){background-image:url("assets/singing-tips.svg")}
+.post:nth-child(4){background-image:url("assets/what-is-ukulele.svg")}
+.post:nth-child(5){background-image:url("assets/first-guitar.svg");grid-column:span 2}
 .post h2{font-size:1.65rem}
 .post h2 a{color:#fff;text-decoration:none}
 .post h2 a:hover{text-decoration:underline;text-underline-offset:6px}
@@ -113,4 +114,7 @@ th{font-family:var(--font-sans);font-weight:700;text-align:left;color:#fff}
 .mat-cols{display:grid;grid-template-columns:1fr 1fr;gap:30px 60px;max-width:1240px;margin:44px auto 0}
 .wide{max-width:1240px;margin:auto}
 #contact .body p{max-width:760px;margin:auto}
-@media (max-width:760px){#blog .grid,.mat-cols{grid-template-columns:1fr}.hero{min-height:640px}}
+@media (max-width:760px){#blog .grid,.mat-cols{grid-template-columns:1fr}.post:nth-child(5){grid-column:span 1}.hero{min-height:640px}}
+
+article ul{font-family:var(--font-serif);color:rgba(255,255,255,.94);padding-left:1.4em}
+article li{margin:8px 0}
