@@ -107,6 +107,8 @@
       "sw.tuner.p": "吉他與尤克里里線上調音，打開即可使用。",
       "sw.metro.p": "線上節拍器，穩定速度，練好節奏感。",
       "sw.open": "開啟 →",
+      "title.tuner": "調音器 Tuner – YUAN'S STUDIO",
+      "title.metronome": "節拍器 – YUAN'S STUDIO",
       "gc.end.h": "让我们共同領略音樂的精彩。"
     },
     "en": {
@@ -213,6 +215,8 @@
       "sw.tuner.p": "Online tuning for guitar and ukulele, ready to use.",
       "sw.metro.p": "An online metronome to steady your tempo and rhythm.",
       "sw.open": "Open →",
+      "title.tuner": "Tuner – YUAN'S STUDIO",
+      "title.metronome": "Metronome – YUAN'S STUDIO",
       "gc.end.h": "Let us enjoy the wonder of music together."
     },
     "fr": {
@@ -319,6 +323,8 @@
       "sw.tuner.p": "Accordage en ligne pour guitare et ukulélé, prêt à l’emploi.",
       "sw.metro.p": "Un métronome en ligne pour stabiliser tempo et rythme.",
       "sw.open": "Ouvrir →",
+      "title.tuner": "Accordeur – YUAN'S STUDIO",
+      "title.metronome": "Métronome – YUAN'S STUDIO",
       "gc.end.h": "Découvrons ensemble la merveille de la musique."
     },
     "ja": {
@@ -425,6 +431,8 @@
       "sw.tuner.p": "ギターとウクレレのオンラインチューニング。開いてすぐ使えます。",
       "sw.metro.p": "テンポとリズム感を整えるオンラインメトロノーム。",
       "sw.open": "開く →",
+      "title.tuner": "チューナー – YUAN'S STUDIO",
+      "title.metronome": "メトロノーム – YUAN'S STUDIO",
       "gc.end.h": "一緒に音楽の素晴らしさを味わいましょう。"
     }
   };
