@@ -97,6 +97,18 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 .msg .time{display:block;font-size:10.5px;color:var(--muted);margin-top:4px;text-align:right}
 #chatAvatar{width:38px;height:38px;aspect-ratio:1;flex:none;font-size:15px}
 .msg .retry{cursor:pointer;text-decoration:underline}
+.msg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.quoteBlock{display:block;background:rgba(16,15,13,.35);border-left:3px solid var(--gold);border-radius:8px;padding:6px 10px;margin-bottom:7px;font-size:13px;line-height:1.5;color:rgba(243,231,207,.75);cursor:pointer}
+.quoteBlock b{display:block;color:var(--gold2);font-size:12px;font-weight:600;margin-bottom:1px}
+.quoteBlock span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg.flash{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
+#quoteBar{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-top:10px;background:rgba(200,164,93,.1);border-left:3px solid var(--gold);border-radius:10px;font-size:13.5px;line-height:1.5}
+#quoteBar .qb{flex:1;min-width:0}
+#quoteBar b{display:block;color:var(--gold2);font-size:12px;font-weight:600}
+#quoteBar .qt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(243,231,207,.8)}
+#quoteCancel{flex:none;width:34px;height:34px;min-height:34px;aspect-ratio:1;padding:0;border:0;background:none;color:var(--muted);font-size:18px;line-height:1}
+#msgMenu{position:fixed;z-index:80;background:var(--panel2);border:1px solid rgba(200,164,93,.4);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#msgMenu button{border:0;background:none;color:var(--gold2);padding:9px 22px;min-height:40px;font-size:15px;letter-spacing:.14em}
 .checkRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
 .checkRow:last-child{border-bottom:0}
 .checkRow input[type=checkbox]{width:19px;height:19px;margin:0;flex:none;accent-color:var(--gold)}
@@ -194,6 +206,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
     <button class="iconbtn" id="chatVideo" data-i18n-title="videoCall" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
+  <div id="quoteBar" class="hidden"><div class="qb"><b id="quoteName"></b><span class="qt" id="quoteText"></span></div><button id="quoteCancel" type="button" title="取消引用">×</button></div>
   <div id="emojiPanel" class="hidden"></div>
   <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
 </div>
@@ -225,14 +238,14 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2026.12.31-4";
+var PAGE_VERSION = "v2026.12.31-5";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
-zh:{appTitle:"好友聯絡",usernamePh:"用戶名（中文/英文/數字）",displayNamePh:"顯示名字（註冊時填，如：張老師）",passwordPh:"密碼",showHidePw:"顯示/隱藏密碼",login:"登入",register:"註冊",firstUse:"第一次用？註冊一個",haveAccount:"已有帳號？登入",changeAvatar:"點我換頭像",settings:"設定",friendRequests:"好友申請",contacts:"聯繫人",groups:"群聊",createGroup:"建群",groupNamePh:"群名",addFriend:"加好友",theirUsernamePh:"對方的用戶名",sendRequest:"發送申請",back:"‹ 返回",rename:"改名字",changePw:"改密碼",language:"語言",logout:"登出",pageVer:"頁面 {v}",appVer:"App {v}",appLatest:"App 最新 v3.14",changeGroupAvatar:"點我換群頭像",joinBtn:"＋加入",voiceCall:"語音通話",videoCall:"視頻通話",attach:"發圖片/檔案",writeMsg:"寫消息…",send:"發送",mute:"靜音",answer:"接聽",hangup:"掛斷",reject:"拒絕",speaker:"揚聲器",camera:"攝像頭",avatarChanged:"頭像換好了",newName:"新名字：",nameChanged:"名字改好了",oldPw:"輸入舊密碼：",newPw:"輸入新密碼（至少6位）：",pwShort:"新密碼至少6位",newPwAgain:"再輸入一次新密碼：",pwMismatch:"兩次新密碼不一樣",pwChanged:"密碼改好了",myUsername:"我的用戶名：{u}（告訴朋友這個加你）",friend:"好友",groupChat:"群聊",noFriends:"還沒有好友，在下面加一個",voice:"語音",video:"視頻",wantsAdd:"想加你",accept:"接受",reqSent:"申請已發送，等對方接受",pickFirst:"先加好友，才能邀請加入群聊",noGroups:"還沒有群，在下面建一個",groupChar:"群",members:"{n} 人",enterGroup:"進群聊天",groupsLoadFail:"群聊載入失敗，稍後再試",fillGroupName:"先填群名",pickOneFriend:"至少勾選一位好友",creating:"建群中…",createFail:"建群失敗：",renameGroupTitle:"點我改群名",groupAvatarChanged:"群頭像換好了",newGroupName:"新群名：",groupNameChanged:"群名改好了",allInGroup:"好友都已經在群裡了",inviteWho:"邀請誰加入？輸入編號：\n",invited:"已邀請 {n} 加入群聊",sendFail:"發送失敗：",uploadingWait:"上一份還在上傳，等它傳完再發",fileTooBig:"檔案太大（{s}），上限 2 MB",uploading:"上傳中…",sendFailRetry:"發送失敗：{e}（可重新選檔重發）",imageUnreadable:"這張圖片讀不了",fileUnreadable:"檔案讀不了",image:"圖片",file:"檔案",imageLoading:"圖片載入中…",loading:" 載入中…",imageLoadFail:"圖片載入失敗，點按重試",fileLoadFail:"檔案載入失敗，點按重試",imageNotSaved:"圖片（未保存在這台設備）",notSaved:"（未保存在這台設備）",inCall:"通話中",netUnstable:"網絡不穩，重連中…",connFail:"連接失敗",callingVideo:"正在呼叫（視頻）…",callingVoice:"正在呼叫（語音）…",incomingVideo:"視頻來電",incomingVoice:"語音來電",ringing:"對方響鈴中…",connecting:"接通中…",missed:"未接來電",callEnded:"通話結束",busy:"對方忙線",rejected:"對方已拒絕",cameraFail:"開攝像頭/麥克風失敗：",answerFail:"接聽失敗：",apiNote:"後端還沒部署（API_BASE 未填），部署 Worker 後把地址填進 call.html 頂部。"},
-en:{appTitle:"Contacts",usernamePh:"Username (letters/numbers)",displayNamePh:"Display name (for sign-up)",passwordPh:"Password",showHidePw:"Show/hide password",login:"Log in",register:"Sign up",firstUse:"First time? Create an account",haveAccount:"Already have an account? Log in",changeAvatar:"Tap to change avatar",settings:"Settings",friendRequests:"Friend requests",contacts:"Contacts",groups:"Groups",createGroup:"Create group",groupNamePh:"Group name",addFriend:"Add friend",theirUsernamePh:"Their username",sendRequest:"Send request",back:"‹ Back",rename:"Change name",changePw:"Change password",language:"Language",logout:"Log out",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Latest app v3.14",changeGroupAvatar:"Tap to change group avatar",joinBtn:"+ Join",voiceCall:"Voice call",videoCall:"Video call",attach:"Send photo/file",writeMsg:"Message…",send:"Send",mute:"Mute",answer:"Answer",hangup:"Hang up",reject:"Decline",speaker:"Speaker",camera:"Camera",avatarChanged:"Avatar updated",newName:"New name:",nameChanged:"Name updated",oldPw:"Enter current password:",newPw:"Enter new password (at least 6 characters):",pwShort:"New password must be at least 6 characters",newPwAgain:"Enter the new password again:",pwMismatch:"The two passwords don't match",pwChanged:"Password updated",myUsername:"My username: {u} (share it so friends can add you)",friend:"Friend",groupChat:"Group",noFriends:"No friends yet — add one below",voice:"Voice",video:"Video",wantsAdd:"wants to add you",accept:"Accept",reqSent:"Request sent — waiting for them to accept",pickFirst:"Add a friend first to invite them to a group",noGroups:"No groups yet — create one below",groupChar:"G",members:"{n} members",enterGroup:"Open group chat",groupsLoadFail:"Couldn't load groups — try again later",fillGroupName:"Enter a group name first",pickOneFriend:"Select at least one friend",creating:"Creating…",createFail:"Couldn't create group: ",renameGroupTitle:"Tap to rename group",groupAvatarChanged:"Group avatar updated",newGroupName:"New group name:",groupNameChanged:"Group name updated",allInGroup:"All your friends are already in this group",inviteWho:"Invite whom? Enter a number:\n",invited:"Invited {n} to the group",sendFail:"Couldn't send: ",uploadingWait:"Previous file is still uploading — wait for it to finish",fileTooBig:"File too large ({s}) — limit is 2 MB",uploading:"Uploading…",sendFailRetry:"Couldn't send: {e} (pick the file again to retry)",imageUnreadable:"Couldn't read this image",fileUnreadable:"Couldn't read this file",image:"Image",file:"File",imageLoading:"Loading image…",loading:" loading…",imageLoadFail:"Image failed to load — tap to retry",fileLoadFail:"File failed to load — tap to retry",imageNotSaved:"Image (not saved on this device)",notSaved:" (not saved on this device)",inCall:"In call",netUnstable:"Unstable network — reconnecting…",connFail:"Connection failed",callingVideo:"Calling (video)…",callingVoice:"Calling (voice)…",incomingVideo:"Incoming video call",incomingVoice:"Incoming voice call",ringing:"Ringing…",connecting:"Connecting…",missed:"Missed call",callEnded:"Call ended",busy:"Busy",rejected:"Call declined",cameraFail:"Couldn't open camera/microphone: ",answerFail:"Couldn't answer: ",apiNote:"Backend not deployed yet (API_BASE is empty)."},
-fr:{appTitle:"Contacts",usernamePh:"Nom d'utilisateur (lettres/chiffres)",displayNamePh:"Nom affiché (à l'inscription)",passwordPh:"Mot de passe",showHidePw:"Afficher/masquer le mot de passe",login:"Se connecter",register:"S'inscrire",firstUse:"Première fois ? Créer un compte",haveAccount:"Déjà un compte ? Se connecter",changeAvatar:"Toucher pour changer l'avatar",settings:"Réglages",friendRequests:"Demandes d'ami",contacts:"Contacts",groups:"Groupes",createGroup:"Créer un groupe",groupNamePh:"Nom du groupe",addFriend:"Ajouter un ami",theirUsernamePh:"Son nom d'utilisateur",sendRequest:"Envoyer la demande",back:"‹ Retour",rename:"Changer de nom",changePw:"Changer le mot de passe",language:"Langue",logout:"Se déconnecter",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Dernière app v3.14",changeGroupAvatar:"Toucher pour changer l'avatar du groupe",joinBtn:"+ Inviter",voiceCall:"Appel vocal",videoCall:"Appel vidéo",attach:"Envoyer une photo/un fichier",writeMsg:"Message…",send:"Envoyer",mute:"Muet",answer:"Répondre",hangup:"Raccrocher",reject:"Refuser",speaker:"Haut-parleur",camera:"Caméra",avatarChanged:"Avatar mis à jour",newName:"Nouveau nom :",nameChanged:"Nom mis à jour",oldPw:"Mot de passe actuel :",newPw:"Nouveau mot de passe (6 caractères min.) :",pwShort:"Le nouveau mot de passe doit contenir au moins 6 caractères",newPwAgain:"Saisissez à nouveau le nouveau mot de passe :",pwMismatch:"Les deux mots de passe ne correspondent pas",pwChanged:"Mot de passe mis à jour",myUsername:"Mon nom d'utilisateur : {u} (partagez-le pour qu'on vous ajoute)",friend:"Ami",groupChat:"Groupe",noFriends:"Aucun ami pour l'instant — ajoutez-en un ci-dessous",voice:"Vocal",video:"Vidéo",wantsAdd:"veut vous ajouter",accept:"Accepter",reqSent:"Demande envoyée — en attente d'acceptation",pickFirst:"Ajoutez d'abord un ami pour l'inviter dans un groupe",noGroups:"Aucun groupe pour l'instant — créez-en un ci-dessous",groupChar:"G",members:"{n} membres",enterGroup:"Ouvrir le groupe",groupsLoadFail:"Impossible de charger les groupes — réessayez plus tard",fillGroupName:"Saisissez d'abord un nom de groupe",pickOneFriend:"Sélectionnez au moins un ami",creating:"Création…",createFail:"Échec de la création : ",renameGroupTitle:"Toucher pour renommer le groupe",groupAvatarChanged:"Avatar du groupe mis à jour",newGroupName:"Nouveau nom du groupe :",groupNameChanged:"Nom du groupe mis à jour",allInGroup:"Tous vos amis sont déjà dans ce groupe",inviteWho:"Inviter qui ? Entrez un numéro :\n",invited:"{n} a été invité dans le groupe",sendFail:"Échec de l'envoi : ",uploadingWait:"Le fichier précédent est encore en cours d'envoi — patientez",fileTooBig:"Fichier trop volumineux ({s}) — limite de 2 Mo",uploading:"Envoi en cours…",sendFailRetry:"Échec de l'envoi : {e} (sélectionnez à nouveau le fichier)",imageUnreadable:"Impossible de lire cette image",fileUnreadable:"Impossible de lire ce fichier",image:"Image",file:"Fichier",imageLoading:"Chargement de l'image…",loading:" — chargement…",imageLoadFail:"Échec du chargement de l'image — toucher pour réessayer",fileLoadFail:"Échec du chargement du fichier — toucher pour réessayer",imageNotSaved:"Image (non enregistrée sur cet appareil)",notSaved:" (non enregistré sur cet appareil)",inCall:"En appel",netUnstable:"Réseau instable — reconnexion…",connFail:"Échec de la connexion",callingVideo:"Appel (vidéo)…",callingVoice:"Appel (vocal)…",incomingVideo:"Appel vidéo entrant",incomingVoice:"Appel vocal entrant",ringing:"Sonnerie…",connecting:"Connexion…",missed:"Appel manqué",callEnded:"Appel terminé",busy:"Occupé",rejected:"Appel refusé",cameraFail:"Impossible d'ouvrir la caméra/le micro : ",answerFail:"Impossible de répondre : ",apiNote:"Backend non déployé (API_BASE vide)."},
-ja:{appTitle:"友達連絡",usernamePh:"ユーザー名（英数字）",displayNamePh:"表示名（登録時に入力）",passwordPh:"パスワード",showHidePw:"パスワードの表示/非表示",login:"ログイン",register:"登録",firstUse:"初めてですか？登録する",haveAccount:"アカウントをお持ちですか？ログイン",changeAvatar:"タップしてアイコンを変更",settings:"設定",friendRequests:"友達リクエスト",contacts:"連絡先",groups:"グループ",createGroup:"グループ作成",groupNamePh:"グループ名",addFriend:"友達追加",theirUsernamePh:"相手のユーザー名",sendRequest:"リクエスト送信",back:"‹ 戻る",rename:"名前を変更",changePw:"パスワードを変更",language:"言語",logout:"ログアウト",pageVer:"ページ {v}",appVer:"アプリ {v}",appLatest:"最新アプリ v3.14",changeGroupAvatar:"タップしてグループアイコンを変更",joinBtn:"＋招待",voiceCall:"音声通話",videoCall:"ビデオ通話",attach:"写真/ファイルを送信",writeMsg:"メッセージ…",send:"送信",mute:"ミュート",answer:"応答",hangup:"終了",reject:"拒否",speaker:"スピーカー",camera:"カメラ",avatarChanged:"アイコンを変更しました",newName:"新しい名前：",nameChanged:"名前を変更しました",oldPw:"現在のパスワードを入力：",newPw:"新しいパスワードを入力（6文字以上）：",pwShort:"新しいパスワードは6文字以上です",newPwAgain:"新しいパスワードを再入力：",pwMismatch:"2つのパスワードが一致しません",pwChanged:"パスワードを変更しました",myUsername:"私のユーザー名：{u}（友達に教えて追加してもらってください）",friend:"友達",groupChat:"グループ",noFriends:"まだ友達がいません。下から追加してください",voice:"音声",video:"ビデオ",wantsAdd:"があなたを追加したがっています",accept:"承認",reqSent:"リクエストを送信しました。相手の承認をお待ちください",pickFirst:"先に友達を追加するとグループに招待できます",noGroups:"まだグループがありません。下から作成してください",groupChar:"グ",members:"{n} 人",enterGroup:"グループチャットを開く",groupsLoadFail:"グループを読み込めませんでした。後でもう一度お試しください",fillGroupName:"先にグループ名を入力してください",pickOneFriend:"友達を1人以上選択してください",creating:"作成中…",createFail:"グループ作成に失敗：",renameGroupTitle:"タップしてグループ名を変更",groupAvatarChanged:"グループアイコンを変更しました",newGroupName:"新しいグループ名：",groupNameChanged:"グループ名を変更しました",allInGroup:"友達は全員すでにこのグループにいます",inviteWho:"誰を招待しますか？番号を入力：\n",invited:"{n} をグループに招待しました",sendFail:"送信に失敗：",uploadingWait:"前のファイルがまだアップロード中です。完了をお待ちください",fileTooBig:"ファイルが大きすぎます（{s}）。上限は 2 MB です",uploading:"アップロード中…",sendFailRetry:"送信に失敗：{e}（ファイルを選び直して再送信できます）",imageUnreadable:"この画像を読み込めません",fileUnreadable:"このファイルを読み込めません",image:"画像",file:"ファイル",imageLoading:"画像を読み込み中…",loading:" を読み込み中…",imageLoadFail:"画像の読み込みに失敗。タップして再試行",fileLoadFail:"ファイルの読み込みに失敗。タップして再試行",imageNotSaved:"画像（この端末に保存されていません）",notSaved:"（この端末に保存されていません）",inCall:"通話中",netUnstable:"ネットワークが不安定です。再接続中…",connFail:"接続に失敗しました",callingVideo:"発信中（ビデオ）…",callingVoice:"発信中（音声）…",incomingVideo:"ビデオ着信",incomingVoice:"音声着信",ringing:"呼び出し中…",connecting:"接続中…",missed:"不在着信",callEnded:"通話終了",busy:"通話中です",rejected:"拒否されました",cameraFail:"カメラ/マイクを開けませんでした：",answerFail:"応答に失敗：",apiNote:"バックエンド未デプロイ（API_BASE 未設定）。"}
+zh:{appTitle:"好友聯絡",usernamePh:"用戶名（中文/英文/數字）",displayNamePh:"顯示名字（註冊時填，如：張老師）",passwordPh:"密碼",showHidePw:"顯示/隱藏密碼",login:"登入",register:"註冊",firstUse:"第一次用？註冊一個",haveAccount:"已有帳號？登入",changeAvatar:"點我換頭像",settings:"設定",friendRequests:"好友申請",contacts:"聯繫人",groups:"群聊",createGroup:"建群",groupNamePh:"群名",addFriend:"加好友",theirUsernamePh:"對方的用戶名",sendRequest:"發送申請",back:"‹ 返回",rename:"改名字",changePw:"改密碼",language:"語言",logout:"登出",pageVer:"頁面 {v}",appVer:"App {v}",appLatest:"App 最新 v3.14",changeGroupAvatar:"點我換群頭像",joinBtn:"＋加入",voiceCall:"語音通話",videoCall:"視頻通話",attach:"發圖片/檔案",writeMsg:"寫消息…",send:"發送",quote:"引用",cancelQuote:"取消引用",mute:"靜音",answer:"接聽",hangup:"掛斷",reject:"拒絕",speaker:"揚聲器",camera:"攝像頭",avatarChanged:"頭像換好了",newName:"新名字：",nameChanged:"名字改好了",oldPw:"輸入舊密碼：",newPw:"輸入新密碼（至少6位）：",pwShort:"新密碼至少6位",newPwAgain:"再輸入一次新密碼：",pwMismatch:"兩次新密碼不一樣",pwChanged:"密碼改好了",myUsername:"我的用戶名：{u}（告訴朋友這個加你）",friend:"好友",groupChat:"群聊",noFriends:"還沒有好友，在下面加一個",voice:"語音",video:"視頻",wantsAdd:"想加你",accept:"接受",reqSent:"申請已發送，等對方接受",pickFirst:"先加好友，才能邀請加入群聊",noGroups:"還沒有群，在下面建一個",groupChar:"群",members:"{n} 人",enterGroup:"進群聊天",groupsLoadFail:"群聊載入失敗，稍後再試",fillGroupName:"先填群名",pickOneFriend:"至少勾選一位好友",creating:"建群中…",createFail:"建群失敗：",renameGroupTitle:"點我改群名",groupAvatarChanged:"群頭像換好了",newGroupName:"新群名：",groupNameChanged:"群名改好了",allInGroup:"好友都已經在群裡了",inviteWho:"邀請誰加入？輸入編號：\n",invited:"已邀請 {n} 加入群聊",sendFail:"發送失敗：",uploadingWait:"上一份還在上傳，等它傳完再發",fileTooBig:"檔案太大（{s}），上限 2 MB",uploading:"上傳中…",sendFailRetry:"發送失敗：{e}（可重新選檔重發）",imageUnreadable:"這張圖片讀不了",fileUnreadable:"檔案讀不了",image:"圖片",file:"檔案",imageLoading:"圖片載入中…",loading:" 載入中…",imageLoadFail:"圖片載入失敗，點按重試",fileLoadFail:"檔案載入失敗，點按重試",imageNotSaved:"圖片（未保存在這台設備）",notSaved:"（未保存在這台設備）",inCall:"通話中",netUnstable:"網絡不穩，重連中…",connFail:"連接失敗",callingVideo:"正在呼叫（視頻）…",callingVoice:"正在呼叫（語音）…",incomingVideo:"視頻來電",incomingVoice:"語音來電",ringing:"對方響鈴中…",connecting:"接通中…",missed:"未接來電",callEnded:"通話結束",busy:"對方忙線",rejected:"對方已拒絕",cameraFail:"開攝像頭/麥克風失敗：",answerFail:"接聽失敗：",apiNote:"後端還沒部署（API_BASE 未填），部署 Worker 後把地址填進 call.html 頂部。"},
+en:{appTitle:"Contacts",usernamePh:"Username (letters/numbers)",displayNamePh:"Display name (for sign-up)",passwordPh:"Password",showHidePw:"Show/hide password",login:"Log in",register:"Sign up",firstUse:"First time? Create an account",haveAccount:"Already have an account? Log in",changeAvatar:"Tap to change avatar",settings:"Settings",friendRequests:"Friend requests",contacts:"Contacts",groups:"Groups",createGroup:"Create group",groupNamePh:"Group name",addFriend:"Add friend",theirUsernamePh:"Their username",sendRequest:"Send request",back:"‹ Back",rename:"Change name",changePw:"Change password",language:"Language",logout:"Log out",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Latest app v3.14",changeGroupAvatar:"Tap to change group avatar",joinBtn:"+ Join",voiceCall:"Voice call",videoCall:"Video call",attach:"Send photo/file",writeMsg:"Message…",send:"Send",quote:"Quote",cancelQuote:"Cancel quote",mute:"Mute",answer:"Answer",hangup:"Hang up",reject:"Decline",speaker:"Speaker",camera:"Camera",avatarChanged:"Avatar updated",newName:"New name:",nameChanged:"Name updated",oldPw:"Enter current password:",newPw:"Enter new password (at least 6 characters):",pwShort:"New password must be at least 6 characters",newPwAgain:"Enter the new password again:",pwMismatch:"The two passwords don't match",pwChanged:"Password updated",myUsername:"My username: {u} (share it so friends can add you)",friend:"Friend",groupChat:"Group",noFriends:"No friends yet — add one below",voice:"Voice",video:"Video",wantsAdd:"wants to add you",accept:"Accept",reqSent:"Request sent — waiting for them to accept",pickFirst:"Add a friend first to invite them to a group",noGroups:"No groups yet — create one below",groupChar:"G",members:"{n} members",enterGroup:"Open group chat",groupsLoadFail:"Couldn't load groups — try again later",fillGroupName:"Enter a group name first",pickOneFriend:"Select at least one friend",creating:"Creating…",createFail:"Couldn't create group: ",renameGroupTitle:"Tap to rename group",groupAvatarChanged:"Group avatar updated",newGroupName:"New group name:",groupNameChanged:"Group name updated",allInGroup:"All your friends are already in this group",inviteWho:"Invite whom? Enter a number:\n",invited:"Invited {n} to the group",sendFail:"Couldn't send: ",uploadingWait:"Previous file is still uploading — wait for it to finish",fileTooBig:"File too large ({s}) — limit is 2 MB",uploading:"Uploading…",sendFailRetry:"Couldn't send: {e} (pick the file again to retry)",imageUnreadable:"Couldn't read this image",fileUnreadable:"Couldn't read this file",image:"Image",file:"File",imageLoading:"Loading image…",loading:" loading…",imageLoadFail:"Image failed to load — tap to retry",fileLoadFail:"File failed to load — tap to retry",imageNotSaved:"Image (not saved on this device)",notSaved:" (not saved on this device)",inCall:"In call",netUnstable:"Unstable network — reconnecting…",connFail:"Connection failed",callingVideo:"Calling (video)…",callingVoice:"Calling (voice)…",incomingVideo:"Incoming video call",incomingVoice:"Incoming voice call",ringing:"Ringing…",connecting:"Connecting…",missed:"Missed call",callEnded:"Call ended",busy:"Busy",rejected:"Call declined",cameraFail:"Couldn't open camera/microphone: ",answerFail:"Couldn't answer: ",apiNote:"Backend not deployed yet (API_BASE is empty)."},
+fr:{appTitle:"Contacts",usernamePh:"Nom d'utilisateur (lettres/chiffres)",displayNamePh:"Nom affiché (à l'inscription)",passwordPh:"Mot de passe",showHidePw:"Afficher/masquer le mot de passe",login:"Se connecter",register:"S'inscrire",firstUse:"Première fois ? Créer un compte",haveAccount:"Déjà un compte ? Se connecter",changeAvatar:"Toucher pour changer l'avatar",settings:"Réglages",friendRequests:"Demandes d'ami",contacts:"Contacts",groups:"Groupes",createGroup:"Créer un groupe",groupNamePh:"Nom du groupe",addFriend:"Ajouter un ami",theirUsernamePh:"Son nom d'utilisateur",sendRequest:"Envoyer la demande",back:"‹ Retour",rename:"Changer de nom",changePw:"Changer le mot de passe",language:"Langue",logout:"Se déconnecter",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Dernière app v3.14",changeGroupAvatar:"Toucher pour changer l'avatar du groupe",joinBtn:"+ Inviter",voiceCall:"Appel vocal",videoCall:"Appel vidéo",attach:"Envoyer une photo/un fichier",writeMsg:"Message…",send:"Envoyer",quote:"Citer",cancelQuote:"Annuler la citation",mute:"Muet",answer:"Répondre",hangup:"Raccrocher",reject:"Refuser",speaker:"Haut-parleur",camera:"Caméra",avatarChanged:"Avatar mis à jour",newName:"Nouveau nom :",nameChanged:"Nom mis à jour",oldPw:"Mot de passe actuel :",newPw:"Nouveau mot de passe (6 caractères min.) :",pwShort:"Le nouveau mot de passe doit contenir au moins 6 caractères",newPwAgain:"Saisissez à nouveau le nouveau mot de passe :",pwMismatch:"Les deux mots de passe ne correspondent pas",pwChanged:"Mot de passe mis à jour",myUsername:"Mon nom d'utilisateur : {u} (partagez-le pour qu'on vous ajoute)",friend:"Ami",groupChat:"Groupe",noFriends:"Aucun ami pour l'instant — ajoutez-en un ci-dessous",voice:"Vocal",video:"Vidéo",wantsAdd:"veut vous ajouter",accept:"Accepter",reqSent:"Demande envoyée — en attente d'acceptation",pickFirst:"Ajoutez d'abord un ami pour l'inviter dans un groupe",noGroups:"Aucun groupe pour l'instant — créez-en un ci-dessous",groupChar:"G",members:"{n} membres",enterGroup:"Ouvrir le groupe",groupsLoadFail:"Impossible de charger les groupes — réessayez plus tard",fillGroupName:"Saisissez d'abord un nom de groupe",pickOneFriend:"Sélectionnez au moins un ami",creating:"Création…",createFail:"Échec de la création : ",renameGroupTitle:"Toucher pour renommer le groupe",groupAvatarChanged:"Avatar du groupe mis à jour",newGroupName:"Nouveau nom du groupe :",groupNameChanged:"Nom du groupe mis à jour",allInGroup:"Tous vos amis sont déjà dans ce groupe",inviteWho:"Inviter qui ? Entrez un numéro :\n",invited:"{n} a été invité dans le groupe",sendFail:"Échec de l'envoi : ",uploadingWait:"Le fichier précédent est encore en cours d'envoi — patientez",fileTooBig:"Fichier trop volumineux ({s}) — limite de 2 Mo",uploading:"Envoi en cours…",sendFailRetry:"Échec de l'envoi : {e} (sélectionnez à nouveau le fichier)",imageUnreadable:"Impossible de lire cette image",fileUnreadable:"Impossible de lire ce fichier",image:"Image",file:"Fichier",imageLoading:"Chargement de l'image…",loading:" — chargement…",imageLoadFail:"Échec du chargement de l'image — toucher pour réessayer",fileLoadFail:"Échec du chargement du fichier — toucher pour réessayer",imageNotSaved:"Image (non enregistrée sur cet appareil)",notSaved:" (non enregistré sur cet appareil)",inCall:"En appel",netUnstable:"Réseau instable — reconnexion…",connFail:"Échec de la connexion",callingVideo:"Appel (vidéo)…",callingVoice:"Appel (vocal)…",incomingVideo:"Appel vidéo entrant",incomingVoice:"Appel vocal entrant",ringing:"Sonnerie…",connecting:"Connexion…",missed:"Appel manqué",callEnded:"Appel terminé",busy:"Occupé",rejected:"Appel refusé",cameraFail:"Impossible d'ouvrir la caméra/le micro : ",answerFail:"Impossible de répondre : ",apiNote:"Backend non déployé (API_BASE vide)."},
+ja:{appTitle:"友達連絡",usernamePh:"ユーザー名（英数字）",displayNamePh:"表示名（登録時に入力）",passwordPh:"パスワード",showHidePw:"パスワードの表示/非表示",login:"ログイン",register:"登録",firstUse:"初めてですか？登録する",haveAccount:"アカウントをお持ちですか？ログイン",changeAvatar:"タップしてアイコンを変更",settings:"設定",friendRequests:"友達リクエスト",contacts:"連絡先",groups:"グループ",createGroup:"グループ作成",groupNamePh:"グループ名",addFriend:"友達追加",theirUsernamePh:"相手のユーザー名",sendRequest:"リクエスト送信",back:"‹ 戻る",rename:"名前を変更",changePw:"パスワードを変更",language:"言語",logout:"ログアウト",pageVer:"ページ {v}",appVer:"アプリ {v}",appLatest:"最新アプリ v3.14",changeGroupAvatar:"タップしてグループアイコンを変更",joinBtn:"＋招待",voiceCall:"音声通話",videoCall:"ビデオ通話",attach:"写真/ファイルを送信",writeMsg:"メッセージ…",send:"送信",quote:"引用",cancelQuote:"引用を取消",mute:"ミュート",answer:"応答",hangup:"終了",reject:"拒否",speaker:"スピーカー",camera:"カメラ",avatarChanged:"アイコンを変更しました",newName:"新しい名前：",nameChanged:"名前を変更しました",oldPw:"現在のパスワードを入力：",newPw:"新しいパスワードを入力（6文字以上）：",pwShort:"新しいパスワードは6文字以上です",newPwAgain:"新しいパスワードを再入力：",pwMismatch:"2つのパスワードが一致しません",pwChanged:"パスワードを変更しました",myUsername:"私のユーザー名：{u}（友達に教えて追加してもらってください）",friend:"友達",groupChat:"グループ",noFriends:"まだ友達がいません。下から追加してください",voice:"音声",video:"ビデオ",wantsAdd:"があなたを追加したがっています",accept:"承認",reqSent:"リクエストを送信しました。相手の承認をお待ちください",pickFirst:"先に友達を追加するとグループに招待できます",noGroups:"まだグループがありません。下から作成してください",groupChar:"グ",members:"{n} 人",enterGroup:"グループチャットを開く",groupsLoadFail:"グループを読み込めませんでした。後でもう一度お試しください",fillGroupName:"先にグループ名を入力してください",pickOneFriend:"友達を1人以上選択してください",creating:"作成中…",createFail:"グループ作成に失敗：",renameGroupTitle:"タップしてグループ名を変更",groupAvatarChanged:"グループアイコンを変更しました",newGroupName:"新しいグループ名：",groupNameChanged:"グループ名を変更しました",allInGroup:"友達は全員すでにこのグループにいます",inviteWho:"誰を招待しますか？番号を入力：\n",invited:"{n} をグループに招待しました",sendFail:"送信に失敗：",uploadingWait:"前のファイルがまだアップロード中です。完了をお待ちください",fileTooBig:"ファイルが大きすぎます（{s}）。上限は 2 MB です",uploading:"アップロード中…",sendFailRetry:"送信に失敗：{e}（ファイルを選び直して再送信できます）",imageUnreadable:"この画像を読み込めません",fileUnreadable:"このファイルを読み込めません",image:"画像",file:"ファイル",imageLoading:"画像を読み込み中…",loading:" を読み込み中…",imageLoadFail:"画像の読み込みに失敗。タップして再試行",fileLoadFail:"ファイルの読み込みに失敗。タップして再試行",imageNotSaved:"画像（この端末に保存されていません）",notSaved:"（この端末に保存されていません）",inCall:"通話中",netUnstable:"ネットワークが不安定です。再接続中…",connFail:"接続に失敗しました",callingVideo:"発信中（ビデオ）…",callingVoice:"発信中（音声）…",incomingVideo:"ビデオ着信",incomingVoice:"音声着信",ringing:"呼び出し中…",connecting:"接続中…",missed:"不在着信",callEnded:"通話終了",busy:"通話中です",rejected:"拒否されました",cameraFail:"カメラ/マイクを開けませんでした：",answerFail:"応答に失敗：",apiNote:"バックエンド未デプロイ（API_BASE 未設定）。"}
 };
 // 後端錯誤訊息（中文原文）四語映射
 var ERR_I18N = {
@@ -283,7 +296,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-title]").forEach(function(el){ el.title = t(el.dataset.i18nTitle); });
-  $("msgInput").dataset.ph = t("writeMsg");
+  $("msgInput").dataset.ph = t("writeMsg"); $("quoteCancel").title = t("cancelQuote"); var qmb=$("msgMenuBtn"); if(qmb) qmb.textContent=t("quote");
   $("msgInput").lang = LANG === "zh" ? "zh-Hant" : LANG;
   $("authBtn").textContent = registering ? t("register") : t("login");
   $("authToggle").textContent = registering ? t("haveAccount") : t("firstUse");
@@ -525,7 +538,7 @@ $("createGroupBtn").onclick = function(){
 };
 
 // ---------- 聊天 ----------
-function openChat(f){
+function openChat(f){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
   chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
@@ -534,10 +547,10 @@ function openChat(f){
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
     if(!chatPeer || chatPeer.id !== f.id) return;
-    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id, null, m.created_at); });
+    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id, null, m.created_at, {id:m.id, quote:m.quote}); });
   }).catch(function(e){ alert(e.message); });
 }
-function openGroup(g){
+function openGroup(g){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
   chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
@@ -547,10 +560,10 @@ function openGroup(g){
   api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
     if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
     $("msgs").innerHTML = "";
-    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name, m.created_at); });
+    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name, m.created_at, {id:m.id, quote:m.quote}); });
   }).catch(function(e){ alert(e.message); });
 }
-function leaveChat(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); }
+function leaveChat(){ clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); }
 window.addEventListener("popstate", function(){ if(chatPeer || chatGroup) leaveChat(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); };
@@ -566,7 +579,7 @@ function fitChat(){
 
 function clearMsgContent(d){
   Array.prototype.slice.call(d.childNodes).forEach(function(n){
-    if(!(n.nodeType === 1 && (n.className === "sender" || n.className === "time"))) d.removeChild(n);
+    if(!(n.nodeType === 1 && (n.className === "sender" || n.className === "time" || n.className === "quoteBlock"))) d.removeChild(n);
   });
 }
 function renderFileUrl(d, m, url){
@@ -609,11 +622,76 @@ function renderAttachment(d, m){
   };
   load();
 }
-function addMsg(text, mine, senderName, ts){
+
+// ---------- 引用回覆 ----------
+var pendingQuote = null; // {id,name,text}
+function quoteSummary(text){
+  var m = /^\[(圖片|檔案)\]([^|]+)(?:\|([^|]*))?/.exec(text || "");
+  if(m) return m[1] === "圖片" ? "[" + t("image") + "]" : "[" + t("file") + "]" + (m[3] ? " " + m[3] : "");
+  return String(text || "").replace(/\s+/g, " ").slice(0, 200);
+}
+function setQuote(q){
+  pendingQuote = q;
+  $("quoteName").textContent = q.name || "";
+  $("quoteText").textContent = q.text || "";
+  $("quoteBar").classList.remove("hidden");
+  $("msgInput").focus();
+}
+function clearQuote(){ pendingQuote = null; $("quoteBar").classList.add("hidden"); }
+$("quoteCancel").addEventListener("mousedown", function(e){ e.preventDefault(); });
+$("quoteCancel").onclick = clearQuote;
+var msgMenuEl = null;
+function hideMsgMenu(){ if(msgMenuEl){ msgMenuEl.remove(); msgMenuEl = null; } }
+document.addEventListener("touchstart", function(e){ if(msgMenuEl && !msgMenuEl.contains(e.target)) hideMsgMenu(); }, true);
+document.addEventListener("mousedown", function(e){ if(msgMenuEl && !msgMenuEl.contains(e.target)) hideMsgMenu(); }, true);
+function showMsgMenu(x, y, q){
+  hideMsgMenu();
+  var menu = document.createElement("div"); menu.id = "msgMenu";
+  var b = document.createElement("button"); b.type = "button"; b.id = "msgMenuBtn"; b.textContent = t("quote");
+  b.onclick = function(){ hideMsgMenu(); setQuote(q); };
+  menu.appendChild(b); document.body.appendChild(menu); msgMenuEl = menu;
+  var w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(x - w/2, innerWidth - w - 8)) + "px";
+  menu.style.top = Math.max(8, y - h - 12) + "px";
+}
+function jumpToMsg(id){
+  if(!id) return;
+  var el = $("msgs").querySelector('[data-mid="' + id + '"]');
+  if(!el) return;
+  el.scrollIntoView({block:"center", behavior:"smooth"});
+  el.classList.add("flash");
+  setTimeout(function(){ el.classList.remove("flash"); }, 1600);
+}
+function bindLongPress(d, q){
+  var timer = null, sx = 0, sy = 0;
+  var start = function(x, y){ sx = x; sy = y; clearTimeout(timer);
+    timer = setTimeout(function(){ q.id = d.dataset.mid ? Number(d.dataset.mid) : q.id; showMsgMenu(x, y, q); if(navigator.vibrate) navigator.vibrate(10); }, 480); };
+  var cancel = function(){ clearTimeout(timer); };
+  d.addEventListener("touchstart", function(e){ var t0 = e.touches[0]; start(t0.clientX, t0.clientY); }, {passive:true});
+  d.addEventListener("touchmove", function(e){ var t0 = e.touches[0];
+    if(Math.abs(t0.clientX-sx) > 10 || Math.abs(t0.clientY-sy) > 10) cancel(); }, {passive:true});
+  d.addEventListener("touchend", cancel); d.addEventListener("touchcancel", cancel);
+  d.addEventListener("mousedown", function(e){ start(e.clientX, e.clientY); });
+  d.addEventListener("mouseup", cancel); d.addEventListener("mouseleave", cancel);
+  d.addEventListener("contextmenu", function(e){ e.preventDefault(); q.id = d.dataset.mid ? Number(d.dataset.mid) : q.id; showMsgMenu(e.clientX, e.clientY, q); });
+}
+function addMsg(text, mine, senderName, ts, opts){
+  opts = opts || {};
   var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them");
+  if(opts.id) d.dataset.mid = opts.id;
+  var myName = mine ? (me && me.display_name) : (senderName || (chatPeer && chatPeer.display_name) || "");
+  bindLongPress(d, {id: opts.id || null, name: myName, text: quoteSummary(text)});
   if(senderName && !mine){
     var s = document.createElement("span"); s.className = "sender"; s.textContent = senderName;
     d.appendChild(s);
+  }
+  if(opts.quote && opts.quote.text){
+    var qb = document.createElement("span"); qb.className = "quoteBlock";
+    var qn = document.createElement("b"); qn.textContent = opts.quote.name || "";
+    var qt = document.createElement("span"); qt.textContent = opts.quote.text;
+    qb.appendChild(qn); qb.appendChild(qt);
+    qb.onclick = function(e){ e.stopPropagation(); jumpToMsg(opts.quote.id); };
+    d.appendChild(qb);
   }
   var m = /^\[(圖片|檔案)\]([^|]+)(?:\|([^|]*)\|(\d+))?$/.exec(text || "");
   if(m){
@@ -636,6 +714,7 @@ function addMsg(text, mine, senderName, ts){
   var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(ts || Date.now());
   d.appendChild(tm);
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+  return d;
 }
 function fmtTime(ts){
   var d = new Date(ts), now = new Date();
@@ -667,11 +746,14 @@ function ding(){
 }
 function sendMsg(){
   var txt = $("msgInput").innerText.trim(); if(!txt || (!chatPeer && !chatGroup)) return;
-  $("msgInput").innerText = ""; addMsg(txt, true);
+  var quote = pendingQuote; clearQuote();
+  $("msgInput").innerText = ""; var el = addMsg(txt, true, null, Date.now(), {quote:quote});
+  var body = chatGroup ? {group:chatGroup.id, text:txt} : {to:chatPeer.id, text:txt};
+  if(quote) body.quote = quote;
   var req = chatGroup
-    ? api("/api/group-messages", {method:"POST", body:{group:chatGroup.id, text:txt}})
-    : api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:txt}});
-  req.catch(function(e){
+    ? api("/api/group-messages", {method:"POST", body:body})
+    : api("/api/messages", {method:"POST", body:body});
+  req.then(function(r){ if(r && r.id && el) el.dataset.mid = r.id; }).catch(function(e){
       alert(t("sendFail") + e.message);
       if(!$("msgInput").innerText.trim()) $("msgInput").innerText = txt; // 失敗把字放回去，不丟
     });
@@ -777,14 +859,17 @@ $("fileInput").onchange = function(){
       cacheFile(fid, dataUrl); // 本地即時顯示，不用再拉
       var text = isImg ? "[圖片]" + fid
                        : "[檔案]" + fid + "|" + name.replace(/\|/g, "_") + "|" + size;
+      var quote = pendingQuote; clearQuote();
+      var mbody = group ? {group:group.id, text:text} : {to:peer.id, text:text};
+      if(quote) mbody.quote = quote;
       var req = group
-        ? api("/api/group-messages", {method:"POST", body:{group:group.id, text:text}})
-        : api("/api/messages", {method:"POST", body:{to:peer.id, text:text}});
-      return req.then(function(){
+        ? api("/api/group-messages", {method:"POST", body:mbody})
+        : api("/api/messages", {method:"POST", body:mbody});
+      return req.then(function(r){
         var stillHere = group
           ? (chatGroup && String(chatGroup.id) === String(group.id))
           : (chatPeer && chatPeer.id === peer.id);
-        if(stillHere) addMsg(text, true);
+        if(stillHere) addMsg(text, true, null, Date.now(), {id:r && r.id, quote:quote});
       });
     })
     .catch(function(e){ alert(t("sendFailRetry", {e: e.message})); })
@@ -844,11 +929,11 @@ function connectWs(){
     if(m.type === "message"){
       var fm = /^\[(?:圖片|檔案)\]([^|]+)/.exec(m.text || "");
       if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
-      if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false, null, m.created_at);
+      if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false, null, m.created_at, {id:m.id, quote:m.quote});
       else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "group_message"){
       if(me && m.from_id === me.id) return; // 自己發的已本地顯示
-      if(chatGroup && String(chatGroup.id) === String(m.group_id)) addMsg(m.text, false, m.from_name, m.created_at);
+      if(chatGroup && String(chatGroup.id) === String(m.group_id)) addMsg(m.text, false, m.from_name, m.created_at, {id:m.id, quote:m.quote});
       else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
     else if(m.type === "signal"){
