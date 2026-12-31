@@ -56,6 +56,27 @@ body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px +
 #msgInput{flex:1;min-width:0;min-height:46px;max-height:120px;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}
 #msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
 #sendBtn{flex:none;border:0;color:var(--gold2);padding:11px 8px}
+/* 撥號盤（v3.17 VoIP.ms 撥出） */
+.seg{display:flex;gap:8px;margin:10px 0}
+.seg button{flex:1}
+.seg button.on{background:rgba(200,164,93,.18);border-color:var(--gold);color:var(--gold2)}
+#dialDisplay{text-align:center;font-size:26px;letter-spacing:.08em;min-height:38px;padding:8px 4px;word-break:break-all}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:12px auto}
+.pad button{width:72px;height:72px;aspect-ratio:1;border-radius:50%;margin:0 auto;font-size:24px;padding:0;min-height:72px}
+.pad button small{display:block;font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.callRow{display:flex;justify-content:center;gap:28px;margin:14px 0 4px}
+.cbtn{width:64px;height:64px;aspect-ratio:1;border-radius:50%;padding:0;min-height:64px;display:flex;align-items:center;justify-content:center;flex:none}
+.cbtn svg{width:26px;height:26px}
+.cbtn.gold{background:var(--gold);border-color:transparent}
+.cbtn.gold svg{stroke:#1d1505}
+.cbtn.on{background:rgba(200,164,93,.25);border-color:var(--gold)}
+#incall{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column;align-items:center;padding:calc(70px + env(safe-area-inset-top)) 24px calc(50px + env(safe-area-inset-bottom))}
+#incall.show{display:flex}
+#incallNum{font-size:28px;font-weight:600;letter-spacing:.06em;text-align:center;word-break:break-all}
+#incallState{color:var(--muted);margin-top:12px;font-size:15px;letter-spacing:.14em}
+#incall .sp{flex:1}
+.ctlLabel{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.14em}
+.ctl{display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
@@ -75,6 +96,20 @@ body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px +
     <div id="convList"><p class="note">載入中…</p></div>
   </div>
   <div class="card">
+    <b>打電話</b>
+    <div class="seg">
+      <button id="ccJp" class="on" type="button">日本</button>
+      <button id="ccCa" type="button">加拿大 / 美國</button>
+    </div>
+    <div id="dialDisplay"></div>
+    <div class="pad" id="dialPad"></div>
+    <div class="callRow">
+      <div class="ctl"><button class="cbtn gold" id="dialCall" type="button" aria-label="撥打"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><div class="ctlLabel">撥打</div></div>
+      <div class="ctl"><button class="cbtn" id="dialDel" type="button" aria-label="刪除">⌫</button><div class="ctlLabel">刪除</div></div>
+    </div>
+    <p class="note">用你的加拿大號撥出，對方看到的是加拿大號。打日本約 ¥4/分鐘，打加拿大/美國更便宜。接聽暫時還靠 Zoiper。</p>
+  </div>
+  <div class="card">
     <b>新建對話</b>
     <input id="newNumber" inputmode="tel" placeholder="加拿大/美國號碼，如 514-555-0123">
     <button id="newBtn" class="primary">開始對話</button>
@@ -87,12 +122,24 @@ body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px +
     <button class="small" id="chatBack">‹ 返回</button>
     <div class="avatar" id="chatAvatar">?</div>
     <div id="chatWho"><b id="chatName"></b><span>短信</span></div>
+    <button class="small" id="chatCall" type="button">打電話</button>
   </div>
   <div id="msgs"></div>
   <div id="charCount"></div>
   <div id="sendRow"><div id="msgInput" contenteditable="true" data-ph="寫短信…" lang="zh-Hant"></div><button id="sendBtn" type="button">發送</button></div>
 </div>
 </main>
+
+<div id="incall">
+  <div id="incallNum"></div>
+  <div id="incallState">連接中…</div>
+  <div class="sp"></div>
+  <div class="callRow">
+    <div class="ctl"><button class="cbtn" id="muteBtn" type="button">靜音</button><div class="ctlLabel">靜音</div></div>
+    <div class="ctl"><button class="cbtn" id="speakerBtn" type="button">揚聲</button><div class="ctlLabel">揚聲器</div></div>
+    <div class="ctl"><button class="cbtn" id="hangBtn" type="button" aria-label="掛斷"><svg viewBox="0 0 24 24" fill="none" stroke="#d8a79c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><div class="ctlLabel">掛斷</div></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -189,6 +236,7 @@ function openChat(peer){
   api("/api/sms/read", { peer: peer }).catch(function(){});
   updateCount();
 }
+$("chatCall").onclick = function(){ if(currentPeer) startSipCall(currentPeer, pretty(currentPeer)); };
 $("chatBack").onclick = function(){
   document.body.classList.remove("chatting");
   currentPeer = null;
@@ -233,6 +281,76 @@ $("syncBtn").onclick = function(){
     return loadList();
   }).catch(function(e){ alert("同步失敗：" + e.message); })
   .then(function(){ $("syncBtn").disabled = false; });
+};
+
+// ---------- 撥號盤（VoIP.ms 撥出，原生 YuanSip 橋） ----------
+var dialCountry = "jp", dialDigits = "", callTimer = null, callStart = 0;
+var padKeys = [["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["+",""],["0",""],["#",""]];
+$("dialPad").innerHTML = padKeys.map(function(k){
+  return '<button type="button" data-k="'+k[0]+'">'+k[0]+(k[1]?'<small>'+k[1]+'</small>':'')+'</button>';
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#dialPad button"), function(b){
+  b.onclick = function(){
+    var k = b.getAttribute("data-k");
+    if(k === "+" && dialDigits) return;
+    if(dialDigits.length < 18) dialDigits += k;
+    renderDial();
+  };
+});
+function renderDial(){
+  var d = dialDigits;
+  if(dialCountry === "jp" && d && d[0] !== "+") d = "+81 " + d.replace(/^0/, "");
+  if(dialCountry === "ca" && d && d[0] !== "+") d = "+1 " + d;
+  $("dialDisplay").textContent = d;
+}
+$("ccJp").onclick = function(){ dialCountry = "jp"; $("ccJp").classList.add("on"); $("ccCa").classList.remove("on"); renderDial(); };
+$("ccCa").onclick = function(){ dialCountry = "ca"; $("ccCa").classList.add("on"); $("ccJp").classList.remove("on"); renderDial(); };
+$("dialDel").onclick = function(){ dialDigits = dialDigits.slice(0, -1); renderDial(); };
+function normalizeDial(){
+  var d = dialDigits.replace(/[^\d+]/g, "");
+  if(d[0] === "+") return d.slice(1);
+  d = d.replace(/\D/g, "");
+  if(dialCountry === "jp"){
+    if(d.indexOf("81") === 0 && d.length >= 11) return d;
+    return "81" + d.replace(/^0/, "");
+  }
+  if(d.length === 10) return "1" + d;
+  return d;
+}
+function startSipCall(num, label){
+  if(!window.YuanSip){ alert("先把 app 更新到 v3.17，撥號功能在新版裡"); return; }
+  if(!/^\d{7,15}$/.test(num)){ alert("號碼不對，檢查一下"); return; }
+  $("incallNum").textContent = label || ("+" + num);
+  $("incallState").textContent = "連接中…";
+  $("muteBtn").classList.remove("on"); $("speakerBtn").classList.remove("on");
+  $("incall").classList.add("show");
+  window.YuanSip.dial(num, token, API_BASE);
+}
+$("dialCall").onclick = function(){
+  if(!dialDigits){ alert("先輸號碼"); return; }
+  startSipCall(normalizeDial(), $("dialDisplay").textContent);
+};
+var muted = false, speaker = false;
+$("muteBtn").onclick = function(){ muted = !muted; $("muteBtn").classList.toggle("on", muted); if(window.YuanSip) YuanSip.setMute(muted); };
+$("speakerBtn").onclick = function(){ speaker = !speaker; $("speakerBtn").classList.toggle("on", speaker); if(window.YuanSip) YuanSip.setSpeaker(speaker); };
+$("hangBtn").onclick = function(){ if(window.YuanSip) YuanSip.hangup(); };
+window.__hangupFromNative = function(){ if(window.YuanSip) YuanSip.hangup(); };
+window.__sipEvent = function(state, detail){
+  if(state === "ringing") $("incallState").textContent = detail || "對方響鈴中…";
+  else if(state === "answered"){
+    callStart = Date.now();
+    clearInterval(callTimer);
+    callTimer = setInterval(function(){
+      var s = Math.floor((Date.now() - callStart) / 1000);
+      $("incallState").textContent = "通話中 " + Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+    }, 500);
+  }
+  else if(state === "ended" || state === "failed"){
+    clearInterval(callTimer);
+    $("incallState").textContent = detail || (state === "failed" ? "呼叫失敗" : "通話結束");
+    setTimeout(function(){ $("incall").classList.remove("show"); }, 1600);
+  }
+  else if(detail) $("incallState").textContent = detail;
 };
 
 // 登入態與 call.html 共用；只有本人帳號能用，後端也硬擋
