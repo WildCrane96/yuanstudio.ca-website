@@ -27,8 +27,20 @@ button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
 #myName{font-weight:600;font-size:16px;white-space:nowrap}
 .friend{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
 .friend:last-child{border-bottom:0}
-.avatar{width:46px;height:46px;aspect-ratio:1;border-radius:50%;background:var(--panel2);border:1px solid rgba(200,164,93,.35);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;flex:none;overflow:hidden}
+.avatar{width:46px;height:46px;aspect-ratio:1;border-radius:50%;background:var(--panel2);border:1px solid rgba(200,164,93,.35);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;flex:none;position:relative}
+.avatar img{border-radius:50%}
+/* 新年頭像動效（季節限定 1/1-1/15 JST，稀源 2027-01-01 定）：金色細環+小煙花星光，克制不擋臉 */
+body.ny .avatar,body.ny #callAvatar .big{box-shadow:0 0 0 1px rgba(232,201,138,.55),0 0 12px rgba(200,164,93,.28)}
+body.ny .avatar::before,body.ny #callAvatar .big::before{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 0,#e8c98a 1.6px,transparent 2.2px),radial-gradient(circle at 100% 32%,#f3e7cf 1.3px,transparent 1.9px),radial-gradient(circle at 88% 88%,#e8c98a 1.5px,transparent 2.1px),radial-gradient(circle at 14% 94%,#c8a45d 1.2px,transparent 1.8px),radial-gradient(circle at 0 38%,#f3e7cf 1.4px,transparent 2px),radial-gradient(circle at 18% 8%,#c8a45d 1.1px,transparent 1.7px);animation:nyTwinkle 2.6s ease-in-out infinite}
+body.ny .avatar::after,body.ny #callAvatar .big::after{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;border:1px dotted rgba(232,201,138,.65);animation:nySpin 14s linear infinite}
+@keyframes nyTwinkle{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes nySpin{to{transform:rotate(360deg)}}
+.nySwitch{flex:none;width:44px;height:25px;border-radius:999px;border:1px solid rgba(200,164,93,.5);background:transparent;position:relative;padding:0}
+.nySwitch i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#8a7a5c;transition:.2s}
+.nySwitch.on i{left:21px;background:var(--gold2)}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar svg{width:94%;height:94%;transform:translateY(3%)}
+#callAvatar .big img{border-radius:50%} #callAvatar .big svg{width:80%;height:80%;transform:translateY(3%)}
 /* 圓頭像文字光學居中：思源宋體字形在行框內偏下，line-height:1 後下移 .06em 校準（80px 實測誤差≤0.25px）；拉丁字母偏移小，用 .lat */
 .in{display:block;line-height:1;transform:translateY(.06em)}
 .in.lat{transform:translateY(-.02em)}
@@ -80,7 +92,7 @@ body.emoji-open #sendRow{padding-bottom:8px}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
 #localVideo{position:absolute;right:16px;bottom:124px;width:104px;height:140px;object-fit:cover;border-radius:16px;border:1px solid rgba(243,231,207,.25);transform:scaleX(-1);background:#000;z-index:5}
 #callAvatar{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 72%);transition:opacity .5s}
-#callAvatar .big{width:132px;height:132px;aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;background:var(--panel2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:52px;border:1px solid rgba(200,164,93,.4)}
+#callAvatar .big{width:132px;height:132px;aspect-ratio:1;flex:none;border-radius:50%;position:relative;background:var(--panel2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:52px;border:1px solid rgba(200,164,93,.4)}
 #callAvatar .big img{width:100%;height:100%;object-fit:cover;display:block}
 #callAvatar.gone{opacity:0;pointer-events:none}
 #callInfo{position:absolute;z-index:6;top:calc(56px + env(safe-area-inset-top));left:0;right:0;text-align:center}
@@ -195,7 +207,9 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 .postTranslation .tl{color:var(--muted);font-size:11.5px;letter-spacing:.14em;margin-bottom:6px}
 .postTranslation .tt{font-size:14.5px;line-height:1.8;word-break:break-word;white-space:pre-wrap}
 .postComments{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-.postComment{font-size:14px;line-height:1.65;word-break:break-word}
+.postComment{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.65;word-break:break-word}
+.postComment .avatar{width:27px;height:27px;aspect-ratio:1;flex:none;font-size:12px;margin-top:1px}
+.postComment .ct{flex:1;min-width:0}
 .postComment b{color:var(--gold2);font-weight:600;margin-right:8px}
 .postComment .cDel{border:0;background:none;color:var(--muted);font-size:12px;padding:2px 6px;min-height:0}
 .commentRow{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
@@ -213,6 +227,16 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 #momentsEmpty{text-align:center;padding:56px 24px 44px}
 #momentsEmpty .big{font-size:18px;letter-spacing:.3em;text-indent:.3em;color:var(--gold2);margin-bottom:14px}
 #momentsEmpty p{color:var(--muted);font-size:13.5px;line-height:1.9;margin:0}
+/* @ 提及 */
+.mention{color:var(--gold2);font-weight:600}
+.mentionChip{color:var(--gold2);font-weight:600;background:rgba(200,164,93,.16);border-radius:6px;padding:0 3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mentionPop{position:fixed;z-index:86;max-height:238px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel2);border:1px solid rgba(200,164,93,.45);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.6);padding:4px}
+.mentionRow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:8px 8px;min-height:48px;font-size:15px;border-radius:0}
+.mentionRow:last-child{border-bottom:0}
+.mentionRow:active{background:rgba(200,164,93,.14)}
+.mentionRow .avatar{width:34px;height:34px;aspect-ratio:1;flex:none;font-size:14px}
+.mentionRow .mn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mentionRow .mu{color:var(--muted);font-size:12px;flex:none}
 </style>
 </head>
 <body>
@@ -301,6 +325,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
       <button type="button" data-lang="fr">Français</button>
       <button type="button" data-lang="ja">日本語</button>
     </div>
+    <div class="setRow" id="nyRow"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.4"/></svg></span><span style="flex:1" data-i18n="nyFx">新年頭像動效</span><button type="button" class="nySwitch on" id="nySwitch" aria-label="toggle"><i></i></button></div>
     <div class="setRow hidden" id="permBtn"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span style="flex:1" data-i18n="permCheck">權限檢查</span><span class="chev">›</span></div>
     <div class="setRow dangerRow" id="logoutBtn"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></span><span style="flex:1" data-i18n="logout">登出</span><span class="chev">›</span></div>
     <div id="verLine" style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px 0 4px;letter-spacing:.04em"></div>
@@ -328,7 +353,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <!-- 通話 -->
 <div id="callView">
   <video id="remoteVideo" autoplay playsinline></video>
-  <div id="callAvatar"><div class="big" id="callAvatarBig">?</div></div>
+  <div id="callAvatar"><div class="big" id="callAvatarBig"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.6" cy="14.6" rx="1.7" ry="3.4" fill="#39465c" transform="rotate(18 5.6 14.6)"/><ellipse cx="18.4" cy="14.6" rx="1.7" ry="3.4" fill="#39465c" transform="rotate(-18 18.4 14.6)"/><ellipse cx="12" cy="13" rx="6.6" ry="7.6" fill="#46536b" stroke="#c8a45d" stroke-width=".7"/><ellipse cx="12" cy="15.6" rx="4.1" ry="4.9" fill="#f3e7cf"/><circle cx="9.7" cy="9" r="1.15" fill="#fff"/><circle cx="14.3" cy="9" r="1.15" fill="#fff"/><circle cx="9.85" cy="9.15" r=".55" fill="#1d1505"/><circle cx="14.45" cy="9.15" r=".55" fill="#1d1505"/><path d="M10.7 10.7h2.6l-1.3 1.5z" fill="#e89b4a"/><ellipse cx="9.3" cy="21.1" rx="1.7" ry=".8" fill="#e89b4a"/><ellipse cx="14.7" cy="21.1" rx="1.7" ry=".8" fill="#e89b4a"/><circle cx="12" cy="5.9" r=".55" fill="#e8c98a"/></svg></div></div>
   <video id="localVideo" autoplay playsinline muted></video>
   <div id="callInfo"><div class="who" id="callWho"></div><div class="st" id="callStatus"></div></div>
   <div id="callBtns">
@@ -364,14 +389,14 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-14";
+var PAGE_VERSION = "v2027.01.01-15";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
-zh:{appTitle:"好友聯絡",usernamePh:"用戶名（中文/英文/數字）",displayNamePh:"顯示名字（註冊時填，如：張老師）",passwordPh:"密碼",showHidePw:"顯示/隱藏密碼",login:"登入",register:"註冊",firstUse:"第一次用？註冊一個",haveAccount:"已有帳號？登入",changeAvatar:"點我換頭像",settings:"設定",sms:"短信",friendRequests:"好友申請",contacts:"聯繫人",groups:"群聊",createGroup:"建群",groupNamePh:"群名",addFriend:"加好友",theirUsernamePh:"對方的用戶名",sendRequest:"發送申請",back:"‹ 返回",rename:"改名字",changePw:"改密碼",language:"語言",permCheck:"權限檢查",logout:"登出",pageVer:"頁面 {v}",appVer:"App {v}",appLatest:"App 最新 v3.29",changeGroupAvatar:"點我換群頭像",joinBtn:"＋加入",voiceCall:"語音通話",videoCall:"視頻通話",attach:"發圖片/檔案",writeMsg:"寫消息…",send:"發送",quote:"引用",copy:"複製",copied:"已複製",forward:"轉發",forwarded:"已轉發",forwardTo:"轉發給",cancel:"取消",fwdNoFile:"這份檔案不在這台設備上，轉發不了",cancelQuote:"取消引用",mute:"靜音",answer:"接聽",hangup:"掛斷",reject:"拒絕",speaker:"揚聲器",camera:"攝像頭",avatarChanged:"頭像換好了",newName:"新名字：",nameChanged:"名字改好了",oldPw:"輸入舊密碼：",newPw:"輸入新密碼（至少6位）：",pwShort:"新密碼至少6位",newPwAgain:"再輸入一次新密碼：",pwMismatch:"兩次新密碼不一樣",pwChanged:"密碼改好了",myUsername:"我的用戶名：{u}（告訴朋友這個加你）",friend:"好友",groupChat:"群聊",noFriends:"還沒有好友，在下面加一個",voice:"語音",video:"視頻",wantsAdd:"想加你",accept:"接受",reqSent:"申請已發送，等對方接受",pickFirst:"先加好友，才能邀請加入群聊",noGroups:"還沒有群，在下面建一個",groupChar:"群",members:"{n} 人",enterGroup:"進群聊天",groupsLoadFail:"群聊載入失敗，稍後再試",fillGroupName:"先填群名",pickOneFriend:"至少勾選一位好友",creating:"建群中…",createFail:"建群失敗：",renameGroupTitle:"點我改群名",groupAvatarChanged:"群頭像換好了",newGroupName:"新群名：",groupNameChanged:"群名改好了",allInGroup:"好友都已經在群裡了",inviteWho:"邀請誰加入？輸入編號：\n",invited:"已邀請 {n} 加入群聊",sendFail:"發送失敗：",uploadingWait:"上一份還在上傳，等它傳完再發",fileTooBig:"檔案太大（{s}），上限 2 MB",uploading:"上傳中…",sendFailRetry:"發送失敗：{e}（可重新選檔重發）",imageUnreadable:"這張圖片讀不了",fileUnreadable:"檔案讀不了",image:"圖片",file:"檔案",imageLoading:"圖片載入中…",loading:" 載入中…",imageLoadFail:"圖片載入失敗，點按重試",fileLoadFail:"檔案載入失敗，點按重試",imageNotSaved:"圖片（未保存在這台設備）",notSaved:"（未保存在這台設備）",inCall:"通話中",netUnstable:"網絡不穩，重連中…",connFail:"連接失敗",callingVideo:"正在呼叫（視頻）…",callingVoice:"正在呼叫（語音）…",incomingVideo:"視頻來電",incomingVoice:"語音來電",ringing:"對方響鈴中…",connecting:"接通中…",missed:"未接來電",callEnded:"通話結束",busy:"對方忙線",rejected:"對方已拒絕",cameraFail:"開攝像頭/麥克風失敗：",answerFail:"接聽失敗：",moments:"日常",postMoment:"發日常",momentsSub:"大家的日常",momentsEmpty:"還沒有日常",momentsEmptySub:"發第一條吧，文字、圖片都可以，大家都能看見。",writeMoment:"寫點什麼…",addPhoto:"加圖片",publish:"發布",publishing:"發布中…",like:"讚",comment:"評論",writeComment:"寫評論…",deletePost:"刪除",deletePostConfirm:"刪掉這條日常？",momentPosted:"已發布",loadMore:"載入更多",translate:"翻譯",translating:"翻譯中…",translateFail:"翻譯失敗，稍後再試",translation:"譯文",apiNote:"後端還沒部署（API_BASE 未填），部署 Worker 後把地址填進 call.html 頂部。"},
-en:{appTitle:"Contacts",usernamePh:"Username (letters/numbers)",displayNamePh:"Display name (for sign-up)",passwordPh:"Password",showHidePw:"Show/hide password",login:"Log in",register:"Sign up",firstUse:"First time? Create an account",haveAccount:"Already have an account? Log in",changeAvatar:"Tap to change avatar",settings:"Settings",sms:"SMS",friendRequests:"Friend requests",contacts:"Contacts",groups:"Groups",createGroup:"Create group",groupNamePh:"Group name",addFriend:"Add friend",theirUsernamePh:"Their username",sendRequest:"Send request",back:"‹ Back",rename:"Change name",changePw:"Change password",language:"Language",permCheck:"Check permissions",logout:"Log out",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Latest app v3.29",changeGroupAvatar:"Tap to change group avatar",joinBtn:"+ Join",voiceCall:"Voice call",videoCall:"Video call",attach:"Send photo/file",writeMsg:"Message…",send:"Send",quote:"Quote",copy:"Copy",copied:"Copied",forward:"Forward",forwarded:"Forwarded",forwardTo:"Forward to",cancel:"Cancel",fwdNoFile:"This file is not on this device, so it cannot be forwarded",cancelQuote:"Cancel quote",mute:"Mute",answer:"Answer",hangup:"Hang up",reject:"Decline",speaker:"Speaker",camera:"Camera",avatarChanged:"Avatar updated",newName:"New name:",nameChanged:"Name updated",oldPw:"Enter current password:",newPw:"Enter new password (at least 6 characters):",pwShort:"New password must be at least 6 characters",newPwAgain:"Enter the new password again:",pwMismatch:"The two passwords don't match",pwChanged:"Password updated",myUsername:"My username: {u} (share it so friends can add you)",friend:"Friend",groupChat:"Group",noFriends:"No friends yet — add one below",voice:"Voice",video:"Video",wantsAdd:"wants to add you",accept:"Accept",reqSent:"Request sent — waiting for them to accept",pickFirst:"Add a friend first to invite them to a group",noGroups:"No groups yet — create one below",groupChar:"G",members:"{n} members",enterGroup:"Open group chat",groupsLoadFail:"Couldn't load groups — try again later",fillGroupName:"Enter a group name first",pickOneFriend:"Select at least one friend",creating:"Creating…",createFail:"Couldn't create group: ",renameGroupTitle:"Tap to rename group",groupAvatarChanged:"Group avatar updated",newGroupName:"New group name:",groupNameChanged:"Group name updated",allInGroup:"All your friends are already in this group",inviteWho:"Invite whom? Enter a number:\n",invited:"Invited {n} to the group",sendFail:"Couldn't send: ",uploadingWait:"Previous file is still uploading — wait for it to finish",fileTooBig:"File too large ({s}) — limit is 2 MB",uploading:"Uploading…",sendFailRetry:"Couldn't send: {e} (pick the file again to retry)",imageUnreadable:"Couldn't read this image",fileUnreadable:"Couldn't read this file",image:"Image",file:"File",imageLoading:"Loading image…",loading:" loading…",imageLoadFail:"Image failed to load — tap to retry",fileLoadFail:"File failed to load — tap to retry",imageNotSaved:"Image (not saved on this device)",notSaved:" (not saved on this device)",inCall:"In call",netUnstable:"Unstable network — reconnecting…",connFail:"Connection failed",callingVideo:"Calling (video)…",callingVoice:"Calling (voice)…",incomingVideo:"Incoming video call",incomingVoice:"Incoming voice call",ringing:"Ringing…",connecting:"Connecting…",missed:"Missed call",callEnded:"Call ended",busy:"Busy",rejected:"Call declined",cameraFail:"Couldn't open camera/microphone: ",answerFail:"Couldn't answer: ",moments:"Moments",postMoment:"Post",momentsSub:"Everyone\u0027s moments",momentsEmpty:"No moments yet",momentsEmptySub:"Post the first one — text, a photo, or both. Everyone can see it.",writeMoment:"Write something…",addPhoto:"Add photo",publish:"Publish",publishing:"Publishing…",like:"Like",comment:"Comment",writeComment:"Write a comment…",deletePost:"Delete",deletePostConfirm:"Delete this moment?",momentPosted:"Published",loadMore:"Load more",translate:"Translate",translating:"Translating…",translateFail:"Translation failed — try again later",translation:"Translation",apiNote:"Backend not deployed yet (API_BASE is empty)."},
-fr:{appTitle:"Contacts",usernamePh:"Nom d'utilisateur (lettres/chiffres)",displayNamePh:"Nom affiché (à l'inscription)",passwordPh:"Mot de passe",showHidePw:"Afficher/masquer le mot de passe",login:"Se connecter",register:"S'inscrire",firstUse:"Première fois ? Créer un compte",haveAccount:"Déjà un compte ? Se connecter",changeAvatar:"Toucher pour changer l'avatar",settings:"Réglages",sms:"SMS",friendRequests:"Demandes d'ami",contacts:"Contacts",groups:"Groupes",createGroup:"Créer un groupe",groupNamePh:"Nom du groupe",addFriend:"Ajouter un ami",theirUsernamePh:"Son nom d'utilisateur",sendRequest:"Envoyer la demande",back:"‹ Retour",rename:"Changer de nom",changePw:"Changer le mot de passe",language:"Langue",permCheck:"Vérifier les autorisations",logout:"Se déconnecter",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Dernière app v3.29",changeGroupAvatar:"Toucher pour changer l'avatar du groupe",joinBtn:"+ Inviter",voiceCall:"Appel vocal",videoCall:"Appel vidéo",attach:"Envoyer une photo/un fichier",writeMsg:"Message…",send:"Envoyer",quote:"Citer",copy:"Copier",copied:"Copié",forward:"Transférer",forwarded:"Transféré",forwardTo:"Transférer à",cancel:"Annuler",fwdNoFile:"Ce fichier n'est pas sur cet appareil, transfert impossible",cancelQuote:"Annuler la citation",mute:"Muet",answer:"Répondre",hangup:"Raccrocher",reject:"Refuser",speaker:"Haut-parleur",camera:"Caméra",avatarChanged:"Avatar mis à jour",newName:"Nouveau nom :",nameChanged:"Nom mis à jour",oldPw:"Mot de passe actuel :",newPw:"Nouveau mot de passe (6 caractères min.) :",pwShort:"Le nouveau mot de passe doit contenir au moins 6 caractères",newPwAgain:"Saisissez à nouveau le nouveau mot de passe :",pwMismatch:"Les deux mots de passe ne correspondent pas",pwChanged:"Mot de passe mis à jour",myUsername:"Mon nom d'utilisateur : {u} (partagez-le pour qu'on vous ajoute)",friend:"Ami",groupChat:"Groupe",noFriends:"Aucun ami pour l'instant — ajoutez-en un ci-dessous",voice:"Vocal",video:"Vidéo",wantsAdd:"veut vous ajouter",accept:"Accepter",reqSent:"Demande envoyée — en attente d'acceptation",pickFirst:"Ajoutez d'abord un ami pour l'inviter dans un groupe",noGroups:"Aucun groupe pour l'instant — créez-en un ci-dessous",groupChar:"G",members:"{n} membres",enterGroup:"Ouvrir le groupe",groupsLoadFail:"Impossible de charger les groupes — réessayez plus tard",fillGroupName:"Saisissez d'abord un nom de groupe",pickOneFriend:"Sélectionnez au moins un ami",creating:"Création…",createFail:"Échec de la création : ",renameGroupTitle:"Toucher pour renommer le groupe",groupAvatarChanged:"Avatar du groupe mis à jour",newGroupName:"Nouveau nom du groupe :",groupNameChanged:"Nom du groupe mis à jour",allInGroup:"Tous vos amis sont déjà dans ce groupe",inviteWho:"Inviter qui ? Entrez un numéro :\n",invited:"{n} a été invité dans le groupe",sendFail:"Échec de l'envoi : ",uploadingWait:"Le fichier précédent est encore en cours d'envoi — patientez",fileTooBig:"Fichier trop volumineux ({s}) — limite de 2 Mo",uploading:"Envoi en cours…",sendFailRetry:"Échec de l'envoi : {e} (sélectionnez à nouveau le fichier)",imageUnreadable:"Impossible de lire cette image",fileUnreadable:"Impossible de lire ce fichier",image:"Image",file:"Fichier",imageLoading:"Chargement de l'image…",loading:" — chargement…",imageLoadFail:"Échec du chargement de l'image — toucher pour réessayer",fileLoadFail:"Échec du chargement du fichier — toucher pour réessayer",imageNotSaved:"Image (non enregistrée sur cet appareil)",notSaved:" (non enregistré sur cet appareil)",inCall:"En appel",netUnstable:"Réseau instable — reconnexion…",connFail:"Échec de la connexion",callingVideo:"Appel (vidéo)…",callingVoice:"Appel (vocal)…",incomingVideo:"Appel vidéo entrant",incomingVoice:"Appel vocal entrant",ringing:"Sonnerie…",connecting:"Connexion…",missed:"Appel manqué",callEnded:"Appel terminé",busy:"Occupé",rejected:"Appel refusé",cameraFail:"Impossible d'ouvrir la caméra/le micro : ",answerFail:"Impossible de répondre : ",moments:"Moments",postMoment:"Publier",momentsSub:"Moments de tout le monde",momentsEmpty:"Aucun moment pour l\u0027instant",momentsEmptySub:"Publiez le premier — texte, photo ou les deux. Visible par tout le monde.",writeMoment:"Écrivez quelque chose…",addPhoto:"Ajouter une photo",publish:"Publier",publishing:"Publication…",like:"J\u0027aime",comment:"Commenter",writeComment:"Écrire un commentaire…",deletePost:"Supprimer",deletePostConfirm:"Supprimer ce moment ?",momentPosted:"Publié",loadMore:"Charger plus",translate:"Traduire",translating:"Traduction…",translateFail:"Échec de la traduction — réessayez plus tard",translation:"Traduction",apiNote:"Backend non déployé (API_BASE vide)."},
-ja:{appTitle:"友達連絡",usernamePh:"ユーザー名（英数字）",displayNamePh:"表示名（登録時に入力）",passwordPh:"パスワード",showHidePw:"パスワードの表示/非表示",login:"ログイン",register:"登録",firstUse:"初めてですか？登録する",haveAccount:"アカウントをお持ちですか？ログイン",changeAvatar:"タップしてアイコンを変更",settings:"設定",sms:"SMS",friendRequests:"友達リクエスト",contacts:"連絡先",groups:"グループ",createGroup:"グループ作成",groupNamePh:"グループ名",addFriend:"友達追加",theirUsernamePh:"相手のユーザー名",sendRequest:"リクエスト送信",back:"‹ 戻る",rename:"名前を変更",changePw:"パスワードを変更",language:"言語",permCheck:"権限を確認",logout:"ログアウト",pageVer:"ページ {v}",appVer:"アプリ {v}",appLatest:"最新アプリ v3.29",changeGroupAvatar:"タップしてグループアイコンを変更",joinBtn:"＋招待",voiceCall:"音声通話",videoCall:"ビデオ通話",attach:"写真/ファイルを送信",writeMsg:"メッセージ…",send:"送信",quote:"引用",copy:"コピー",copied:"コピーしました",forward:"転送",forwarded:"転送しました",forwardTo:"転送先",cancel:"キャンセル",fwdNoFile:"このファイルはこの端末にないため転送できません",cancelQuote:"引用を取消",mute:"ミュート",answer:"応答",hangup:"終了",reject:"拒否",speaker:"スピーカー",camera:"カメラ",avatarChanged:"アイコンを変更しました",newName:"新しい名前：",nameChanged:"名前を変更しました",oldPw:"現在のパスワードを入力：",newPw:"新しいパスワードを入力（6文字以上）：",pwShort:"新しいパスワードは6文字以上です",newPwAgain:"新しいパスワードを再入力：",pwMismatch:"2つのパスワードが一致しません",pwChanged:"パスワードを変更しました",myUsername:"私のユーザー名：{u}（友達に教えて追加してもらってください）",friend:"友達",groupChat:"グループ",noFriends:"まだ友達がいません。下から追加してください",voice:"音声",video:"ビデオ",wantsAdd:"があなたを追加したがっています",accept:"承認",reqSent:"リクエストを送信しました。相手の承認をお待ちください",pickFirst:"先に友達を追加するとグループに招待できます",noGroups:"まだグループがありません。下から作成してください",groupChar:"グ",members:"{n} 人",enterGroup:"グループチャットを開く",groupsLoadFail:"グループを読み込めませんでした。後でもう一度お試しください",fillGroupName:"先にグループ名を入力してください",pickOneFriend:"友達を1人以上選択してください",creating:"作成中…",createFail:"グループ作成に失敗：",renameGroupTitle:"タップしてグループ名を変更",groupAvatarChanged:"グループアイコンを変更しました",newGroupName:"新しいグループ名：",groupNameChanged:"グループ名を変更しました",allInGroup:"友達は全員すでにこのグループにいます",inviteWho:"誰を招待しますか？番号を入力：\n",invited:"{n} をグループに招待しました",sendFail:"送信に失敗：",uploadingWait:"前のファイルがまだアップロード中です。完了をお待ちください",fileTooBig:"ファイルが大きすぎます（{s}）。上限は 2 MB です",uploading:"アップロード中…",sendFailRetry:"送信に失敗：{e}（ファイルを選び直して再送信できます）",imageUnreadable:"この画像を読み込めません",fileUnreadable:"このファイルを読み込めません",image:"画像",file:"ファイル",imageLoading:"画像を読み込み中…",loading:" を読み込み中…",imageLoadFail:"画像の読み込みに失敗。タップして再試行",fileLoadFail:"ファイルの読み込みに失敗。タップして再試行",imageNotSaved:"画像（この端末に保存されていません）",notSaved:"（この端末に保存されていません）",inCall:"通話中",netUnstable:"ネットワークが不安定です。再接続中…",connFail:"接続に失敗しました",callingVideo:"発信中（ビデオ）…",callingVoice:"発信中（音声）…",incomingVideo:"ビデオ着信",incomingVoice:"音声着信",ringing:"呼び出し中…",connecting:"接続中…",missed:"不在着信",callEnded:"通話終了",busy:"通話中です",rejected:"拒否されました",cameraFail:"カメラ/マイクを開けませんでした：",answerFail:"応答に失敗：",moments:"日常",postMoment:"投稿",momentsSub:"みんなの日常",momentsEmpty:"まだ日常がありません",momentsEmptySub:"最初の一件を投稿しましょう。文字も写真もOK、みんなが見られます。",writeMoment:"何か書く…",addPhoto:"写真を追加",publish:"投稿する",publishing:"投稿中…",like:"いいね",comment:"コメント",writeComment:"コメントを書く…",deletePost:"削除",deletePostConfirm:"この日常を削除しますか？",momentPosted:"投稿しました",loadMore:"もっと見る",translate:"翻訳",translating:"翻訳中…",translateFail:"翻訳に失敗しました。後でもう一度お試しください",translation:"訳文",apiNote:"バックエンド未デプロイ（API_BASE 未設定）。"}
+zh:{appTitle:"好友聯絡",usernamePh:"用戶名（中文/英文/數字）",displayNamePh:"顯示名字（註冊時填，如：張老師）",passwordPh:"密碼",showHidePw:"顯示/隱藏密碼",login:"登入",register:"註冊",firstUse:"第一次用？註冊一個",haveAccount:"已有帳號？登入",changeAvatar:"點我換頭像",settings:"設定",sms:"短信",friendRequests:"好友申請",contacts:"聯繫人",groups:"群聊",createGroup:"建群",groupNamePh:"群名",addFriend:"加好友",theirUsernamePh:"對方的用戶名",sendRequest:"發送申請",back:"‹ 返回",rename:"改名字",changePw:"改密碼",language:"語言",permCheck:"權限檢查",nyFx:"新年頭像動效",logout:"登出",pageVer:"頁面 {v}",appVer:"App {v}",appLatest:"App 最新 v3.30",changeGroupAvatar:"點我換群頭像",joinBtn:"＋加入",voiceCall:"語音通話",videoCall:"視頻通話",attach:"發圖片/檔案",writeMsg:"寫消息…",send:"發送",quote:"引用",copy:"複製",copied:"已複製",forward:"轉發",forwarded:"已轉發",forwardTo:"轉發給",cancel:"取消",fwdNoFile:"這份檔案不在這台設備上，轉發不了",cancelQuote:"取消引用",mute:"靜音",answer:"接聽",hangup:"掛斷",reject:"拒絕",speaker:"揚聲器",camera:"攝像頭",avatarChanged:"頭像換好了",newName:"新名字：",nameChanged:"名字改好了",oldPw:"輸入舊密碼：",newPw:"輸入新密碼（至少6位）：",pwShort:"新密碼至少6位",newPwAgain:"再輸入一次新密碼：",pwMismatch:"兩次新密碼不一樣",pwChanged:"密碼改好了",myUsername:"我的用戶名：{u}（告訴朋友這個加你）",friend:"好友",groupChat:"群聊",noFriends:"還沒有好友，在下面加一個",voice:"語音",video:"視頻",wantsAdd:"想加你",accept:"接受",reqSent:"申請已發送，等對方接受",pickFirst:"先加好友，才能邀請加入群聊",noGroups:"還沒有群，在下面建一個",groupChar:"群",members:"{n} 人",enterGroup:"進群聊天",groupsLoadFail:"群聊載入失敗，稍後再試",fillGroupName:"先填群名",pickOneFriend:"至少勾選一位好友",creating:"建群中…",createFail:"建群失敗：",renameGroupTitle:"點我改群名",groupAvatarChanged:"群頭像換好了",newGroupName:"新群名：",groupNameChanged:"群名改好了",allInGroup:"好友都已經在群裡了",inviteWho:"邀請誰加入？輸入編號：\n",invited:"已邀請 {n} 加入群聊",sendFail:"發送失敗：",uploadingWait:"上一份還在上傳，等它傳完再發",fileTooBig:"檔案太大（{s}），上限 2 MB",uploading:"上傳中…",sendFailRetry:"發送失敗：{e}（可重新選檔重發）",imageUnreadable:"這張圖片讀不了",fileUnreadable:"檔案讀不了",image:"圖片",file:"檔案",imageLoading:"圖片載入中…",loading:" 載入中…",imageLoadFail:"圖片載入失敗，點按重試",fileLoadFail:"檔案載入失敗，點按重試",imageNotSaved:"圖片（未保存在這台設備）",notSaved:"（未保存在這台設備）",inCall:"通話中",netUnstable:"網絡不穩，重連中…",connFail:"連接失敗",callingVideo:"正在呼叫（視頻）…",callingVoice:"正在呼叫（語音）…",incomingVideo:"視頻來電",incomingVoice:"語音來電",ringing:"對方響鈴中…",connecting:"接通中…",missed:"未接來電",callEnded:"通話結束",busy:"對方忙線",rejected:"對方已拒絕",cameraFail:"開攝像頭/麥克風失敗：",answerFail:"接聽失敗：",moments:"日常",postMoment:"發日常",momentsSub:"大家的日常",momentsEmpty:"還沒有日常",momentsEmptySub:"發第一條吧，文字、圖片都可以，大家都能看見。",writeMoment:"寫點什麼…",addPhoto:"加圖片",publish:"發布",publishing:"發布中…",like:"讚",comment:"評論",writeComment:"寫評論…",deletePost:"刪除",deletePostConfirm:"刪掉這條日常？",momentPosted:"已發布",loadMore:"載入更多",translate:"翻譯",translating:"翻譯中…",translateFail:"翻譯失敗，稍後再試",translation:"譯文",apiNote:"後端還沒部署（API_BASE 未填），部署 Worker 後把地址填進 call.html 頂部。"},
+en:{appTitle:"Contacts",usernamePh:"Username (letters/numbers)",displayNamePh:"Display name (for sign-up)",passwordPh:"Password",showHidePw:"Show/hide password",login:"Log in",register:"Sign up",firstUse:"First time? Create an account",haveAccount:"Already have an account? Log in",changeAvatar:"Tap to change avatar",settings:"Settings",sms:"SMS",friendRequests:"Friend requests",contacts:"Contacts",groups:"Groups",createGroup:"Create group",groupNamePh:"Group name",addFriend:"Add friend",theirUsernamePh:"Their username",sendRequest:"Send request",back:"‹ Back",rename:"Change name",changePw:"Change password",language:"Language",permCheck:"Check permissions",nyFx:"New Year avatar sparkle",logout:"Log out",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Latest app v3.30",changeGroupAvatar:"Tap to change group avatar",joinBtn:"+ Join",voiceCall:"Voice call",videoCall:"Video call",attach:"Send photo/file",writeMsg:"Message…",send:"Send",quote:"Quote",copy:"Copy",copied:"Copied",forward:"Forward",forwarded:"Forwarded",forwardTo:"Forward to",cancel:"Cancel",fwdNoFile:"This file is not on this device, so it cannot be forwarded",cancelQuote:"Cancel quote",mute:"Mute",answer:"Answer",hangup:"Hang up",reject:"Decline",speaker:"Speaker",camera:"Camera",avatarChanged:"Avatar updated",newName:"New name:",nameChanged:"Name updated",oldPw:"Enter current password:",newPw:"Enter new password (at least 6 characters):",pwShort:"New password must be at least 6 characters",newPwAgain:"Enter the new password again:",pwMismatch:"The two passwords don't match",pwChanged:"Password updated",myUsername:"My username: {u} (share it so friends can add you)",friend:"Friend",groupChat:"Group",noFriends:"No friends yet — add one below",voice:"Voice",video:"Video",wantsAdd:"wants to add you",accept:"Accept",reqSent:"Request sent — waiting for them to accept",pickFirst:"Add a friend first to invite them to a group",noGroups:"No groups yet — create one below",groupChar:"G",members:"{n} members",enterGroup:"Open group chat",groupsLoadFail:"Couldn't load groups — try again later",fillGroupName:"Enter a group name first",pickOneFriend:"Select at least one friend",creating:"Creating…",createFail:"Couldn't create group: ",renameGroupTitle:"Tap to rename group",groupAvatarChanged:"Group avatar updated",newGroupName:"New group name:",groupNameChanged:"Group name updated",allInGroup:"All your friends are already in this group",inviteWho:"Invite whom? Enter a number:\n",invited:"Invited {n} to the group",sendFail:"Couldn't send: ",uploadingWait:"Previous file is still uploading — wait for it to finish",fileTooBig:"File too large ({s}) — limit is 2 MB",uploading:"Uploading…",sendFailRetry:"Couldn't send: {e} (pick the file again to retry)",imageUnreadable:"Couldn't read this image",fileUnreadable:"Couldn't read this file",image:"Image",file:"File",imageLoading:"Loading image…",loading:" loading…",imageLoadFail:"Image failed to load — tap to retry",fileLoadFail:"File failed to load — tap to retry",imageNotSaved:"Image (not saved on this device)",notSaved:" (not saved on this device)",inCall:"In call",netUnstable:"Unstable network — reconnecting…",connFail:"Connection failed",callingVideo:"Calling (video)…",callingVoice:"Calling (voice)…",incomingVideo:"Incoming video call",incomingVoice:"Incoming voice call",ringing:"Ringing…",connecting:"Connecting…",missed:"Missed call",callEnded:"Call ended",busy:"Busy",rejected:"Call declined",cameraFail:"Couldn't open camera/microphone: ",answerFail:"Couldn't answer: ",moments:"Moments",postMoment:"Post",momentsSub:"Everyone\u0027s moments",momentsEmpty:"No moments yet",momentsEmptySub:"Post the first one — text, a photo, or both. Everyone can see it.",writeMoment:"Write something…",addPhoto:"Add photo",publish:"Publish",publishing:"Publishing…",like:"Like",comment:"Comment",writeComment:"Write a comment…",deletePost:"Delete",deletePostConfirm:"Delete this moment?",momentPosted:"Published",loadMore:"Load more",translate:"Translate",translating:"Translating…",translateFail:"Translation failed — try again later",translation:"Translation",apiNote:"Backend not deployed yet (API_BASE is empty)."},
+fr:{appTitle:"Contacts",usernamePh:"Nom d'utilisateur (lettres/chiffres)",displayNamePh:"Nom affiché (à l'inscription)",passwordPh:"Mot de passe",showHidePw:"Afficher/masquer le mot de passe",login:"Se connecter",register:"S'inscrire",firstUse:"Première fois ? Créer un compte",haveAccount:"Déjà un compte ? Se connecter",changeAvatar:"Toucher pour changer l'avatar",settings:"Réglages",sms:"SMS",friendRequests:"Demandes d'ami",contacts:"Contacts",groups:"Groupes",createGroup:"Créer un groupe",groupNamePh:"Nom du groupe",addFriend:"Ajouter un ami",theirUsernamePh:"Son nom d'utilisateur",sendRequest:"Envoyer la demande",back:"‹ Retour",rename:"Changer de nom",changePw:"Changer le mot de passe",language:"Langue",permCheck:"Vérifier les autorisations",nyFx:"Effet Nouvel An sur les avatars",logout:"Se déconnecter",pageVer:"Page {v}",appVer:"App {v}",appLatest:"Dernière app v3.30",changeGroupAvatar:"Toucher pour changer l'avatar du groupe",joinBtn:"+ Inviter",voiceCall:"Appel vocal",videoCall:"Appel vidéo",attach:"Envoyer une photo/un fichier",writeMsg:"Message…",send:"Envoyer",quote:"Citer",copy:"Copier",copied:"Copié",forward:"Transférer",forwarded:"Transféré",forwardTo:"Transférer à",cancel:"Annuler",fwdNoFile:"Ce fichier n'est pas sur cet appareil, transfert impossible",cancelQuote:"Annuler la citation",mute:"Muet",answer:"Répondre",hangup:"Raccrocher",reject:"Refuser",speaker:"Haut-parleur",camera:"Caméra",avatarChanged:"Avatar mis à jour",newName:"Nouveau nom :",nameChanged:"Nom mis à jour",oldPw:"Mot de passe actuel :",newPw:"Nouveau mot de passe (6 caractères min.) :",pwShort:"Le nouveau mot de passe doit contenir au moins 6 caractères",newPwAgain:"Saisissez à nouveau le nouveau mot de passe :",pwMismatch:"Les deux mots de passe ne correspondent pas",pwChanged:"Mot de passe mis à jour",myUsername:"Mon nom d'utilisateur : {u} (partagez-le pour qu'on vous ajoute)",friend:"Ami",groupChat:"Groupe",noFriends:"Aucun ami pour l'instant — ajoutez-en un ci-dessous",voice:"Vocal",video:"Vidéo",wantsAdd:"veut vous ajouter",accept:"Accepter",reqSent:"Demande envoyée — en attente d'acceptation",pickFirst:"Ajoutez d'abord un ami pour l'inviter dans un groupe",noGroups:"Aucun groupe pour l'instant — créez-en un ci-dessous",groupChar:"G",members:"{n} membres",enterGroup:"Ouvrir le groupe",groupsLoadFail:"Impossible de charger les groupes — réessayez plus tard",fillGroupName:"Saisissez d'abord un nom de groupe",pickOneFriend:"Sélectionnez au moins un ami",creating:"Création…",createFail:"Échec de la création : ",renameGroupTitle:"Toucher pour renommer le groupe",groupAvatarChanged:"Avatar du groupe mis à jour",newGroupName:"Nouveau nom du groupe :",groupNameChanged:"Nom du groupe mis à jour",allInGroup:"Tous vos amis sont déjà dans ce groupe",inviteWho:"Inviter qui ? Entrez un numéro :\n",invited:"{n} a été invité dans le groupe",sendFail:"Échec de l'envoi : ",uploadingWait:"Le fichier précédent est encore en cours d'envoi — patientez",fileTooBig:"Fichier trop volumineux ({s}) — limite de 2 Mo",uploading:"Envoi en cours…",sendFailRetry:"Échec de l'envoi : {e} (sélectionnez à nouveau le fichier)",imageUnreadable:"Impossible de lire cette image",fileUnreadable:"Impossible de lire ce fichier",image:"Image",file:"Fichier",imageLoading:"Chargement de l'image…",loading:" — chargement…",imageLoadFail:"Échec du chargement de l'image — toucher pour réessayer",fileLoadFail:"Échec du chargement du fichier — toucher pour réessayer",imageNotSaved:"Image (non enregistrée sur cet appareil)",notSaved:" (non enregistré sur cet appareil)",inCall:"En appel",netUnstable:"Réseau instable — reconnexion…",connFail:"Échec de la connexion",callingVideo:"Appel (vidéo)…",callingVoice:"Appel (vocal)…",incomingVideo:"Appel vidéo entrant",incomingVoice:"Appel vocal entrant",ringing:"Sonnerie…",connecting:"Connexion…",missed:"Appel manqué",callEnded:"Appel terminé",busy:"Occupé",rejected:"Appel refusé",cameraFail:"Impossible d'ouvrir la caméra/le micro : ",answerFail:"Impossible de répondre : ",moments:"Moments",postMoment:"Publier",momentsSub:"Moments de tout le monde",momentsEmpty:"Aucun moment pour l\u0027instant",momentsEmptySub:"Publiez le premier — texte, photo ou les deux. Visible par tout le monde.",writeMoment:"Écrivez quelque chose…",addPhoto:"Ajouter une photo",publish:"Publier",publishing:"Publication…",like:"J\u0027aime",comment:"Commenter",writeComment:"Écrire un commentaire…",deletePost:"Supprimer",deletePostConfirm:"Supprimer ce moment ?",momentPosted:"Publié",loadMore:"Charger plus",translate:"Traduire",translating:"Traduction…",translateFail:"Échec de la traduction — réessayez plus tard",translation:"Traduction",apiNote:"Backend non déployé (API_BASE vide)."},
+ja:{appTitle:"友達連絡",usernamePh:"ユーザー名（英数字）",displayNamePh:"表示名（登録時に入力）",passwordPh:"パスワード",showHidePw:"パスワードの表示/非表示",login:"ログイン",register:"登録",firstUse:"初めてですか？登録する",haveAccount:"アカウントをお持ちですか？ログイン",changeAvatar:"タップしてアイコンを変更",settings:"設定",sms:"SMS",friendRequests:"友達リクエスト",contacts:"連絡先",groups:"グループ",createGroup:"グループ作成",groupNamePh:"グループ名",addFriend:"友達追加",theirUsernamePh:"相手のユーザー名",sendRequest:"リクエスト送信",back:"‹ 戻る",rename:"名前を変更",changePw:"パスワードを変更",language:"言語",permCheck:"権限を確認",nyFx:"お正月のアイコン演出",logout:"ログアウト",pageVer:"ページ {v}",appVer:"アプリ {v}",appLatest:"最新アプリ v3.30",changeGroupAvatar:"タップしてグループアイコンを変更",joinBtn:"＋招待",voiceCall:"音声通話",videoCall:"ビデオ通話",attach:"写真/ファイルを送信",writeMsg:"メッセージ…",send:"送信",quote:"引用",copy:"コピー",copied:"コピーしました",forward:"転送",forwarded:"転送しました",forwardTo:"転送先",cancel:"キャンセル",fwdNoFile:"このファイルはこの端末にないため転送できません",cancelQuote:"引用を取消",mute:"ミュート",answer:"応答",hangup:"終了",reject:"拒否",speaker:"スピーカー",camera:"カメラ",avatarChanged:"アイコンを変更しました",newName:"新しい名前：",nameChanged:"名前を変更しました",oldPw:"現在のパスワードを入力：",newPw:"新しいパスワードを入力（6文字以上）：",pwShort:"新しいパスワードは6文字以上です",newPwAgain:"新しいパスワードを再入力：",pwMismatch:"2つのパスワードが一致しません",pwChanged:"パスワードを変更しました",myUsername:"私のユーザー名：{u}（友達に教えて追加してもらってください）",friend:"友達",groupChat:"グループ",noFriends:"まだ友達がいません。下から追加してください",voice:"音声",video:"ビデオ",wantsAdd:"があなたを追加したがっています",accept:"承認",reqSent:"リクエストを送信しました。相手の承認をお待ちください",pickFirst:"先に友達を追加するとグループに招待できます",noGroups:"まだグループがありません。下から作成してください",groupChar:"グ",members:"{n} 人",enterGroup:"グループチャットを開く",groupsLoadFail:"グループを読み込めませんでした。後でもう一度お試しください",fillGroupName:"先にグループ名を入力してください",pickOneFriend:"友達を1人以上選択してください",creating:"作成中…",createFail:"グループ作成に失敗：",renameGroupTitle:"タップしてグループ名を変更",groupAvatarChanged:"グループアイコンを変更しました",newGroupName:"新しいグループ名：",groupNameChanged:"グループ名を変更しました",allInGroup:"友達は全員すでにこのグループにいます",inviteWho:"誰を招待しますか？番号を入力：\n",invited:"{n} をグループに招待しました",sendFail:"送信に失敗：",uploadingWait:"前のファイルがまだアップロード中です。完了をお待ちください",fileTooBig:"ファイルが大きすぎます（{s}）。上限は 2 MB です",uploading:"アップロード中…",sendFailRetry:"送信に失敗：{e}（ファイルを選び直して再送信できます）",imageUnreadable:"この画像を読み込めません",fileUnreadable:"このファイルを読み込めません",image:"画像",file:"ファイル",imageLoading:"画像を読み込み中…",loading:" を読み込み中…",imageLoadFail:"画像の読み込みに失敗。タップして再試行",fileLoadFail:"ファイルの読み込みに失敗。タップして再試行",imageNotSaved:"画像（この端末に保存されていません）",notSaved:"（この端末に保存されていません）",inCall:"通話中",netUnstable:"ネットワークが不安定です。再接続中…",connFail:"接続に失敗しました",callingVideo:"発信中（ビデオ）…",callingVoice:"発信中（音声）…",incomingVideo:"ビデオ着信",incomingVoice:"音声着信",ringing:"呼び出し中…",connecting:"接続中…",missed:"不在着信",callEnded:"通話終了",busy:"通話中です",rejected:"拒否されました",cameraFail:"カメラ/マイクを開けませんでした：",answerFail:"応答に失敗：",moments:"日常",postMoment:"投稿",momentsSub:"みんなの日常",momentsEmpty:"まだ日常がありません",momentsEmptySub:"最初の一件を投稿しましょう。文字も写真もOK、みんなが見られます。",writeMoment:"何か書く…",addPhoto:"写真を追加",publish:"投稿する",publishing:"投稿中…",like:"いいね",comment:"コメント",writeComment:"コメントを書く…",deletePost:"削除",deletePostConfirm:"この日常を削除しますか？",momentPosted:"投稿しました",loadMore:"もっと見る",translate:"翻訳",translating:"翻訳中…",translateFail:"翻訳に失敗しました。後でもう一度お試しください",translation:"訳文",apiNote:"バックエンド未デプロイ（API_BASE 未設定）。"}
 };
 // 後端錯誤訊息（中文原文）四語映射
 var ERR_I18N = {
@@ -397,7 +422,11 @@ var ERR_I18N = {
 "群名不能空":{zh:"群名不能空",en:"Group name can't be empty",fr:"Le nom du groupe ne peut pas être vide",ja:"グループ名は空にできません"},
 "至少選一個好友":{zh:"至少選一個好友",en:"Select at least one friend",fr:"Sélectionnez au moins un ami",ja:"友達を1人以上選択してください"},
 "舊密碼不對":{zh:"舊密碼不對",en:"Current password is wrong",fr:"Mot de passe actuel incorrect",ja:"現在のパスワードが違います"},
-"要指定收件人或群":{zh:"要指定收件人或群",en:"Specify a recipient or group",fr:"Précisez un destinataire ou un groupe",ja:"宛先またはグループを指定してください"}
+"要指定收件人或群":{zh:"要指定收件人或群",en:"Specify a recipient or group",fr:"Précisez un destinataire ou un groupe",ja:"宛先またはグループを指定してください"},
+"只能提及群成員":{zh:"只能提及群成員",en:"You can only mention group members",fr:"Vous ne pouvez mentionner que les membres du groupe",ja:"メンションできるのはグループメンバーだけです"},
+"提及的用戶不存在":{zh:"提及的用戶不存在",en:"Mentioned user not found",fr:"Utilisateur mentionné introuvable",ja:"メンションしたユーザーが見つかりません"},
+"提及格式不對":{zh:"提及格式不對",en:"Invalid mention format",fr:"Format de mention invalide",ja:"メンションの形式が正しくありません"},
+"一次最多提及 10 人":{zh:"一次最多提及 10 人",en:"You can mention up to 10 people at a time",fr:"Vous pouvez mentionner jusqu'à 10 personnes à la fois",ja:"一度にメンションできるのは10人までです"}
 };
 function t(key, vars){
   var s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key;
@@ -414,6 +443,10 @@ function markAnswered(){ callAnswered = true; $("hangLabel").textContent = t("ha
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.classList.add("fading"); }); });
   setTimeout(function(){ w.classList.add("hidden"); w.classList.remove("fading"); w.style.width = ""; }, 450); }
 function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callStatus").textContent = t(key) + statusArg; }
+/* 新年動效：日本時間 1/1-1/15 自動顯示，過期自動消失；設定可手動關（localStorage nyFx=off） */
+function nySeason(){ try{ var p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'}).formatToParts(new Date()); var m=+p.find(function(x){return x.type==='month'}).value, d=+p.find(function(x){return x.type==='day'}).value; return m===1&&d<=15; }catch(e){ return false; } }
+function applyNyFx(){ var on=nySeason()&&localStorage.getItem('nyFx')!=='off'; document.body.classList.toggle('ny',on); var sw=document.getElementById('nySwitch'); if(sw) sw.classList.toggle('on',localStorage.getItem('nyFx')!=='off'); }
+document.addEventListener('DOMContentLoaded',function(){ applyNyFx(); var sw=document.getElementById('nySwitch'); if(sw) sw.onclick=function(e){ e.stopPropagation(); localStorage.setItem('nyFx',localStorage.getItem('nyFx')==='off'?'on':'off'); applyNyFx(); }; });
 function syncNativeLang(){ try{ if(window.YuanCall && YuanCall.setLanguage) YuanCall.setLanguage(LANG); }catch(e){} }
 function applyLang(){
   document.documentElement.lang = LANG === "zh" ? "zh-Hant" : LANG;
@@ -429,7 +462,7 @@ function applyLang(){
   $("hangLabel").textContent = (callIncoming && !callAnswered) ? t("reject") : t("hangup");
   if(statusKey) $("callStatus").textContent = t(statusKey) + statusArg;
   if(me) $("myId").textContent = t("myUsername", {u: me.username});
-  if(chatGroup && !chatGroup.avatar) $("chatAvatar").innerHTML = '<span class="in">' + t("groupChar") + '</span>';
+  if(chatGroup && !chatGroup.avatar) $("chatAvatar").innerHTML = DEFAULT_AVATAR;
   document.querySelectorAll("#langOpts button").forEach(function(b){
     b.classList.toggle("on", b.dataset.lang === LANG);
   });
@@ -463,12 +496,177 @@ function avatarUrl(p){
   if(p.display_name === "朝雾澪羽") return AVATARS.asagiri; // 來電跳轉只帶名字時
   return "";
 }
+// 無頭像默認頭像（2027-01-01 稀源定）：不用字母，原創 Q 版企鵝（圓滾滾、白肚皮、橙嘴橙腳、金色點綴，不抄 QQ）
+var DEFAULT_AVATAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.6" cy="14.6" rx="1.7" ry="3.4" fill="#39465c" transform="rotate(18 5.6 14.6)"/><ellipse cx="18.4" cy="14.6" rx="1.7" ry="3.4" fill="#39465c" transform="rotate(-18 18.4 14.6)"/><ellipse cx="12" cy="13" rx="6.6" ry="7.6" fill="#46536b" stroke="#c8a45d" stroke-width=".7"/><ellipse cx="12" cy="15.6" rx="4.1" ry="4.9" fill="#f3e7cf"/><circle cx="9.7" cy="9" r="1.15" fill="#fff"/><circle cx="14.3" cy="9" r="1.15" fill="#fff"/><circle cx="9.85" cy="9.15" r=".55" fill="#1d1505"/><circle cx="14.45" cy="9.15" r=".55" fill="#1d1505"/><path d="M10.7 10.7h2.6l-1.3 1.5z" fill="#e89b4a"/><ellipse cx="9.3" cy="21.1" rx="1.7" ry=".8" fill="#e89b4a"/><ellipse cx="14.7" cy="21.1" rx="1.7" ry=".8" fill="#e89b4a"/><circle cx="12" cy="5.9" r=".55" fill="#e8c98a"/></svg>';
 function avatarHtml(p){
   var u = avatarUrl(p);
   if(u) return '<img src="' + u + '" alt="">';
-  var ch = (p.display_name||"?")[0];
-  return '<span class="in' + (/[A-Za-z0-9]/.test(ch) ? ' lat' : '') + '">' + esc(ch) + '</span>';
+  return DEFAULT_AVATAR;
 }
+
+
+// ---------- @ 提及（日常帖子/評論、群聊） ----------
+// 打 @ 彈用戶選擇列表，點選插入金色膠囊（contenteditable=false，整體刪除）；
+// 發送時膠囊序列化為 @名字 文本 + mentions id 列表，後端存 id 不靠名字猜。
+var allUsersCache = null;
+function loadAllUsers(){
+  if(allUsersCache) return Promise.resolve(allUsersCache);
+  return api("/api/users").then(function(d){ allUsersCache = d.users || []; return allUsersCache; })
+    .catch(function(){ return []; });
+}
+function serializeInput(el){
+  var text = "", mentions = [];
+  (function walk(node){
+    Array.prototype.forEach.call(node.childNodes, function(n){
+      if(n.nodeType === 3) text += n.nodeValue;
+      else if(n.nodeType === 1){
+        if(n.classList && n.classList.contains("mentionChip")){
+          text += "@" + (n.dataset.name || "");
+          var uid = Number(n.dataset.uid);
+          if(uid && mentions.indexOf(uid) < 0) mentions.push(uid);
+        } else if(n.tagName === "BR") text += "\n";
+        else {
+          var block = /^(DIV|P)$/.test(n.tagName);
+          if(block && text && text.slice(-1) !== "\n") text += "\n";
+          walk(n);
+          if(block && text.slice(-1) !== "\n") text += "\n";
+        }
+      }
+    });
+  })(el);
+  return {text: text.trim(), mentions: mentions};
+}
+// 正文渲染：@名字 金色高亮（mentions 帶名字快照，舊內容無提及照常）
+function appendMentionText(parent, text, mentions){
+  text = text || "";
+  var names = [];
+  (mentions || []).forEach(function(m){ if(m && m.name && names.indexOf(m.name) < 0) names.push(m.name); });
+  if(!names.length){ parent.appendChild(document.createTextNode(text)); return; }
+  names.sort(function(a, b){ return b.length - a.length; });
+  var rest = text;
+  while(rest){
+    var best = -1, bestName = null;
+    names.forEach(function(n){
+      var i = rest.indexOf("@" + n);
+      if(i >= 0 && (best < 0 || i < best)){ best = i; bestName = n; }
+    });
+    if(best < 0){ parent.appendChild(document.createTextNode(rest)); break; }
+    if(best > 0) parent.appendChild(document.createTextNode(rest.slice(0, best)));
+    var sp = document.createElement("span"); sp.className = "mention";
+    sp.textContent = "@" + bestName;
+    parent.appendChild(sp);
+    rest = rest.slice(best + 1 + bestName.length);
+  }
+}
+var mentionPop = null;
+function hideMentionPop(){ if(mentionPop){ mentionPop.remove(); mentionPop = null; } }
+function attachMention(input, getCandidates, enabledFn){
+  var composing = false, cur = null; // cur={node, at, query}
+  input.addEventListener("compositionstart", function(){ composing = true; });
+  input.addEventListener("compositionend", function(){ composing = false; update(); });
+  function detect(){
+    var sel = window.getSelection();
+    if(!sel || !sel.rangeCount || !sel.isCollapsed) return null;
+    var node = sel.anchorNode, off = sel.anchorOffset;
+    if(!node || node.nodeType !== 3 || !input.contains(node)) return null;
+    var before = node.nodeValue.slice(0, off);
+    var m = /@([^\s@]{0,24})$/.exec(before);
+    if(!m) return null;
+    var at = off - m[0].length;
+    if(at > 0 && !/[\s，。、；：！？,.!?;:(（【「『]/.test(before.charAt(at - 1))) return null;
+    return {node: node, at: at, end: off, query: m[1]};
+  }
+  function update(){
+    if(composing || (enabledFn && !enabledFn())){ hideMentionPop(); cur = null; return; }
+    cur = detect();
+    if(!cur){ hideMentionPop(); return; }
+    var q = cur.query.toLowerCase();
+    Promise.resolve(getCandidates()).then(function(list){
+      if(!cur || document.activeElement !== input) return;
+      var rows = (list || []).filter(function(u){
+        return u && (!me || u.id !== me.id) &&
+          (!q || (u.display_name || "").toLowerCase().indexOf(q) >= 0 ||
+                 (u.username || "").toLowerCase().indexOf(q) >= 0);
+      }).slice(0, 30);
+      if(!rows.length){ hideMentionPop(); return; }
+      show(rows);
+    });
+  }
+  function show(rows){
+    hideMentionPop();
+    var pop = document.createElement("div"); pop.id = "mentionPop";
+    rows.forEach(function(u){
+      var row = document.createElement("button"); row.type = "button"; row.className = "mentionRow";
+      row.innerHTML = '<span class="avatar">' + avatarHtml(u) + '</span>' +
+        '<span class="mn"></span>' + (u.username ? '<span class="mu"></span>' : '');
+      row.querySelector(".mn").textContent = u.display_name;
+      var mu = row.querySelector(".mu"); if(mu) mu.textContent = "@" + u.username;
+      row.addEventListener("mousedown", function(e){ e.preventDefault(); }); // 不搶焦點、鍵盤不收
+      row.addEventListener("touchstart", function(e){ e.preventDefault(); }, {passive:false});
+      row.addEventListener("click", function(){ pick(u); });
+      pop.appendChild(row);
+    });
+    document.body.appendChild(pop);
+    mentionPop = pop;
+    var r = input.getBoundingClientRect();
+    var w = Math.min(Math.max(r.width, 230), innerWidth - 24);
+    pop.style.width = w + "px";
+    pop.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
+    if(r.top > 250){ pop.style.bottom = (innerHeight - r.top + 8) + "px"; pop.style.top = "auto"; }
+    else { pop.style.top = (r.bottom + 8) + "px"; pop.style.bottom = "auto"; }
+  }
+  function pick(u){
+    if(!cur || !input.contains(cur.node)){ hideMentionPop(); return; }
+    var node = cur.node;
+    var before = node.nodeValue.slice(0, cur.at);
+    var after = node.nodeValue.slice(cur.end);
+    var chip = document.createElement("span");
+    chip.className = "mentionChip"; chip.contentEditable = "false";
+    chip.dataset.uid = u.id; chip.dataset.name = u.display_name;
+    chip.textContent = "@" + u.display_name;
+    var tail = document.createTextNode(" " + after);
+    var parent = node.parentNode;
+    if(before) parent.insertBefore(document.createTextNode(before), node);
+    parent.insertBefore(chip, node);
+    parent.insertBefore(tail, node);
+    parent.removeChild(node);
+    hideMentionPop(); cur = null;
+    input.focus();
+    var sel = window.getSelection(), range = document.createRange();
+    range.setStart(tail, 1); range.collapse(true);
+    sel.removeAllRanges(); sel.addRange(range);
+  }
+  input.addEventListener("input", update);
+  input.addEventListener("keyup", function(e){
+    if(e.key === "Escape") hideMentionPop();
+  });
+  input.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ hideMentionPop(); return; }
+    if(e.key !== "Backspace") return;
+    // 光標緊跟膠囊（或膠囊+空格）時整體刪除，不留殘片
+    var sel = window.getSelection();
+    if(!sel || !sel.rangeCount || !sel.isCollapsed) return;
+    var node = sel.anchorNode, off = sel.anchorOffset, chip = null, tailNode = null;
+    if(node.nodeType === 3 && off <= 1 && node.previousSibling &&
+       node.previousSibling.classList && node.previousSibling.classList.contains("mentionChip")){
+      chip = node.previousSibling; tailNode = node;
+    } else if(node.nodeType === 1 && off > 0){
+      var prev = node.childNodes[off - 1];
+      if(prev && prev.classList && prev.classList.contains("mentionChip")) chip = prev;
+    }
+    if(chip){
+      e.preventDefault();
+      if(tailNode && tailNode.nodeValue.charAt(0) === " ")
+        tailNode.nodeValue = tailNode.nodeValue.slice(1);
+      chip.remove();
+      hideMentionPop();
+    }
+  });
+  input.addEventListener("blur", function(){ setTimeout(hideMentionPop, 180); });
+}
+document.addEventListener("touchstart", function(e){
+  if(mentionPop && !mentionPop.contains(e.target)) hideMentionPop();
+}, true);
 
 // ---------- 登入/註冊 ----------
 // 把登入 token 同步給 app 原生層（全屏來電頁拒接時原生要發 reject 信號）；瀏覽器無橋就跳過
@@ -563,6 +761,7 @@ function enterHome(){
   if(q.get("group")) pendingGroup = {id:+q.get("group"), name:q.get("name")||t("groupChat")};
   else if(q.get("chat")) pendingChat = {id:+q.get("chat"), display_name:q.get("name")||t("friend")};
   loadUnread(); loadFriends(); loadGroups(); connectWs(); reportFcmToken(); loadPostsUnread();
+  if(q.get("moments")) setTimeout(function(){ if(!momentsOpen) openMoments(); }, 60);
 }
 
 // ---------- 未讀（服務器持久化，重開 app/離線收到都正確） ----------
@@ -644,7 +843,7 @@ function loadGroups(){
     groups.forEach(function(g){
       var members = g.members || [];
       var div = document.createElement("div"); div.className = "friend";
-      div.innerHTML = '<div class="avatar">' + (g.avatar ? '<img src="' + g.avatar + '" alt="">' : '<span class="in">' + t("groupChar") + '</span>') + '</div>' +
+      div.innerHTML = '<div class="avatar">' + (g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR) + '</div>' +
         '<div class="nm"><b>' + esc(g.name) + (unread["g" + g.id] ? '<span class="badge">' + unread["g" + g.id] + '</span>' : '') + '</b><span>' + t("members", {n: members.length}) + '</span></div>' +
         '<button class="iconbtn" title="' + t("enterGroup") + '"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>';
       div.querySelector("button").onclick = function(){ openGroup(g); };
@@ -702,13 +901,13 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
   chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : '<span class="in">群</span>';
+  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR;
   $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
     if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
     $("msgs").innerHTML = "";
-    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name, m.created_at, {id:m.id, quote:m.quote}); });
+    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name, m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions}); });
     if(d.messages && d.messages.length) markRead(null, g.id, d.messages[d.messages.length-1].id);
   }).catch(function(e){ alert(e.message); });
 }
@@ -904,7 +1103,7 @@ function openForwardPicker(q){
     };
     friends.forEach(function(f){ addRow(avatarHtml(f), f.display_name, t("friend"), {peer:f}); });
     groups.forEach(function(g){
-      addRow(g.avatar ? '<img src="' + g.avatar + '" alt="">' : '<span class="in">' + t("groupChar") + '</span>',
+      addRow(g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR,
         g.name, t("groupChat"), {group:g});
     });
     if(!friends.length && !groups.length)
@@ -1001,7 +1200,7 @@ function addMsg(text, mine, senderName, ts, opts){
         d.appendChild(ph);
       }
     }
-  } else d.appendChild(document.createTextNode(text || ""));
+  } else appendMentionText(d, text || "", opts.mentions);
   var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(ts || Date.now());
   d.appendChild(tm);
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
@@ -1037,21 +1236,30 @@ function ding(){
   }catch(e){}
 }
 function sendMsg(){
-  var txt = $("msgInput").innerText.trim(); if(!txt || (!chatPeer && !chatGroup)) return;
+  var ser = serializeInput($("msgInput"));
+  var txt = ser.text; if(!txt || (!chatPeer && !chatGroup)) return;
+  var savedHtml = $("msgInput").innerHTML;
   var quote = pendingQuote; clearQuote();
-  $("msgInput").innerText = ""; var el = addMsg(txt, true, null, Date.now(), {quote:quote});
-  var body = chatGroup ? {group:chatGroup.id, text:txt} : {to:chatPeer.id, text:txt};
+  var mentionObjs = chatGroup ? ser.mentions.map(function(id){
+    var u = (chatGroup.members || []).filter(function(x){ return x.id === id; })[0];
+    return {user_id:id, name:u ? u.display_name : ""};
+  }).filter(function(m){ return m.name; }) : [];
+  $("msgInput").innerHTML = ""; hideMentionPop();
+  var el = addMsg(txt, true, null, Date.now(), {quote:quote, mentions:mentionObjs});
+  var body = chatGroup ? {group:chatGroup.id, text:txt, mentions:ser.mentions} : {to:chatPeer.id, text:txt};
   if(quote) body.quote = quote;
   var req = chatGroup
     ? api("/api/group-messages", {method:"POST", body:body})
     : api("/api/messages", {method:"POST", body:body});
   req.then(function(r){ if(r && r.id && el) el.dataset.mid = r.id; }).catch(function(e){
       alert(t("sendFail") + e.message);
-      if(!$("msgInput").innerText.trim()) $("msgInput").innerText = txt; // 失敗把字放回去，不丟
+      if(!$("msgInput").innerText.trim()) $("msgInput").innerHTML = savedHtml; // 失敗把字放回去（含 @ 膠囊），不丟
     });
 }
 // 點發送不搶走輸入框焦點，鍵盤不收起
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
+attachMention($("msgInput"), function(){ return (chatGroup && chatGroup.members) || []; },
+  function(){ return !!chatGroup; });
 
 // ---------- 圖片全屏查看（擴大動畫/雙指縮放/雙擊/拖動/下滑關閉） ----------
 // 打開：FLIP 式從聊天縮略圖位置平滑擴大到全屏居中，背景淡入；
@@ -1536,7 +1744,7 @@ function renderPost(post){
   if(post.text){
     var tx = document.createElement("div");
     tx.className = "postText" + (post.att_id ? "" : " big");
-    tx.textContent = post.text;
+    appendMentionText(tx, post.text, post.mentions);
     el.appendChild(tx);
   }
   var transWrap = null;
@@ -1629,9 +1837,13 @@ function renderPost(post){
   var commentsEl = document.createElement("div"); commentsEl.className = "postComments";
   var renderComment = function(c){
     var row = document.createElement("div"); row.className = "postComment";
+    var av = document.createElement("span"); av.className = "avatar";
+    av.innerHTML = avatarHtml({username:c.author_username, display_name:c.author_name, avatar:c.author_avatar});
+    var ct = document.createElement("span"); ct.className = "ct";
     var b = document.createElement("b"); b.textContent = c.author_name;
-    var sp = document.createElement("span"); sp.textContent = c.text;
-    row.appendChild(b); row.appendChild(sp);
+    var sp = document.createElement("span"); appendMentionText(sp, c.text, c.mentions);
+    ct.appendChild(b); ct.appendChild(sp);
+    row.appendChild(av); row.appendChild(ct);
     if(me && c.author_id === me.id){
       var del = document.createElement("button"); del.className = "cDel"; del.textContent = "×";
       del.title = t("deletePost");
@@ -1657,13 +1869,16 @@ function renderPost(post){
   var input = document.createElement("div"); input.className = "commentInput";
   input.contentEditable = "true"; input.dataset.ph = t("writeComment");
   input.lang = LANG === "zh" ? "zh-Hant" : LANG;
+  attachMention(input, loadAllUsers, null);
   var send = document.createElement("button"); send.className = "commentSend"; send.textContent = t("send");
+  send.addEventListener("mousedown", function(e){ e.preventDefault(); });
   send.onclick = function(){
-    var text = input.innerText.trim(); if(!text) return;
+    var ser = serializeInput(input);
+    var text = ser.text; if(!text) return;
     send.disabled = true;
-    api("/api/posts/comment", {method:"POST", body:{post_id:post.id, text:text}}).then(function(d){
+    api("/api/posts/comment", {method:"POST", body:{post_id:post.id, text:text, mentions:ser.mentions}}).then(function(d){
       post.comments = post.comments || []; post.comments.push(d.comment);
-      renderComment(d.comment); commentLabel(); input.innerHTML = "";
+      renderComment(d.comment); commentLabel(); input.innerHTML = ""; hideMentionPop();
     }).catch(function(e){ alert(e.message); }).then(function(){ send.disabled = false; });
   };
   row.appendChild(input); row.appendChild(send);
@@ -1677,6 +1892,7 @@ function renderPost(post){
   return el;
 }
 // 發日常
+attachMention($("composeInput"), loadAllUsers, null);
 $("composeToggle").onclick = function(){
   $("composeBox").classList.toggle("hidden");
   if(!$("composeBox").classList.contains("hidden")) $("composeInput").focus();
@@ -1711,12 +1927,13 @@ $("composeFile").onchange = function(){
 };
 $("composePublish").onclick = function(){
   if(composeBusy) return;
-  var text = $("composeInput").innerText.trim();
+  var ser = serializeInput($("composeInput"));
+  var text = ser.text;
   if(!text && !composeImgData){ $("composeInput").focus(); return; }
   composeBusy = true;
   var btn = $("composePublish"); btn.disabled = true; btn.textContent = t("publishing");
   var publish = function(attId){
-    return api("/api/posts", {method:"POST", body:{text:text, att_id:attId || undefined}});
+    return api("/api/posts", {method:"POST", body:{text:text, att_id:attId || undefined, mentions:ser.mentions}});
   };
   var job;
   if(composeImgData){
@@ -1751,9 +1968,13 @@ function connectWs(){
       else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "group_message"){
       if(me && m.from_id === me.id) return; // 自己發的已本地顯示
-      if(chatGroup && String(chatGroup.id) === String(m.group_id)){ addMsg(m.text, false, m.from_name, m.created_at, {id:m.id, quote:m.quote}); markRead(null, m.group_id, m.id); }
+      if(chatGroup && String(chatGroup.id) === String(m.group_id)){ addMsg(m.text, false, m.from_name, m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions}); markRead(null, m.group_id, m.id); }
       else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "post"){
+      if(momentsOpen) loadPosts(true);
+      else $("momentsDot").classList.remove("hidden");
+    } else if(m.type === "mention"){
+      ding();
       if(momentsOpen) loadPosts(true);
       else $("momentsDot").classList.remove("hidden");
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
