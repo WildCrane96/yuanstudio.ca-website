@@ -154,6 +154,14 @@ body.emoji-open #sendRow{padding-bottom:8px}
 .msg .reactPill.mine{border-color:rgba(224,122,122,.8);background:#3a2320}
 .msg .reactPill.pop{animation:reactPop .35s cubic-bezier(.32,.72,.24,1)}
 @keyframes reactPop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* 照片不要氣泡框（2027-01-01 稀源定）：圖片消息直接顯示照片本身，時間疊照片右下 */
+.msg.imgMsg{background:transparent!important;padding:0;max-width:68%}
+.msg.imgMsg img{width:100%;max-width:300px;max-height:420px;object-fit:cover;border-radius:16px}
+.msg.imgMsg .time{position:absolute;right:10px;bottom:9px;z-index:2;margin:0;padding:1px 8px;border-radius:999px;background:rgba(10,9,7,.5);color:rgba(255,248,235,.92);backdrop-filter:blur(3px)}
+.msg.imgMsg .sender{margin:0 2px 5px}
+.msg.imgMsg .quoteBlock{margin-bottom:6px}
+.msg.imgMsg .attPh{min-width:220px;min-height:160px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.msg.imgMsg .retry{display:block;padding:14px 16px;border-radius:16px;background:var(--panel2)}
 .msg .heartBurst{position:absolute;left:50%;top:50%;z-index:3;font-size:42px;line-height:1;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
 #copyToast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,8px);z-index:95;background:rgba(29,21,5,.93);color:var(--gold2);border:1px solid rgba(200,164,93,.45);border-radius:999px;padding:8px 18px;font-size:13.5px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #copyToast.show{opacity:1;transform:translate(-50%,0)}
@@ -1597,6 +1605,7 @@ function addMsg(text, mine, senderName, ts, opts){
   if(opts.id) d.dataset.mid = opts.id;
   var myName = mine ? (me && me.display_name) : (senderName || (chatPeer && chatPeer.display_name) || "");
   var attM = /^\[(圖片|檔案)\]([^|]+)(?:\|([^|]*)\|(\d+))?$/.exec(text || "");
+  if(attM && attM[1] === "圖片") d.classList.add("imgMsg");
   // 複製內容：文字消息複製原文；檔案消息複製檔名；圖片消息無文字不顯示複製
   var copyText = attM ? (attM[1] === "檔案" && attM[3] ? attM[3] : null) : (text || null);
   bindLongPress(d, {id: opts.id || null, name: myName, text: quoteSummary(text),
