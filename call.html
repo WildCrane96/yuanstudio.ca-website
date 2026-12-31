@@ -64,6 +64,8 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-are
 .note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
 .hidden{display:none!important}
 .msg .sender{display:block;font-size:11.5px;color:var(--gold2);margin-bottom:2px}
+.msg .time{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;text-align:right}
+#chatAvatar{width:38px;height:38px;font-size:16px}
 .msg .retry{cursor:pointer;text-decoration:underline}
 .checkRow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(200,164,93,.14);cursor:pointer;font-size:15px}
 .checkRow:last-child{border-bottom:0}
@@ -74,7 +76,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v30</div>
+<div class="sub">YUAN STUDIO · v31</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -91,7 +93,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="card">
     <div class="row">
       <div class="avatar" id="myAvatar" style="cursor:pointer" title="點我換頭像"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
-      <button class="small" id="logoutBtn">登出</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
+      <button class="small" id="renameBtn">改名字</button><button class="small" id="passwordBtn">改密碼</button><button class="small" id="logoutBtn">登出</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
     </div>
   </div>
   <div class="card" id="reqCard" style="display:none">
@@ -122,7 +124,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="chatBox" class="card">
   <div id="chatHead">
     <button class="small" id="chatBack">‹ 返回</button>
-    <b id="chatWho" style="flex:1"></b>
+    <div class="avatar hidden" id="chatAvatar" title="點我換群頭像"></div><b id="chatWho" style="flex:1"></b><input type="file" id="groupAvatarInput" accept="image/*" class="hidden">
     <button class="small hidden" id="groupAdd">＋拉人</button>
     <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
@@ -203,20 +205,42 @@ $("authBtn").onclick = function(){
 };
 function pickAvatar(){ $("avatarInput").click(); }
 $("myAvatar").onclick = pickAvatar; $("myInfo").onclick = pickAvatar;
-$("avatarInput").onchange = function(){
-  var f = this.files[0]; if(!f) return;
+function cropSquare(f, cb){
   var img = new Image();
   img.onload = function(){
     var c = document.createElement("canvas"); c.width = c.height = 256;
     var side = Math.min(img.width, img.height);
     c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
-    var data = c.toDataURL("image/jpeg", 0.85);
+    cb(c.toDataURL("image/jpeg", 0.85));
+  };
+  img.src = URL.createObjectURL(f);
+}
+$("avatarInput").onchange = function(){
+  var f = this.files[0]; this.value = ""; if(!f) return;
+  cropSquare(f, function(data){
     api("/api/me/avatar", {method:"POST", body:{data:data}}).then(function(){
       me.avatar = data; $("myAvatar").innerHTML = avatarHtml(me);
       localStorage.setItem("call_me", JSON.stringify(me)); alert("頭像換好了");
     }).catch(function(e){ alert(e.message); });
-  };
-  img.src = URL.createObjectURL(f);
+  });
+};
+$("renameBtn").onclick = function(){
+  var name = prompt("新名字：", me.display_name);
+  if(name === null) return; name = name.trim(); if(!name) return;
+  api("/api/me/name", {method:"POST", body:{display_name:name}}).then(function(){
+    me.display_name = name; $("myName").textContent = name;
+    localStorage.setItem("call_me", JSON.stringify(me)); alert("名字改好了");
+  }).catch(function(e){ alert(e.message); });
+};
+$("passwordBtn").onclick = function(){
+  var oldPw = prompt("輸入舊密碼："); if(oldPw === null) return;
+  var newPw = prompt("輸入新密碼（至少6位）："); if(newPw === null) return;
+  if(newPw.length < 6){ alert("新密碼至少6位"); return; }
+  var again = prompt("再輸入一次新密碼："); if(again === null) return;
+  if(again !== newPw){ alert("兩次新密碼不一樣"); return; }
+  api("/api/me/password", {method:"POST", body:{old_password:oldPw, new_password:newPw}})
+    .then(function(){ alert("密碼改好了"); })
+    .catch(function(e){ alert(e.message); });
 };
 $("logoutBtn").onclick = function(){ localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
 
@@ -300,7 +324,7 @@ function loadGroups(){
     groups.forEach(function(g){
       var members = g.members || [];
       var div = document.createElement("div"); div.className = "friend";
-      div.innerHTML = '<div class="avatar">👥</div>' +
+      div.innerHTML = '<div class="avatar">' + (g.avatar ? '<img src="' + g.avatar + '" alt="">' : '👥') + '</div>' +
         '<div class="nm"><b>' + esc(g.name) + (unread["g" + g.id] ? '<span class="badge">' + unread["g" + g.id] + '</span>' : '') + '</b><span>' + members.length + ' 人</span></div>' +
         '<button class="iconbtn" title="進群聊天"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>';
       div.querySelector("button").onclick = function(){ openGroup(g); };
@@ -345,25 +369,25 @@ function openChat(f){
   history.pushState({chat:1},"");
   chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
+  $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name; $("chatWho").style.cursor = ""; $("chatAvatar").classList.add("hidden");
   $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
     if(!chatPeer || chatPeer.id !== f.id) return;
-    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id); });
+    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id, null, m.created_at); });
   }).catch(function(e){ alert(e.message); });
 }
 function openGroup(g){
   history.pushState({chat:1},"");
   chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name;
+  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = "點我改群名"; $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : "👥";
   $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
     if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
     $("msgs").innerHTML = "";
-    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name); });
+    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name, m.created_at); });
   }).catch(function(e){ alert(e.message); });
 }
 function leaveChat(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); }
@@ -382,19 +406,21 @@ function fitChat(){
 
 function clearMsgContent(d){
   Array.prototype.slice.call(d.childNodes).forEach(function(n){
-    if(!(n.nodeType === 1 && n.className === "sender")) d.removeChild(n);
+    if(!(n.nodeType === 1 && (n.className === "sender" || n.className === "time"))) d.removeChild(n);
   });
 }
 function renderFileUrl(d, m, url){
   clearMsgContent(d);
+  var timeEl = d.querySelector(".time");
+  var put = function(el){ if(timeEl) d.insertBefore(el, timeEl); else d.appendChild(el); };
   if(m[1] === "圖片"){
     var img = document.createElement("img"); img.src = url; img.alt = "圖片";
     img.onclick = function(){ window.open(url, "_blank"); };
-    d.appendChild(img);
+    put(img);
   } else {
     var a = document.createElement("a"); a.className = "file"; a.href = url;
     a.download = m[3] || "檔案"; a.textContent = "📎 " + (m[3] || "檔案") + (m[4] ? "（" + fmtSize(+m[4]) + "）" : "");
-    d.appendChild(a);
+    put(a);
   }
   $("msgs").scrollTop = $("msgs").scrollHeight;
 }
@@ -407,7 +433,7 @@ function renderAttachment(d, m){
     clearMsgContent(d);
     var ph = document.createElement("span");
     ph.textContent = m[1] === "圖片" ? "🖼 圖片載入中…" : "📎 " + (m[3] || "檔案") + " 載入中…";
-    d.appendChild(ph);
+    var t1 = d.querySelector(".time"); if(t1) d.insertBefore(ph, t1); else d.appendChild(ph);
     api("/api/attachments/" + encodeURIComponent(attId)).then(function(att){
       var mime = att.mime || (m[1] === "圖片" ? "image/jpeg" : "application/octet-stream");
       var dataUrl = "data:" + mime + ";base64," + (att.data || "");
@@ -418,12 +444,12 @@ function renderAttachment(d, m){
       var r = document.createElement("span"); r.className = "retry";
       r.textContent = m[1] === "圖片" ? "圖片載入失敗，點按重試" : "檔案載入失敗，點按重試";
       r.onclick = load;
-      d.appendChild(r);
+      var t2 = d.querySelector(".time"); if(t2) d.insertBefore(r, t2); else d.appendChild(r);
     });
   };
   load();
 }
-function addMsg(text, mine, senderName){
+function addMsg(text, mine, senderName, ts){
   var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them");
   if(senderName && !mine){
     var s = document.createElement("span"); s.className = "sender"; s.textContent = senderName;
@@ -447,7 +473,16 @@ function addMsg(text, mine, senderName){
       }
     }
   } else d.appendChild(document.createTextNode(text || ""));
+  var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(ts || Date.now());
+  d.appendChild(tm);
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function fmtTime(ts){
+  var d = new Date(ts), now = new Date();
+  var hm = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  if(d.toDateString() === now.toDateString()) return hm;
+  var md = (d.getMonth()+1) + "月" + d.getDate() + "日 ";
+  return (d.getFullYear() === now.getFullYear() ? "" : d.getFullYear() + "年") + md + hm;
 }
 function fmtSize(n){ return n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(1) + " MB"; }
 var audioCtx = null;
@@ -479,6 +514,30 @@ function sendMsg(){
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 $("sendBtn").onclick = sendMsg;
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
+$("chatAvatar").onclick = function(){ if(chatGroup) $("groupAvatarInput").click(); };
+$("groupAvatarInput").onchange = function(){
+  var f = this.files[0]; this.value = ""; if(!f || !chatGroup) return;
+  var g = chatGroup;
+  cropSquare(f, function(data){
+    api("/api/groups/avatar", {method:"POST", body:{group:g.id, data:data}}).then(function(){
+      g.avatar = data;
+      if(chatGroup && String(chatGroup.id) === String(g.id))
+        $("chatAvatar").innerHTML = '<img src="' + data + '" alt="">';
+      loadGroups(); alert("群頭像換好了");
+    }).catch(function(e){ alert(e.message); });
+  });
+};
+$("chatWho").onclick = function(){
+  if(!chatGroup) return;
+  var g = chatGroup;
+  var name = prompt("新群名：", g.name);
+  if(name === null) return; name = name.trim(); if(!name || name === g.name) return;
+  api("/api/groups/rename", {method:"POST", body:{group:g.id, name:name}}).then(function(){
+    g.name = name;
+    if(chatGroup && String(chatGroup.id) === String(g.id)) $("chatWho").textContent = name;
+    loadGroups(); alert("群名改好了");
+  }).catch(function(e){ alert(e.message); });
+};
 $("groupAdd").onclick = function(){
   if(!chatGroup) return;
   var memberIds = (chatGroup.members||[]).map(function(m){return m.id;});
@@ -597,11 +656,11 @@ function connectWs(){
     if(m.type === "message"){
       var fm = /^\[(?:圖片|檔案)\]([^|]+)/.exec(m.text || "");
       if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
-      if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false);
+      if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false, null, m.created_at);
       else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "group_message"){
       if(me && m.from_id === me.id) return; // 自己發的已本地顯示
-      if(chatGroup && String(chatGroup.id) === String(m.group_id)) addMsg(m.text, false, m.from_name);
+      if(chatGroup && String(chatGroup.id) === String(m.group_id)) addMsg(m.text, false, m.from_name, m.created_at);
       else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
     else if(m.type === "signal"){
