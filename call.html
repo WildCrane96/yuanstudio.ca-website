@@ -71,12 +71,22 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-are
 .checkRow:last-child{border-bottom:0}
 .checkRow input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--gold)}
 button:disabled{opacity:.45;cursor:default}
+#settingsCard .card{padding:8px 18px 14px}
+.setHead{display:flex;align-items:center;padding:12px 0 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.setHead b{flex:1;text-align:center;font-size:17px;letter-spacing:.22em;margin-right:64px}
+.setBack{flex:none;width:64px;padding:6px 0;min-height:36px;font-size:13px;border-radius:999px}
+.setRow{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid rgba(200,164,93,.13);cursor:pointer;font-size:15.5px}
+.setRow:last-child{border-bottom:0}
+.setRow:active{opacity:.6}
+.setIco{width:36px;height:36px;border-radius:11px;background:rgba(200,164,93,.13);border:1px solid rgba(200,164,93,.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.setRow .chev{color:var(--muted);font-size:17px}
+.setRow.dangerRow{color:#e8a49a}
 </style>
 </head>
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v32</div>
+<div class="sub">YUAN STUDIO · v33</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -123,10 +133,10 @@ button:disabled{opacity:.45;cursor:default}
 <!-- 設定 -->
 <div id="settingsCard" class="hidden">
   <div class="card">
-    <div class="row"><button class="small" id="settingsBack">‹ 返回</button><b style="flex:1">設定</b></div>
-    <div class="checkRow" id="renameBtn"><span style="flex:1">改名字</span><span>›</span></div>
-    <div class="checkRow" id="passwordBtn"><span style="flex:1">改密碼</span><span>›</span></div>
-    <div class="checkRow" id="logoutBtn"><span style="flex:1">登出</span><span>›</span></div>
+    <div class="setHead"><button class="setBack" id="settingsBack">‹ 返回</button><b>設定</b></div>
+    <div class="setRow" id="renameBtn"><span class="setIco">✎</span><span style="flex:1">改名字</span><span class="chev">›</span></div>
+    <div class="setRow" id="passwordBtn"><span class="setIco">🔑</span><span style="flex:1">改密碼</span><span class="chev">›</span></div>
+    <div class="setRow dangerRow" id="logoutBtn"><span class="setIco">⏻</span><span style="flex:1">登出</span><span class="chev">›</span></div>
   </div>
 </div>
 
