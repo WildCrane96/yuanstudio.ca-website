@@ -252,7 +252,9 @@ function t(key, vars){
   return s;
 }
 function trErr(msg){ var m = ERR_I18N[msg]; return m ? (m[LANG] || m.zh) : msg; }
-var callIncoming = false, statusKey = null, statusArg = "";
+var callIncoming = false, callAnswered = false, statusKey = null, statusArg = "";
+// 接通/已點接聽：接聽鈕連同外層容器和「接聽」標籤一起消失，掛斷標籤由拒絕切回掛斷
+function markAnswered(){ callAnswered = true; $("answerBtn").classList.add("hidden"); $("answerWrap").classList.add("hidden"); $("hangLabel").textContent = t("hangup"); }
 function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callStatus").textContent = t(key) + statusArg; }
 function syncNativeLang(){ try{ if(window.YuanCall && YuanCall.setLanguage) YuanCall.setLanguage(LANG); }catch(e){} }
 function applyLang(){
@@ -266,7 +268,7 @@ function applyLang(){
   $("msgInput").lang = LANG === "zh" ? "zh-Hant" : LANG;
   $("authBtn").textContent = registering ? t("register") : t("login");
   $("authToggle").textContent = registering ? t("haveAccount") : t("firstUse");
-  $("hangLabel").textContent = callIncoming ? t("reject") : t("hangup");
+  $("hangLabel").textContent = (callIncoming && !callAnswered) ? t("reject") : t("hangup");
   if(statusKey) $("callStatus").textContent = t(statusKey) + statusArg;
   if(me) $("myId").textContent = t("myUsername", {u: me.username});
   if(chatGroup && !chatGroup.avatar) $("chatAvatar").innerHTML = '<span class="in">' + t("groupChar") + '</span>';
@@ -851,7 +853,7 @@ function setupPc(peer, kind){
     };
     pc.onconnectionstatechange = function(){
       if(!pc) return;
-      if(pc.connectionState === "connected"){ stopNativeRinging(); setStatus("inCall"); startAdapt(); startTick(); }
+      if(pc.connectionState === "connected"){ stopNativeRinging(); markAnswered(); setStatus("inCall"); startAdapt(); startTick(); }
       if(pc.connectionState === "disconnected") setStatus("netUnstable");
       if(pc.connectionState === "failed") setStatus("connFail");
     };
@@ -916,7 +918,7 @@ function startTick(){
 }
 
 function showCall(peer, kind, status, incoming){
-  callIncoming = incoming;
+  callIncoming = incoming; callAnswered = false;
   setNativeCallActive(true);
   callPeer = peer; callKind = kind;
   $("callView").style.display = "block";
@@ -965,7 +967,7 @@ function onSignal(from, sig){
   } else if(sig.kind === "accept"){
     // 對方接了，我方發 offer
     if(!callPeer || callPeer.id !== from.id) return;
-    stopNativeRinging();
+    stopNativeRinging(); markAnswered();
     setStatus("connecting");
     setupPc(callPeer, callKind).then(function(){
       return pc.createOffer();
@@ -978,8 +980,8 @@ function onSignal(from, sig){
   } else if(sig.kind === "offer"){
     incomingOffer = sig;
     if(!callPeer) showIncoming(from, callKind);
-    // 已點接聽（answerBtn 隱藏）就直接應答；還沒點就等點
-    if($("answerBtn").classList.contains("hidden")){ stopNativeRinging(); answerOffer(from); }
+    // 已點接聽就直接應答；還沒點就等點
+    if(callAnswered){ stopNativeRinging(); answerOffer(from); }
   } else if(sig.kind === "answer"){
     stopNativeRinging();
     if(pc) pc.setRemoteDescription(sig.sdp).then(flushIce).catch(function(){});
@@ -1024,7 +1026,7 @@ function answerOffer(from){
 }
 $("answerBtn").onclick = function(){
   stopNativeRinging();
-  $("answerBtn").classList.add("hidden"); setStatus("connecting");
+  markAnswered(); setStatus("connecting");
   if(incomingOffer) answerOffer(callPeer);
   else signal(callPeer.id, {kind:"accept", call_id:callId});
 };
