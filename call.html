@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v22</div>
+<div class="sub">YUAN STUDIO · v23</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -357,11 +357,7 @@ function fitChat(){
   }
   $("msgs").scrollTop = $("msgs").scrollHeight;
 }
-if(window.visualViewport){
-  window.visualViewport.addEventListener("resize", fitChat);
-}
-window.addEventListener("resize", fitChat);
-$("msgInput").addEventListener("focus", function(){ setTimeout(function(){ $("msgs").scrollTop=$("msgs").scrollHeight; }, 300); });
+
 function clearMsgContent(d){
   Array.prototype.slice.call(d.childNodes).forEach(function(n){
     if(!(n.nodeType === 1 && n.className === "sender")) d.removeChild(n);
