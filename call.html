@@ -35,6 +35,12 @@ body.ny .avatar::before,body.ny #callAvatar .big::before{content:"";position:abs
 body.ny .avatar::after,body.ny #callAvatar .big::after{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;border:1px dotted rgba(232,201,138,.65);animation:nySpin 14s linear infinite}
 @keyframes nyTwinkle{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes nySpin{to{transform:rotate(360deg)}}
+/* 頁面轉場（稀源 2027-01-01 定）：二級頁右滑入+淡入約280ms柔和曲線無彈跳，返回反向 */
+.pageIn{animation:pageIn .28s cubic-bezier(.32,.72,.24,1)}
+.pageBack{animation:pageBack .26s cubic-bezier(.32,.72,.24,1)}
+@keyframes pageIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes pageBack{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.avatar{transition:transform .15s ease}.avatar:active,.friend:active .avatar{transform:scale(.93)}
 .nySwitch{flex:none;width:44px;height:25px;border-radius:999px;border:1px solid rgba(200,164,93,.5);background:transparent;position:relative;padding:0}
 .nySwitch i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#8a7a5c;transition:.2s}
 .nySwitch.on i{left:21px;background:var(--gold2)}
@@ -389,7 +395,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-15";
+var PAGE_VERSION = "v2027.01.01-16";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -734,10 +740,14 @@ $("passwordBtn").onclick = function(){
     .catch(function(e){ alert(e.message); });
 };
 $("smsBtn").onclick=function(){ location.href = "sms.html"; };
-$("settingsBtn").onclick=function(){$("homeCard").classList.add("hidden");$("settingsCard").classList.remove("hidden");};
+var homeScrollY=0;
+function animateIn(el,back){ if(!el) return; el.classList.remove("pageIn","pageBack"); void el.offsetWidth; el.classList.add(back?"pageBack":"pageIn"); el.addEventListener("animationend",function h(){ el.classList.remove("pageIn","pageBack"); el.removeEventListener("animationend",h); }); }
+function leaveHome(){ homeScrollY=window.scrollY||0; $("homeCard").classList.add("hidden"); }
+function backHome(){ $("homeCard").classList.remove("hidden"); animateIn($("homeCard"),true); window.scrollTo(0,homeScrollY); }
+$("settingsBtn").onclick=function(){leaveHome();$("settingsCard").classList.remove("hidden");animateIn($("settingsCard"));};
 if(window.YuanCall && YuanCall.openPermissions) $("permBtn").classList.remove("hidden");
 $("permBtn").onclick=function(){ try{ YuanCall.openPermissions(); }catch(e){} };
-$("settingsBack").onclick=function(){$("settingsCard").classList.add("hidden");$("homeCard").classList.remove("hidden");};
+$("settingsBack").onclick=function(){$("settingsCard").classList.add("hidden");backHome();};
 $("logoutBtn").onclick = function(){ syncAuthToken(""); localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
 
 function enterHome(){
@@ -886,9 +896,9 @@ $("createGroupBtn").onclick = function(){
 // ---------- 聊天 ----------
 function openChat(f){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
-  chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
+  chatPeer = f; chatGroup = null; delete unread[f.id]; leaveHome();
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name; $("chatWho").style.cursor = ""; $("chatAvatar").classList.add("hidden");
+  $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = f.display_name; $("chatWho").style.cursor = ""; $("chatAvatar").classList.add("hidden");
   $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
@@ -899,9 +909,9 @@ function openChat(f){ clearQuote(); hideMsgMenu();
 }
 function openGroup(g){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
-  chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
+  chatGroup = g; chatPeer = null; delete unread["g" + g.id]; leaveHome();
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR;
+  $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR;
   $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
@@ -911,7 +921,7 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
     if(d.messages && d.messages.length) markRead(null, g.id, d.messages[d.messages.length-1].id);
   }).catch(function(e){ alert(e.message); });
 }
-function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); }
+function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; backHome(); loadUnread(); loadFriends(); loadGroups(); }
 window.addEventListener("popstate", function(){ if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
@@ -1664,15 +1674,15 @@ function loadPostsUnread(){
 function openMoments(){
   history.pushState({moments:1}, "");
   momentsOpen = true;
-  $("homeCard").classList.add("hidden");
-  $("momentsCard").classList.remove("hidden");
+  leaveHome();
+  $("momentsCard").classList.remove("hidden"); animateIn($("momentsCard"));
   window.scrollTo(0, 0);
   loadPosts(true);
 }
 function closeMoments(){
   momentsOpen = false;
   $("momentsCard").classList.add("hidden");
-  $("homeCard").classList.remove("hidden");
+  backHome();
   loadPostsUnread();
 }
 $("momentsEntry").onclick = openMoments;
