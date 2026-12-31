@@ -28,7 +28,7 @@ button.small{padding:7px 14px;min-height:38px;font-size:13.5px}
 /* 聊天時全屏貼住可視區（鍵盤彈出由 JS 按 visualViewport 縮高），輸入欄不被鍵盤擋 */
 body.chatting h1,body.chatting .sub{display:none}
 body.chatting main{padding:0}
-body.chatting #chatBox{position:fixed;top:env(safe-area-inset-top);left:0;right:0;max-width:520px;margin:0 auto;z-index:40;border-radius:0;border-left:0;border-right:0;height:calc(100dvh - env(safe-area-inset-top))}
+body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-area-inset-top));left:0;right:0;max-width:520px;margin:0 auto;z-index:40;border-radius:0;border-left:0;border-right:0;height:100dvh}
 #chatHead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 #msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.55;word-break:break-word}
@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v27</div>
+<div class="sub">YUAN STUDIO · v28</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
