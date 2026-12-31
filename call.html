@@ -78,7 +78,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
-  <input id="authUser" placeholder="用戶名（小寫英文/數字）" autocomplete="username">
+  <input id="authUser" placeholder="用戶名（中文/英文/數字）" autocomplete="username">
   <input id="authName" placeholder="顯示名字（註冊時填，如：張老師）" class="hidden">
   <div class="passWrap"><input id="authPass" type="password" placeholder="密碼" autocomplete="current-password"><button type="button" class="eye" id="passEye" title="顯示/隱藏密碼">👁</button></div>
   <button id="authBtn" class="primary">登入</button>
@@ -166,7 +166,7 @@ function api(path, opts){
 }
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 // 頭像（測試期按 username 映射；正式版再做上傳）
-var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg"};
+var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg"};
 function avatarUrl(p){
   if(!p) return "";
   if(p.username && AVATARS[p.username]) return AVATARS[p.username];
