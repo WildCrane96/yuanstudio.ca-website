@@ -775,7 +775,7 @@ function tuneReceivers(pc){
       if(!r.track)return;
       // Low-latency playout: video buffer to minimum, audio small buffer
       // (audio clarity/stability first, only trim excess delay).
-      var ms=r.track.kind==="video"?0:60;
+      var ms=r.track.kind==="video"?40:60;
       try{if("jitterBufferTarget" in r)r.jitterBufferTarget=ms}catch(e){}
       try{if("playoutDelayHint" in r)r.playoutDelayHint=ms/1000}catch(e){}
     });
@@ -799,15 +799,21 @@ function boostBitrate(){
       var p=sender.getParameters();
       if(!p.encodings||!p.encodings.length)p.encodings=[{}];
       var base=sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate;
-      var div=[1,2,4,8][adaptLevel]||1,scale=[1,1.5,2,3][adaptLevel]||1;
+      var div=[1,1.6,2.5,4][adaptLevel]||1,scale=[1,1,1.5,2][adaptLevel]||1;
+      // Resolution floor ~640 on the long side: cap downscale so we never
+      // drop to 240p (720p source keeps >=640 wide). Bitrate/framerate go first.
+      try{var ts=sender.track.getSettings?sender.track.getSettings():{};
+        var longSide=Math.max(ts.width||0,ts.height||0);
+        if(longSide>640)scale=Math.min(scale,longSide/640);else scale=1;
+      }catch(e){}
       p.encodings.forEach(function(enc){
-        enc.maxBitrate=Math.max(300000,Math.round(base/div));
+        enc.maxBitrate=Math.max(600000,Math.round(base/div));
         enc.maxFramerate=[30,24,20,15][adaptLevel]||30;enc.scaleResolutionDownBy=scale;
         try{enc.priority=adaptLevel>0?"low":"medium";enc.networkPriority=adaptLevel>0?"low":"medium"}catch(e){}
       });
       // Camera: keep motion/latency, drop resolution first.
       // Shared score: keep resolution while network is fine, go balanced once degraded.
-      try{p.degradationPreference=sharing?(adaptLevel>0?"balanced":"maintain-resolution"):"maintain-framerate"}catch(e){}
+      try{p.degradationPreference=sharing?(adaptLevel>0?"balanced":"maintain-resolution"):"balanced"}catch(e){}
       sender.setParameters(p).catch(function(){});
     });
   }catch(e){}
@@ -905,13 +911,13 @@ function updateQuality(){
       var avail=(pair&&pair.availableOutgoingBitrate)?pair.availableOutgoingBitrate:null;
       var rtt=(pair&&typeof pair.currentRoundTripTime==="number")?pair.currentRoundTripTime:null;
       var jit=(inbound&&typeof inbound.jitter==="number")?inbound.jitter:null;
-      var curBase=(sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate)/([1,2,4,8][adaptLevel]||1);
-      var severe=(frac!=null&&frac>0.15)||(avail!=null&&avail<curBase*0.45)||(rtt!=null&&rtt>0.6);
-      var bad=severe||(frac!=null&&frac>0.03)||(avail!=null&&avail<curBase*0.85)||(rtt!=null&&rtt>0.35)||(jit!=null&&jit>0.08);
-      var good=(frac==null||frac<0.01)&&(avail==null||avail>curBase*1.8)&&(rtt==null||rtt<0.2)&&(jit==null||jit<0.03);
+      var curBase=(sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate)/([1,1.6,2.5,4][adaptLevel]||1);
+      var severe=(frac!=null&&frac>0.2)||(avail!=null&&avail<curBase*0.35)||(rtt!=null&&rtt>0.8);
+      var bad=severe||(frac!=null&&frac>0.05)||(avail!=null&&avail<curBase*0.7)||(rtt!=null&&rtt>0.45)||(jit!=null&&jit>0.12);
+      var good=(frac==null||frac<0.01)&&(avail==null||avail>curBase*2.2)&&(rtt==null||rtt<0.2)&&(jit==null||jit<0.03);
       if(bad){adaptBad+=severe?2:1;adaptGood=0}else if(good){adaptGood++;adaptBad=0}else{adaptBad=0}
-      if(adaptBad>=2&&adaptLevel<3){adaptLevel++;adaptBad=0;adaptGood=0;boostBitrate()}
-      else if(adaptGood>=20&&adaptLevel>0){adaptLevel--;adaptGood=0;boostBitrate()}
+      if(adaptBad>=4&&adaptLevel<3){adaptLevel++;adaptBad=0;adaptGood=0;boostBitrate()}
+      else if(adaptGood>=40&&adaptLevel>0){adaptLevel--;adaptGood=0;boostBitrate()}
       tuneReceivers(call.peerConnection);
     }catch(e){}
     var rLine=t("qRemote")+" "+fmtRes((inbound&&inbound.frameWidth)||rw,(inbound&&inbound.frameHeight)||rh);
