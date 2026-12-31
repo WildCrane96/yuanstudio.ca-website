@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v19</div>
+<div class="sub">YUAN STUDIO · v20</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -123,6 +123,7 @@ button:disabled{opacity:.45;cursor:default}
   <div id="chatHead">
     <button class="small" id="chatBack">‹ 返回</button>
     <b id="chatWho" style="flex:1"></b>
+    <button class="small hidden" id="groupAdd">＋拉人</button>
     <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
@@ -326,7 +327,7 @@ function openChat(f){
   chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
-  $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden");
+  $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
     if(!chatPeer || chatPeer.id !== f.id) return;
@@ -337,7 +338,7 @@ function openGroup(g){
   chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name;
-  $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); // 群通話不做
+  $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
     if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
@@ -460,6 +461,18 @@ function sendMsg(){
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 $("sendBtn").onclick = sendMsg;
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
+$("groupAdd").onclick = function(){
+  if(!chatGroup) return;
+  var memberIds = (chatGroup.members||[]).map(function(m){return m.id;});
+  var cands = friends.filter(function(f){ return memberIds.indexOf(f.id) < 0; });
+  if(!cands.length){ alert("好友都已經在群裡了"); return; }
+  var list = cands.map(function(f,i){ return (i+1)+". "+f.display_name; }).join("\n");
+  var pick = prompt("拉誰進群？輸入編號：\n"+list);
+  var f = cands[parseInt(pick,10)-1]; if(!f) return;
+  api("/api/groups/add", {method:"POST", body:{group:chatGroup.id, member_ids:[f.id]}})
+    .then(function(){ alert("已把 "+f.display_name+" 拉進群"); loadGroups(); })
+    .catch(function(e){ alert(e.message); });
+};
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
 
 // ---------- 發圖片/檔案 ----------
