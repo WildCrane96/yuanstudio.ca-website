@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>好友通話 · Yuan Studio</title>
+<style>
+:root{--bg:#100f0d;--panel:#1c1a16;--panel2:#24211b;--ink:#f3e7cf;--muted:rgba(243,231,207,.55);--gold:#c8a45d;--gold2:#e8c98a;--line:rgba(200,164,93,.28);--danger:#d46a5e;--ok:#7fc97f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC",serif}
+main{max-width:520px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:24px;letter-spacing:.18em;text-align:center;margin:8px 0 2px}
+.sub{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+input{width:100%;background:rgba(0,0,0,.4);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;margin:6px 0;font-family:inherit}
+button{font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;border-radius:999px;padding:11px 20px;border:1px solid var(--gold);background:rgba(200,164,93,.08);color:var(--ink);min-height:46px}
+button.primary{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#1d1505;border-color:transparent;width:100%}
+button.danger{border-color:var(--danger);color:#f3beb5}
+button.small{padding:7px 14px;min-height:38px;font-size:13.5px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.friend{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(200,164,93,.14)}
+.friend:last-child{border-bottom:0}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(150deg,var(--gold2),#8a6d35);color:#1d1505;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
+.friend .nm{flex:1;min-width:0}.friend .nm b{display:block;font-size:16px}.friend .nm span{color:var(--muted);font-size:12.5px}
+.iconbtn{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#chatBox{display:none;flex-direction:column;height:62dvh}
+#chatHead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#msgs{flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.55;word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(200,164,93,.28);border-bottom-right-radius:5px}
+.msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
+#sendRow{display:flex;gap:8px}#sendRow input{flex:1;margin:0}
+#callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908}
+#localVideo{position:absolute;right:14px;bottom:110px;width:28%;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--gold);transform:scaleX(-1);background:#000}
+#callInfo{position:absolute;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;text-shadow:0 2px 12px #000}
+#callInfo .who{font-size:24px;font-weight:900;letter-spacing:.08em}
+#callInfo .st{color:var(--gold2);font-size:14px;margin-top:4px}
+#callBtns{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:18px}
+.cbtn{width:62px;height:62px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:0}
+.cbtn svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cbtn.hang{background:#c0392b}.cbtn.answer{background:#2e9e4f}.cbtn.gray{background:rgba(255,255,255,.18)}
+.cbtn.off{background:#c0392b}
+.note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>好友通話</h1>
+<div class="sub">YUAN STUDIO</div>
+
+<!-- 登入 -->
+<div id="authCard" class="card hidden">
+  <input id="authUser" placeholder="用戶名（小寫英文/數字）" autocomplete="username">
+  <input id="authName" placeholder="顯示名字（註冊時填，如：張老師）" class="hidden">
+  <input id="authPass" type="password" placeholder="密碼" autocomplete="current-password">
+  <button id="authBtn" class="primary">登入</button>
+  <p class="note"><a href="#" id="authToggle" style="color:var(--gold2)">第一次用？註冊一個</a></p>
+  <p class="note" id="apiNote"></p>
+</div>
+
+<!-- 好友 -->
+<div id="homeCard" class="hidden">
+  <div class="card">
+    <div class="row">
+      <div style="flex:1"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
+      <button class="small" id="logoutBtn">登出</button>
+    </div>
+  </div>
+  <div class="card" id="reqCard" style="display:none">
+    <b>好友申請</b><div id="reqList"></div>
+  </div>
+  <div class="card">
+    <b>聯繫人</b>
+    <div id="friendList"><p class="note">還沒有好友，在下面加一個</p></div>
+  </div>
+  <div class="card">
+    <b>加好友</b>
+    <input id="addUser" placeholder="對方的用戶名">
+    <button id="addBtn" class="primary">發送申請</button>
+  </div>
+</div>
+
+<!-- 聊天 -->
+<div id="chatBox" class="card">
+  <div id="chatHead">
+    <button class="small" id="chatBack">‹ 返回</button>
+    <b id="chatWho" style="flex:1"></b>
+    <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
+    <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
+  </div>
+  <div id="msgs"></div>
+  <div id="sendRow"><input id="msgInput" placeholder="寫消息…"><button id="sendBtn">發送</button></div>
+</div>
+</main>
+
+<!-- 通話 -->
+<div id="callView">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div id="callInfo"><div class="who" id="callWho"></div><div class="st" id="callStatus"></div></div>
+  <div id="callBtns">
+    <button class="cbtn gray" id="muteBtn" title="靜音"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
+    <button class="cbtn answer hidden" id="answerBtn" title="接聽"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
+    <button class="cbtn hang" id="hangBtn" title="掛斷"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
+    <button class="cbtn gray" id="camBtn" title="攝像頭"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// 後端地址：部署 Worker 後填這裡；也可加 ?api=https://... 或在瀏覽器存 localStorage
+var API_BASE = new URLSearchParams(location.search).get("api")
+  || localStorage.getItem("call_api") || "https://yuanstudio-call.zhangxiyuan96.workers.dev";
+var $ = function(id){return document.getElementById(id)};
+var token = localStorage.getItem("call_token") || "";
+var me = JSON.parse(localStorage.getItem("call_me") || "null");
+var friends = [], chatPeer = null, ws = null, wsRetry = 0;
+
+function api(path, opts){
+  opts = opts || {};
+  return fetch(API_BASE + path, {
+    method: opts.method || "GET",
+    headers: {"Content-Type":"application/json", "Authorization":"Bearer " + token},
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(r){ return r.json().then(function(d){
+    if(!r.ok) throw new Error(d.error || ("HTTP " + r.status)); return d; }); });
+}
+function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+// ---------- 登入/註冊 ----------
+var registering = false;
+$("authToggle").onclick = function(e){ e.preventDefault(); registering = !registering;
+  $("authName").classList.toggle("hidden", !registering);
+  $("authBtn").textContent = registering ? "註冊" : "登入";
+  $("authToggle").textContent = registering ? "已有帳號？登入" : "第一次用？註冊一個"; };
+$("authBtn").onclick = function(){
+  var body = {username: $("authUser").value.trim(), password: $("authPass").value,
+              display_name: $("authName").value.trim()};
+  api(registering ? "/api/register" : "/api/login", {method:"POST", body:body})
+    .then(function(d){ token = d.token; me = d.user;
+      localStorage.setItem("call_token", token); localStorage.setItem("call_me", JSON.stringify(me));
+      enterHome(); })
+    .catch(function(e){ alert(e.message); });
+};
+$("logoutBtn").onclick = function(){ localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
+
+function enterHome(){
+  $("authCard").classList.add("hidden"); $("homeCard").classList.remove("hidden");
+  $("myName").textContent = me.display_name;
+  $("myId").textContent = "我的用戶名：" + me.username + "（告訴朋友這個加你）";
+  loadFriends(); connectWs(); reportFcmToken();
+  // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
+  var q = new URLSearchParams(location.search);
+  if(q.get("incoming")) showIncoming({id:+q.get("incoming"), display_name:q.get("name")||"好友"}, q.get("kind")||"video");
+}
+
+// ---------- 好友 ----------
+function loadFriends(){
+  api("/api/friends").then(function(d){
+    friends = d.friends;
+    $("friendList").innerHTML = friends.length ? "" : '<p class="note">還沒有好友，在下面加一個</p>';
+    friends.forEach(function(f){
+      var div = document.createElement("div"); div.className = "friend";
+      div.innerHTML = '<div class="avatar">' + esc(f.display_name[0]||"?") + '</div>' +
+        '<div class="nm"><b>' + esc(f.display_name) + '</b><span>@' + esc(f.username) + '</span></div>' +
+        '<button class="iconbtn" data-act="chat" title="聊天"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>' +
+        '<button class="iconbtn" data-act="voice" title="語音"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>' +
+        '<button class="iconbtn" data-act="video" title="視頻"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>';
+      div.querySelector('[data-act="chat"]').onclick = function(){ openChat(f); };
+      div.querySelector('[data-act="voice"]').onclick = function(){ startCall(f, "voice"); };
+      div.querySelector('[data-act="video"]').onclick = function(){ startCall(f, "video"); };
+      $("friendList").appendChild(div);
+    });
+    var reqs = d.requests || [];
+    $("reqCard").style.display = reqs.length ? "" : "none";
+    $("reqList").innerHTML = "";
+    reqs.forEach(function(r){
+      var div = document.createElement("div"); div.className = "friend";
+      div.innerHTML = '<div class="avatar">' + esc(r.display_name[0]||"?") + '</div>' +
+        '<div class="nm"><b>' + esc(r.display_name) + '</b><span>@' + esc(r.username) + ' 想加你</span></div>' +
+        '<button class="small" data-a="1">接受</button><button class="small danger" data-a="0">拒絕</button>';
+      div.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+        api("/api/friends/respond", {method:"POST", body:{request_id:r.id, accept:b.dataset.a==="1"}})
+          .then(loadFriends).catch(function(e){alert(e.message)}); }; });
+      $("reqList").appendChild(div);
+    });
+  }).catch(function(e){ if(/未登入/.test(e.message)){ localStorage.removeItem("call_token"); location.reload(); } });
+}
+$("addBtn").onclick = function(){
+  api("/api/friends/request", {method:"POST", body:{username:$("addUser").value.trim()}})
+    .then(function(){ alert("申請已發送，等對方接受"); $("addUser").value=""; })
+    .catch(function(e){ alert(e.message); });
+};
+
+// ---------- 聊天 ----------
+function openChat(f){
+  chatPeer = f; $("homeCard").classList.add("hidden");
+  $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
+  api("/api/messages?peer=" + f.id).then(function(d){
+    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id); });
+  }).catch(function(e){ alert(e.message); });
+}
+$("chatBack").onclick = function(){ chatPeer=null; $("chatBox").style.display="none"; $("homeCard").classList.remove("hidden"); loadFriends(); };
+function addMsg(text, mine){
+  var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them"); d.textContent = text;
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function sendMsg(){
+  var t = $("msgInput").value.trim(); if(!t || !chatPeer) return;
+  $("msgInput").value = ""; addMsg(t, true);
+  api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}}).catch(function(e){ alert(e.message); });
+}
+$("sendBtn").onclick = sendMsg;
+$("msgInput").addEventListener("keydown", function(e){ if(e.key==="Enter") sendMsg(); });
+$("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
+$("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
+
+// ---------- WebSocket 在線信箱 ----------
+function connectWs(){
+  if(ws) try{ ws.close(); }catch(e){}
+  ws = new WebSocket(API_BASE.replace(/^http/, "ws") + "/ws?token=" + encodeURIComponent(token));
+  ws.onopen = function(){ wsRetry = 0; };
+  ws.onmessage = function(ev){
+    var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.type === "message"){
+      if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false);
+      else loadFriends();
+    } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
+    else if(m.type === "signal"){ onSignal(m.from, m.signal); }
+  };
+  ws.onclose = function(){ if(token) setTimeout(connectWs, Math.min(15000, 1000 * ++wsRetry)); };
+}
+function signal(peerId, sig){ return api("/api/signal", {method:"POST", body:{to:peerId, signal:sig}}); }
+function reportFcmToken(){
+  // app 端橋：window.YuanCall.getFcmToken()（FCM 集成後才有值）
+  try{
+    if(window.YuanCall && window.YuanCall.getFcmToken){
+      var t = window.YuanCall.getFcmToken();
+      if(t) api("/api/fcm-token", {method:"POST", body:{token:t}});
+    }
+  }catch(e){}
+}
+
+// ---------- 通話（WebRTC） ----------
+// 原則：語音清晰度優先（Opus 高碼率、FEC、DTX 關閉保音樂聲），
+// 視頻碼率隨網絡自適應升降，網絡差先降視頻、保聲音。
+var pc = null, localStream = null, callPeer = null, callKind = "video",
+    callId = null, pendingIce = [], adaptTimer = null, callStart = 0, tickTimer = null;
+
+function getIce(){
+  return api("/api/turn").then(function(d){ return d.iceServers; })
+    .catch(function(){ return [{urls:["stun:stun.cloudflare.com:3478","stun:stun.l.google.com:19302"]}]; });
+}
+function getMedia(kind){
+  return navigator.mediaDevices.getUserMedia({
+    audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1},
+    video: kind === "video" ? {width:{ideal:1280}, height:{ideal:720}, facingMode:"user"} : false
+  });
+}
+function preferAudioQuality(sdp){
+  // Opus：最高碼率 64kbps、開 FEC 抗丟包、不開 DTX（吉他聲不被切）
+  return sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/, "a=fmtp:$1 $2;maxaveragebitrate=64000;stereo=0");
+}
+function setupPc(peer, kind){
+  return getIce().then(function(ice){
+    pc = new RTCPeerConnection({iceServers: ice});
+    pc.onicecandidate = function(e){
+      if(e.candidate) signal(peer.id, {kind:"ice", call_id:callId, candidate:e.candidate});
+    };
+    pc.ontrack = function(e){ $("remoteVideo").srcObject = e.streams[0]; };
+    pc.onconnectionstatechange = function(){
+      if(!pc) return;
+      if(pc.connectionState === "connected"){ setCallStatus("通話中"); startAdapt(); startTick(); }
+      if(pc.connectionState === "disconnected") setCallStatus("網絡不穩，重連中…");
+      if(pc.connectionState === "failed") setCallStatus("連接失敗");
+    };
+    return getMedia(kind);
+  }).then(function(stream){
+    localStream = stream;
+    $("localVideo").srcObject = stream;
+    $("localVideo").style.display = kind === "video" ? "" : "none";
+    stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
+    // 音頻軌優先級最高
+    pc.getSenders().forEach(function(s){
+      if(s.track && s.track.kind === "audio"){
+        var p = s.getParameters(); p.priority = "high"; p.networkPriority = "high";
+        if(p.encodings && p.encodings[0]) p.encodings[0].maxBitrate = 64000;
+        s.setParameters(p).catch(function(){});
+      }
+    });
+  });
+}
+// 自適應：每 3 秒看丟包/往返延遲，視頻碼率 150kbps~2.5Mbps 升降，音頻不動
+function startAdapt(){
+  stopAdapt(); var level = 3; // 0..5
+  var rates = [150000, 300000, 600000, 1000000, 1600000, 2500000];
+  adaptTimer = setInterval(function(){
+    if(!pc) return;
+    pc.getStats().then(function(stats){
+      var loss = 0, rtt = 0;
+      stats.forEach(function(r){
+        if(r.type === "remote-inbound-rtp" && r.kind === "video"){
+          loss = r.fractionLost || 0; rtt = r.roundTripTime || 0;
+        }
+      });
+      if(loss > 0.08 || rtt > 0.6) level = Math.max(0, level - 1);
+      else if(loss < 0.02 && rtt < 0.3) level = Math.min(5, level + 1);
+      pc.getSenders().forEach(function(s){
+        if(s.track && s.track.kind === "video"){
+          var p = s.getParameters();
+          if(p.encodings && p.encodings[0]){
+            p.encodings[0].maxBitrate = rates[level];
+            p.encodings[0].maxFramerate = level <= 1 ? 15 : 30;
+            s.setParameters(p).catch(function(){});
+          }
+        }
+      });
+    }).catch(function(){});
+  }, 3000);
+}
+function stopAdapt(){ if(adaptTimer){ clearInterval(adaptTimer); adaptTimer = null; } }
+function startTick(){
+  if(tickTimer) return; callStart = Date.now();
+  tickTimer = setInterval(function(){
+    var s = Math.floor((Date.now() - callStart) / 1000);
+    setCallStatus("通話中 " + Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"));
+  }, 1000);
+}
+function setCallStatus(t){ $("callStatus").textContent = t; }
+function showCall(peer, kind, status, incoming){
+  callPeer = peer; callKind = kind;
+  $("callView").style.display = "block";
+  $("callWho").textContent = peer.display_name;
+  setCallStatus(status);
+  $("answerBtn").classList.toggle("hidden", !incoming);
+  $("camBtn").style.display = kind === "video" ? "" : "none";
+}
+function endCallUI(){
+  stopAdapt(); if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+  if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
+  if(pc){ pc.close(); pc = null; }
+  $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
+  $("callView").style.display = "none"; callPeer = null; callId = null; pendingIce = [];
+}
+
+function startCall(peer, kind){
+  callId = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  showCall(peer, kind, kind === "video" ? "正在呼叫（視頻）…" : "正在呼叫（語音）…", false);
+  signal(peer.id, {kind:"invite", call_id:callId, call_kind:kind}).catch(function(e){ alert(e.message); endCallUI(); });
+}
+var incomingOffer = null;
+function showIncoming(peer, kind){
+  showCall(peer, kind, kind === "video" ? "視頻來電" : "語音來電", true);
+}
+function onSignal(from, sig){
+  if(!sig) return;
+  if(sig.kind === "invite"){
+    if(callPeer){ signal(from.id, {kind:"reject", call_id:sig.call_id, reason:"busy"}); return; }
+    callId = sig.call_id; showIncoming(from, sig.call_kind || "video");
+    signal(from.id, {kind:"ringing", call_id:callId});
+  } else if(sig.kind === "ringing"){
+    if(callPeer && callPeer.id === from.id) setCallStatus("對方響鈴中…");
+  } else if(sig.kind === "accept"){
+    // 對方接了，我方發 offer
+    if(!callPeer || callPeer.id !== from.id) return;
+    setCallStatus("接通中…");
+    setupPc(callPeer, callKind).then(function(){
+      return pc.createOffer();
+    }).then(function(offer){
+      offer.sdp = preferAudioQuality(offer.sdp);
+      return pc.setLocalDescription(offer).then(function(){
+        return signal(from.id, {kind:"offer", call_id:callId, sdp:pc.localDescription});
+      });
+    }).catch(function(e){ alert("開攝像頭/麥克風失敗：" + e.message); hangup(); });
+  } else if(sig.kind === "offer"){
+    incomingOffer = sig;
+    if(!callPeer) showIncoming(from, callKind);
+    // 已點接聽（answerBtn 隱藏）就直接應答；還沒點就等點
+    if($("answerBtn").classList.contains("hidden")) answerOffer(from);
+  } else if(sig.kind === "answer"){
+    if(pc) pc.setRemoteDescription(sig.sdp).then(flushIce).catch(function(){});
+  } else if(sig.kind === "ice"){
+    if(pc && pc.remoteDescription) pc.addIceCandidate(sig.candidate).catch(function(){});
+    else pendingIce.push(sig.candidate);
+  } else if(sig.kind === "reject"){
+    setCallStatus(sig.reason === "busy" ? "對方忙線" : "對方拒絕");
+    setTimeout(endCallUI, 1500);
+  } else if(sig.kind === "hangup"){
+    setCallStatus("通話結束"); setTimeout(endCallUI, 800);
+  }
+}
+function flushIce(){
+  pendingIce.forEach(function(c){ pc.addIceCandidate(c).catch(function(){}); });
+  pendingIce = [];
+}
+function answerOffer(from){
+  setupPc(from, callKind).then(function(){
+    return pc.setRemoteDescription(incomingOffer.sdp);
+  }).then(function(){
+    flushIce(); return pc.createAnswer();
+  }).then(function(ans){
+    ans.sdp = preferAudioQuality(ans.sdp);
+    return pc.setLocalDescription(ans);
+  }).then(function(){
+    return signal(from.id, {kind:"answer", call_id:callId, sdp:pc.localDescription});
+  }).catch(function(e){ alert("接聽失敗：" + e.message); hangup(); });
+}
+$("answerBtn").onclick = function(){
+  $("answerBtn").classList.add("hidden"); setCallStatus("接通中…");
+  if(incomingOffer) answerOffer(callPeer);
+  else signal(callPeer.id, {kind:"accept", call_id:callId});
+};
+function hangup(){
+  if(callPeer) signal(callPeer.id, {kind: pc ? "hangup" : "reject", call_id:callId}).catch(function(){});
+  endCallUI();
+}
+$("hangBtn").onclick = hangup;
+$("muteBtn").onclick = function(){
+  if(!localStream) return;
+  var t = localStream.getAudioTracks()[0]; if(!t) return;
+  t.enabled = !t.enabled; $("muteBtn").classList.toggle("off", !t.enabled);
+};
+$("camBtn").onclick = function(){
+  if(!localStream) return;
+  var t = localStream.getVideoTracks()[0]; if(!t) return;
+  t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled);
+};
+
+// ---------- 啟動 ----------
+if(API_BASE.indexOf("REPLACE_ME") >= 0)
+  $("apiNote").textContent = "後端還沒部署（API_BASE 未填），部署 Worker 後把地址填進 call.html 頂部。";
+if(token && me) enterHome(); else $("authCard").classList.remove("hidden");
+</script>
+</body>
+</html>
