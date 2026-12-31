@@ -36,7 +36,7 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
 /* 右邊留空避開 app 右下角 ☎ 懸浮鈕，免得壓住發送按鈕 */
 #sendRow{display:flex;gap:8px;padding-right:54px;padding-bottom:env(safe-area-inset-bottom)}
-#sendRow textarea{resize:none;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
+#sendRow input{height:46px;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
 #sendBtn{flex:none}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
@@ -127,7 +127,7 @@ button:disabled{opacity:.45;cursor:default}
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
-  <div id="sendRow"><button id="attachBtn" type="button" title="發圖片/檔案">📎</button><input type="file" id="fileInput" class="hidden"><textarea id="msgInput" rows="1" placeholder="寫消息…" autocomplete="off" autocapitalize="off" enterkeyhint="send"></textarea><button id="sendBtn" type="button">發送</button></div>
+  <div id="sendRow"><button id="attachBtn" type="button" title="發圖片/檔案">📎</button><input type="file" id="fileInput" class="hidden"><input id="msgInput" type="text" placeholder="寫消息…" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button id="sendBtn" type="button">發送</button></div>
 </div>
 </main>
 
