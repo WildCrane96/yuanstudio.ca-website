@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>好友通話 · Yuan Studio</title>
+<title>通話 · Yuan Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#100f0d;--panel:#171512;--panel2:#201d18;--ink:#f3e7cf;--muted:rgba(243,231,207,.5);--gold:#c8a45d;--gold2:#e8c98a;--line:rgba(243,231,207,.1);--danger:#c07a6d;--ok:#a8bfa5}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;-webkit-font-smoothing:antialiased}
 main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 48px}
 h1{font-size:21px;font-weight:600;letter-spacing:.34em;text-align:center;margin:6px 0 6px;text-indent:.34em}
 .sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.32em;text-indent:.32em;margin-bottom:30px}
@@ -24,10 +27,10 @@ button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
 #myName{font-weight:600;font-size:16px;white-space:nowrap}
 .friend{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
 .friend:last-child{border-bottom:0}
-.avatar{width:46px;height:46px;border-radius:50%;background:var(--panel2);border:1px solid rgba(200,164,93,.35);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;flex:none;overflow:hidden}
+.avatar{width:46px;height:46px;aspect-ratio:1;border-radius:50%;background:var(--panel2);border:1px solid rgba(200,164,93,.35);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .friend .nm{flex:1;min-width:0}.friend .nm b{display:block;font-size:16px;font-weight:500}.friend .nm span{color:var(--muted);font-size:12.5px}
-.iconbtn{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none;border-color:var(--line)}
+.iconbtn{width:42px;height:42px;min-height:42px;aspect-ratio:1;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none;border-color:var(--line)}
 .iconbtn svg{width:19px;height:19px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #chatBox{display:none;flex-direction:column;height:62dvh;border-top:0}
 body.chatting h1,body.chatting .sub{display:none}
@@ -44,7 +47,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #sendBtn{flex:none;border:0;color:var(--gold2);padding:11px 8px}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
-.passWrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.passWrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;aspect-ratio:1;flex:none;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
 .passWrap .eye svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .badge{background:var(--gold);color:#1d1505;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:8px;vertical-align:2px}
 .msg img{max-width:100%;border-radius:12px;display:block;cursor:pointer}
@@ -55,7 +58,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
 #localVideo{position:absolute;right:16px;bottom:124px;width:104px;height:140px;object-fit:cover;border-radius:16px;border:1px solid rgba(243,231,207,.25);transform:scaleX(-1);background:#000;z-index:5}
 #callAvatar{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 72%);transition:opacity .5s}
-#callAvatar .big{width:132px;height:132px;border-radius:50%;overflow:hidden;background:var(--panel2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:52px;border:1px solid rgba(200,164,93,.4)}
+#callAvatar .big{width:132px;height:132px;aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;background:var(--panel2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:52px;border:1px solid rgba(200,164,93,.4)}
 #callAvatar .big img{width:100%;height:100%;object-fit:cover;display:block}
 #callAvatar.gone{opacity:0;pointer-events:none}
 #callInfo{position:absolute;z-index:6;top:calc(56px + env(safe-area-inset-top));left:0;right:0;text-align:center}
@@ -64,10 +67,10 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #callBtns{position:absolute;z-index:6;bottom:calc(44px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:26px}
 .cwrap{display:flex;flex-direction:column;align-items:center;gap:9px}
 .cwrap span{font-size:11.5px;color:rgba(243,231,207,.55);letter-spacing:.18em;text-indent:.18em}
-.cbtn{width:56px;height:56px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(243,231,207,.28);background:rgba(16,15,13,.35);backdrop-filter:blur(6px)}
+.cbtn{width:56px;height:56px;min-height:56px;aspect-ratio:1;flex:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(243,231,207,.28);background:rgba(16,15,13,.35);backdrop-filter:blur(6px)}
 .cbtn svg{width:23px;height:23px;fill:none;stroke:#f3e7cf;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .cbtn.answer{background:var(--gold);border-color:transparent}
-.cbtn.answer svg{stroke:#1d1505;stroke-width:2}
+.cbtn.answer svg{stroke:#1d1505;stroke-width:1.7}
 .cbtn.hang{border-color:rgba(192,122,109,.65)}
 .cbtn.hang svg{stroke:#d8a79c}
 .cbtn.off{border-color:rgba(192,122,109,.65)}
@@ -78,7 +81,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 .hidden{display:none!important}
 .msg .sender{display:block;font-size:11.5px;color:var(--gold2);margin-bottom:3px}
 .msg .time{display:block;font-size:10.5px;color:var(--muted);margin-top:4px;text-align:right}
-#chatAvatar{width:38px;height:38px;font-size:15px}
+#chatAvatar{width:38px;height:38px;aspect-ratio:1;flex:none;font-size:15px}
 .msg .retry{cursor:pointer;text-decoration:underline}
 .checkRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
 .checkRow:last-child{border-bottom:0}
@@ -90,7 +93,7 @@ button:disabled{opacity:.4;cursor:default}
 .setRow{display:flex;align-items:center;gap:14px;padding:18px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15.5px}
 .setRow:last-child{border-bottom:0}
 .setRow:active{opacity:.6}
-.setIco{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.setIco{width:34px;height:34px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
 .setIco svg{width:16px;height:16px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .setRow .chev{color:var(--muted);font-size:16px}
 .setRow.dangerRow{color:#d8a79c}
@@ -99,7 +102,7 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <main>
-<h1>好友通話</h1>
+<h1>通話</h1>
 <div class="sub">YUAN STUDIO</div>
 
 <!-- 登入 -->
@@ -160,7 +163,7 @@ button:disabled{opacity:.4;cursor:default}
     <button class="small" id="chatBack">‹ 返回</button>
     <div class="avatar hidden" id="chatAvatar" title="點我換群頭像"></div><b id="chatWho" style="flex:1"></b><input type="file" id="groupAvatarInput" accept="image/*" class="hidden">
     <button class="small hidden" id="groupAdd">＋拉人</button>
-    <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
+    <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
@@ -176,8 +179,8 @@ button:disabled{opacity:.4;cursor:default}
   <div id="callInfo"><div class="who" id="callWho"></div><div class="st" id="callStatus"></div></div>
   <div id="callBtns">
     <div class="cwrap"><button class="cbtn" id="muteBtn" title="靜音"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><span>靜音</span></div>
-    <div class="cwrap hidden" id="answerWrap"><button class="cbtn answer" id="answerBtn" title="接聽"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg></button><span>接聽</span></div>
-    <div class="cwrap"><button class="cbtn hang" id="hangBtn" title="掛斷"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="hangLabel">掛斷</span></div>
+    <div class="cwrap hidden" id="answerWrap"><button class="cbtn answer" id="answerBtn" title="接聽"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><span>接聽</span></div>
+    <div class="cwrap"><button class="cbtn hang" id="hangBtn" title="掛斷"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><span id="hangLabel">掛斷</span></div>
     <div class="cwrap" id="speakerWrap"><button class="cbtn" id="speakerBtn" title="揚聲器"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><span>揚聲器</span></div>
     <div class="cwrap" id="camWrap"><button class="cbtn" id="camBtn" title="攝像頭"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><span>攝像頭</span></div>
   </div>
@@ -311,7 +314,7 @@ function loadFriends(){
       var div = document.createElement("div"); div.className = "friend";
       div.innerHTML = '<div class="avatar">' + avatarHtml(f) + '</div>' +
         '<div class="nm"><b>' + esc(f.display_name) + (unread[f.id] ? '<span class="badge">' + unread[f.id] + '</span>' : '') + '</b><span>@' + esc(f.username) + '</span></div>' +
-        '<button class="iconbtn" data-act="voice" title="語音"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>' +
+        '<button class="iconbtn" data-act="voice" title="語音"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>' +
         '<button class="iconbtn" data-act="video" title="視頻"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>';
       div.querySelector(".avatar").onclick = function(){ openChat(f); };
       div.querySelector(".nm").onclick = function(){ openChat(f); };
