@@ -77,6 +77,20 @@ body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px +
 #incall .sp{flex:1}
 .ctlLabel{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.14em}
 .ctl{display:flex;flex-direction:column;align-items:center}
+
+/* 自製彈窗（稀源 2027-01-01 定：原生 alert/confirm/prompt 太醜）深底金色思源宋體，淡入+輕微上浮無彈跳 */
+.uiDlgMask{position:fixed;inset:0;z-index:120;background:rgba(6,5,4,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:26px;opacity:0;transition:opacity .22s ease}
+.uiDlgMask.show{opacity:1}
+.uiDlg{width:100%;max-width:340px;background:linear-gradient(180deg,#211d17,#171410);border:1px solid rgba(200,164,93,.32);border-radius:20px;padding:24px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(243,231,207,.06);transform:translateY(10px) scale(.97);opacity:0;transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .22s ease}
+.uiDlgMask.show .uiDlg{transform:none;opacity:1}
+.uiDlgTitle{font-size:16.5px;font-weight:600;letter-spacing:.08em;text-align:center;color:#f3e7cf;line-height:1.55;white-space:pre-line;word-break:break-word}
+.uiDlgBody{margin-top:10px;font-size:14px;line-height:1.75;color:rgba(243,231,207,.72);text-align:center;white-space:pre-line;word-break:break-word}
+.uiDlg input{margin:16px 0 2px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(200,164,93,.28);border-radius:12px;padding:12px 14px}
+.uiDlgBtns{display:flex;gap:10px;margin-top:20px}
+.uiDlgBtns button{flex:1;min-height:44px;padding:10px 8px;font-size:14.5px;border-radius:999px}
+.uiDlgBtns .uiDlgCancel{border-color:rgba(243,231,207,.16);color:rgba(243,231,207,.75)}
+.uiDlgBtns .uiDlgOk{background:var(--gold);border-color:transparent;color:#1d1505;font-weight:600}
+.uiDlgBtns .uiDlgOk.danger{background:#b4715f;color:#fff4ec}
 </style>
 </head>
 <body>
@@ -149,6 +163,40 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var currentPeer = null, configured = false;
 
 function $(id){ return document.getElementById(id); }
+// 自製彈窗（替代原生 alert，稀源 2027-01-01 定）
+var uiDlgQueue = [], uiDlgOpen = false, uiDlgClose = null;
+function uiDialog(opts){
+  return new Promise(function(resolve){
+    uiDlgQueue.push({opts:opts, resolve:resolve});
+    if(!uiDlgOpen) uiDlgNext();
+  });
+}
+function uiDlgNext(){
+  var item = uiDlgQueue.shift();
+  if(!item){ uiDlgOpen = false; return; }
+  uiDlgOpen = true;
+  var o = item.opts;
+  var mask = document.createElement("div"); mask.className = "uiDlgMask";
+  var box = document.createElement("div"); box.className = "uiDlg";
+  var ti = document.createElement("div"); ti.className = "uiDlgTitle"; ti.textContent = o.title || ""; box.appendChild(ti);
+  var btns = document.createElement("div"); btns.className = "uiDlgBtns";
+  var done = false;
+  function finish(val){
+    if(done) return; done = true;
+    mask.classList.remove("show"); uiDlgClose = null;
+    setTimeout(function(){ mask.remove(); item.resolve(val); uiDlgNext(); }, 200);
+  }
+  uiDlgClose = function(){ finish(false); };
+  var ok = document.createElement("button"); ok.type = "button"; ok.className = "uiDlgOk";
+  ok.textContent = "確定"; ok.onclick = function(){ finish(true); };
+  btns.appendChild(ok); box.appendChild(btns); mask.appendChild(box);
+  mask.addEventListener("mousedown", function(e){ if(e.target === mask) finish(false); });
+  document.body.appendChild(mask);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ mask.classList.add("show"); }); });
+}
+function uiAlert(msg){ return uiDialog({title:String(msg == null ? "" : msg)}); }
+window.addEventListener("popstate", function(){ if(uiDlgClose) uiDlgClose(); });
+
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 function pretty(n){
   var d = String(n).replace(/\D/g,"");
@@ -249,13 +297,13 @@ $("backCall").onclick = function(){ location.href = "call.html"; };
 function send(){
   var text = $("msgInput").innerText.trim();
   if(!text || !currentPeer) return;
-  if(!configured){ alert("還沒配置 VoIP.ms 憑證，發不了"); return; }
+  if(!configured){ uiAlert("還沒配置 VoIP.ms 憑證，發不了"); return; }
   $("sendBtn").disabled = true;
   api("/api/sms/send", { to: currentPeer, text: text }).then(function(){
     $("msgInput").innerHTML = "";
     updateCount();
     return loadMsgs();
-  }).catch(function(e){ alert("發送失敗：" + e.message); })
+  }).catch(function(e){ uiAlert("發送失敗：" + e.message); })
   .then(function(){ $("sendBtn").disabled = false; });
 }
 $("sendBtn").onclick = send;
@@ -301,17 +349,17 @@ $("msgInput").addEventListener("blur", function(){ setTimeout(fitChat, 150); });
 $("newBtn").onclick = function(){
   var digits = $("newNumber").value.replace(/\D/g,"");
   if(digits.length === 10) digits = "1" + digits;
-  if(!/^1\d{10}$/.test(digits)){ alert("填加拿大/美國 10 位號碼"); return; }
+  if(!/^1\d{10}$/.test(digits)){ uiAlert("填加拿大/美國 10 位號碼"); return; }
   $("newNumber").value = "";
   openChat(digits);
 };
 $("syncBtn").onclick = function(){
-  if(!configured){ alert("還沒配置 VoIP.ms 憑證"); return; }
+  if(!configured){ uiAlert("還沒配置 VoIP.ms 憑證"); return; }
   $("syncBtn").disabled = true;
   api("/api/sms/sync", { days: 90 }).then(function(d){
-    alert("同步完成，新入庫 " + d.added + " 條");
+    uiAlert("同步完成，新入庫 " + d.added + " 條");
     return loadList();
-  }).catch(function(e){ alert("同步失敗：" + e.message); })
+  }).catch(function(e){ uiAlert("同步失敗：" + e.message); })
   .then(function(){ $("syncBtn").disabled = false; });
 };
 
@@ -362,9 +410,9 @@ function toVoipmsDial(num){
   return "044" + d;
 }
 function startSipCall(num, label){
-  if(!window.YuanSip){ alert("先把 app 更新到 v3.18，撥號功能在新版裡"); return; }
+  if(!window.YuanSip){ uiAlert("先把 app 更新到 v3.18，撥號功能在新版裡"); return; }
   num = toVoipmsDial(num);
-  if(!/^\d{7,18}$/.test(num)){ alert("號碼不對，檢查一下"); return; }
+  if(!/^\d{7,18}$/.test(num)){ uiAlert("號碼不對，檢查一下"); return; }
   $("incallNum").textContent = label || ("+" + num);
   $("incallState").textContent = "連接中…";
   muted = false; speaker = false; $("muteBtn").classList.remove("on"); $("speakerBtn").classList.remove("on"); $("speakerBtn").setAttribute("aria-pressed","false");
@@ -372,7 +420,7 @@ function startSipCall(num, label){
   window.YuanSip.dial(num, token, API_BASE);
 }
 $("dialCall").onclick = function(){
-  if(!dialDigits){ alert("先輸號碼"); return; }
+  if(!dialDigits){ uiAlert("先輸號碼"); return; }
   startSipCall(normalizeDial(), $("dialDisplay").textContent);
 };
 var muted = false, speaker = false;
