@@ -163,7 +163,7 @@ body.emoji-open #sendRow{padding-bottom:8px}
 .checkRow input[type=checkbox]{width:19px;height:19px;margin:0;flex:none;accent-color:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
 .setHead{display:flex;align-items:center;padding:6px 0 16px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.setHead b{flex:1;text-align:center;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;margin-right:64px}
+.setHead b{flex:1;text-align:center;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;margin-right:34px}
 .setBack{flex:none;width:64px;padding:6px 0;min-height:36px;font-size:13px;border:0;color:var(--muted)}
 .setRow{display:flex;align-items:center;gap:14px;padding:18px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15.5px}
 .setRow:last-child{border-bottom:0}
@@ -401,7 +401,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-18";
+var PAGE_VERSION = "v2027.01.01-19";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
