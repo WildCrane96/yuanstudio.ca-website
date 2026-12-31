@@ -105,6 +105,8 @@ button:disabled{opacity:.4;cursor:default}
 .langOpts{display:flex;gap:8px;padding:4px 2px 18px}
 .langOpts button{flex:1;padding:9px 2px;min-height:40px;font-size:13.5px;border-color:var(--line);color:var(--muted)}
 .langOpts button.on{background:rgba(200,164,93,.18);border-color:rgba(200,164,93,.65);color:var(--gold2)}
+body.lang-en h1,body.lang-fr h1{letter-spacing:.1em;text-indent:.1em}
+body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent:.06em}
 </style>
 </head>
 <body>
@@ -255,6 +257,7 @@ function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callSta
 function syncNativeLang(){ try{ if(window.YuanCall && YuanCall.setLanguage) YuanCall.setLanguage(LANG); }catch(e){} }
 function applyLang(){
   document.documentElement.lang = LANG === "zh" ? "zh-Hant" : LANG;
+  document.body.className = document.body.className.replace(/\blang-\w+\b/g, "").trim() + " lang-" + LANG;
   document.title = t("appTitle") + " · Yuan Studio";
   document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.dataset.i18nPh); });
