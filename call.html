@@ -206,6 +206,8 @@ function avatarHtml(p){
 // ---------- 登入/註冊 ----------
 // 把登入 token 同步給 app 原生層（全屏來電頁拒接時原生要發 reject 信號）；瀏覽器無橋就跳過
 function syncAuthToken(t){ try{ if(window.YuanCall && YuanCall.setAuthToken) YuanCall.setAuthToken(t || ""); }catch(e){} }
+// 接通即停原生響鈴/震動（app 前台經 WebSocket 接聽時沒走 incoming 跳轉，原生 stop 從沒被調）；瀏覽器無橋跳過
+function stopNativeRinging(){ try{ if(window.YuanCall && YuanCall.stopRinging) YuanCall.stopRinging(callId || ""); }catch(e){} }
 var registering = false;
 $("passEye").onclick = function(){
   var i = $("authPass"), show = i.type === "password";
@@ -719,7 +721,7 @@ function getIce(){
 function getMedia(kind){
   return navigator.mediaDevices.getUserMedia({
     audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1},
-    video: kind === "video" ? {width:{ideal:1280}, height:{ideal:720}, facingMode:"user"} : false
+    video: kind === "video" ? {width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}, facingMode:"user"} : false
   });
 }
 function preferAudioQuality(sdp){
@@ -739,7 +741,7 @@ function setupPc(peer, kind){
     };
     pc.onconnectionstatechange = function(){
       if(!pc) return;
-      if(pc.connectionState === "connected"){ setCallStatus("通話中"); startAdapt(); startTick(); }
+      if(pc.connectionState === "connected"){ stopNativeRinging(); setCallStatus("通話中"); startAdapt(); startTick(); }
       if(pc.connectionState === "disconnected") setCallStatus("網絡不穩，重連中…");
       if(pc.connectionState === "failed") setCallStatus("連接失敗");
     };
@@ -750,11 +752,17 @@ function setupPc(peer, kind){
     $("localVideo").style.display = kind === "video" ? "block" : "none";
     if(kind === "video"){ var lp = $("localVideo").play(); if(lp && lp.catch) lp.catch(function(){}); }
     stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
-    // 音頻軌優先級最高
+    // 音頻軌優先級最高；視頻起步就給 2.5Mbps 上限（網絡差由自適應往下調，別從低碼率慢慢爬）
     pc.getSenders().forEach(function(s){
-      if(s.track && s.track.kind === "audio"){
-        var p = s.getParameters(); p.priority = "high"; p.networkPriority = "high";
+      if(!s.track) return;
+      var p = s.getParameters();
+      if(s.track.kind === "audio"){
+        p.priority = "high"; p.networkPriority = "high";
         if(p.encodings && p.encodings[0]) p.encodings[0].maxBitrate = 64000;
+        s.setParameters(p).catch(function(){});
+      } else if(s.track.kind === "video"){
+        p.degradationPreference = "maintain-resolution";
+        if(p.encodings && p.encodings[0]){ p.encodings[0].maxBitrate = 2500000; p.encodings[0].maxFramerate = 30; }
         s.setParameters(p).catch(function(){});
       }
     });
@@ -762,7 +770,7 @@ function setupPc(peer, kind){
 }
 // 自適應：每 3 秒看丟包/往返延遲，視頻碼率 150kbps~2.5Mbps 升降，音頻不動
 function startAdapt(){
-  stopAdapt(); var level = 3; // 0..5
+  stopAdapt(); var level = 5; // 0..5，起步最高，丟包/延遲高再往下調
   var rates = [150000, 300000, 600000, 1000000, 1600000, 2500000];
   adaptTimer = setInterval(function(){
     if(!pc) return;
@@ -786,7 +794,7 @@ function startAdapt(){
         }
       });
     }).catch(function(){});
-  }, 3000);
+  }, 2000);
 }
 function stopAdapt(){ if(adaptTimer){ clearInterval(adaptTimer); adaptTimer = null; } }
 function startTick(){
@@ -838,6 +846,7 @@ function onSignal(from, sig){
   } else if(sig.kind === "accept"){
     // 對方接了，我方發 offer
     if(!callPeer || callPeer.id !== from.id) return;
+    stopNativeRinging();
     setCallStatus("接通中…");
     setupPc(callPeer, callKind).then(function(){
       return pc.createOffer();
@@ -851,8 +860,9 @@ function onSignal(from, sig){
     incomingOffer = sig;
     if(!callPeer) showIncoming(from, callKind);
     // 已點接聽（answerBtn 隱藏）就直接應答；還沒點就等點
-    if($("answerBtn").classList.contains("hidden")) answerOffer(from);
+    if($("answerBtn").classList.contains("hidden")){ stopNativeRinging(); answerOffer(from); }
   } else if(sig.kind === "answer"){
+    stopNativeRinging();
     if(pc) pc.setRemoteDescription(sig.sdp).then(flushIce).catch(function(){});
   } else if(sig.kind === "ice"){
     if(pc && pc.remoteDescription) pc.addIceCandidate(sig.candidate).catch(function(){});
@@ -881,11 +891,13 @@ function answerOffer(from){
   }).catch(function(e){ alert("接聽失敗：" + e.message); hangup(); });
 }
 $("answerBtn").onclick = function(){
+  stopNativeRinging();
   $("answerBtn").classList.add("hidden"); setCallStatus("接通中…");
   if(incomingOffer) answerOffer(callPeer);
   else signal(callPeer.id, {kind:"accept", call_id:callId});
 };
 function hangup(){
+  stopNativeRinging();
   if(callPeer) signal(callPeer.id, {kind: pc ? "hangup" : "reject", call_id:callId}).catch(function(){});
   endCallUI();
 }
