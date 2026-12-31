@@ -76,7 +76,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v31</div>
+<div class="sub">YUAN STUDIO · v32</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -93,7 +93,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="card">
     <div class="row">
       <div class="avatar" id="myAvatar" style="cursor:pointer" title="點我換頭像"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
-      <button class="small" id="renameBtn">改名字</button><button class="small" id="passwordBtn">改密碼</button><button class="small" id="logoutBtn">登出</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
+      <button class="small" id="settingsBtn">設定</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
     </div>
   </div>
   <div class="card" id="reqCard" style="display:none">
@@ -117,6 +117,16 @@ button:disabled{opacity:.45;cursor:default}
     <b>加好友</b>
     <input id="addUser" placeholder="對方的用戶名">
     <button id="addBtn" class="primary">發送申請</button>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div id="settingsCard" class="hidden">
+  <div class="card">
+    <div class="row"><button class="small" id="settingsBack">‹ 返回</button><b style="flex:1">設定</b></div>
+    <div class="checkRow" id="renameBtn"><span style="flex:1">改名字</span><span>›</span></div>
+    <div class="checkRow" id="passwordBtn"><span style="flex:1">改密碼</span><span>›</span></div>
+    <div class="checkRow" id="logoutBtn"><span style="flex:1">登出</span><span>›</span></div>
   </div>
 </div>
 
@@ -242,6 +252,8 @@ $("passwordBtn").onclick = function(){
     .then(function(){ alert("密碼改好了"); })
     .catch(function(e){ alert(e.message); });
 };
+$("settingsBtn").onclick=function(){$("homeCard").classList.add("hidden");$("settingsCard").classList.remove("hidden");};
+$("settingsBack").onclick=function(){$("settingsCard").classList.add("hidden");$("homeCard").classList.remove("hidden");};
 $("logoutBtn").onclick = function(){ localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
 
 function enterHome(){
