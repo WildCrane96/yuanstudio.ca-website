@@ -31,8 +31,10 @@ button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 /* 圓頭像文字光學居中：思源宋體字形在行框內偏下，line-height:1 後下移 .06em 校準（80px 實測誤差≤0.25px）；拉丁字母偏移小，用 .lat */
 .in{display:block;line-height:1;transform:translateY(.06em)}
-.in.lat{transform:translateY(.01em)}
-#callAvatar .big .in{transform:translateY(.085em)} /* 52px 大字實測再下移 */
+.in.lat{transform:translateY(-.02em)}
+#callAvatar .big .in{transform:translateY(.073em)} /* 52px 大字實測再下移 */
+#callAvatar .big .in.lat{transform:translateY(.02em)} /* 拉丁字母別吃大字校準，Z 實測偏下 3.4px */
+#chatAvatar .in{transform:translateY(.09em)} /* 38px 小圓實測偏上 .9px */
 .friend .nm{flex:1;min-width:0}.friend .nm b{display:block;font-size:16px;font-weight:500}.friend .nm span{color:var(--muted);font-size:12.5px}
 .iconbtn{width:42px;height:42px;min-height:42px;aspect-ratio:1;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none;border-color:var(--line)}
 .iconbtn svg{width:19px;height:19px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -58,6 +60,12 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 .msg .file{display:block;color:var(--gold2);text-decoration:underline;word-break:break-all}
 #attachBtn{flex:none;width:46px;height:46px;padding:0;border:0;display:flex;align-items:center;justify-content:center}
 #attachBtn svg{width:21px;height:21px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#emojiBtn{flex:none;width:40px;height:46px;padding:0;border:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--muted)}
+#emojiBtn svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#emojiBtn.on svg{stroke:var(--gold2)}
+#emojiPanel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:12px 4px 4px;border-top:1px solid var(--line);max-height:216px;overflow-y:auto}
+#emojiPanel button{border:0;background:none;font-size:24px;line-height:1.5;padding:5px 0;min-height:0;border-radius:10px;cursor:pointer}
+#emojiPanel button:active{background:rgba(200,164,93,.15)}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
 #localVideo{position:absolute;right:16px;bottom:124px;width:104px;height:140px;object-fit:cover;border-radius:16px;border:1px solid rgba(243,231,207,.25);transform:scaleX(-1);background:#000;z-index:5}
@@ -70,6 +78,8 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #callInfo .st{color:var(--muted);font-size:13.5px;margin-top:8px;letter-spacing:.14em}
 #callBtns{position:absolute;z-index:6;bottom:calc(44px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:34px}
 .cwrap{display:flex;flex-direction:column;align-items:center;gap:9px}
+#answerWrap{transition:opacity .3s ease,width .4s ease,margin .4s ease;overflow:hidden}
+#answerWrap.fading{opacity:0;width:0!important;margin:0 -17px;pointer-events:none}
 .cwrap span{font-size:11.5px;color:rgba(243,231,207,.55);letter-spacing:.18em;text-indent:.18em}
 .cbtn{width:56px;height:56px;min-height:56px;aspect-ratio:1;flex:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(243,231,207,.28);background:rgba(16,15,13,.35);backdrop-filter:blur(6px)}
 .cbtn svg{width:23px;height:23px;fill:none;stroke:#f3e7cf;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -183,7 +193,8 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
     <button class="iconbtn" id="chatVideo" data-i18n-title="videoCall" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
-  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
+  <div id="emojiPanel" class="hidden"></div>
+  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
 </div>
 </main>
 
@@ -254,7 +265,12 @@ function t(key, vars){
 function trErr(msg){ var m = ERR_I18N[msg]; return m ? (m[LANG] || m.zh) : msg; }
 var callIncoming = false, callAnswered = false, statusKey = null, statusArg = "";
 // 接通/已點接聽：接聽鈕連同外層容器和「接聽」標籤一起消失，掛斷標籤由拒絕切回掛斷
-function markAnswered(){ callAnswered = true; $("answerBtn").classList.add("hidden"); $("answerWrap").classList.add("hidden"); $("hangLabel").textContent = t("hangup"); }
+function markAnswered(){ callAnswered = true; $("hangLabel").textContent = t("hangup");
+  var w = $("answerWrap");
+  if(w.classList.contains("hidden") || w.classList.contains("fading")) return;
+  w.style.width = w.offsetWidth + "px"; // 先定寬再收，剩下按鈕平滑滑向中央
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.classList.add("fading"); }); });
+  setTimeout(function(){ w.classList.add("hidden"); w.classList.remove("fading"); w.style.width = ""; }, 450); }
 function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callStatus").textContent = t(key) + statusArg; }
 function syncNativeLang(){ try{ if(window.YuanCall && YuanCall.setLanguage) YuanCall.setLanguage(LANG); }catch(e){} }
 function applyLang(){
@@ -650,6 +666,28 @@ function sendMsg(){
 }
 // 點發送不搶走輸入框焦點，鍵盤不收起
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
+// ---------- emoji 面板 ----------
+var EMOJIS = "😀😁😂🤣😊😍😘😎🤔😅😭😱😴🥱😷🤒👍👎👏🙏💪👌✌️🤝❤️💔🔥✨🎉🎁🌹☀️🌙⭐🍚🍜🍺☕🚗✈️🏠📷🎵⚽🐱🐶🌸🍀💰⏰✅❌❓💡".match(/\p{Extended_Pictographic}(\uFE0F)?/gu) || [];
+(function(){
+  var panel = $("emojiPanel");
+  EMOJIS.forEach(function(e){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.onclick = function(){ insertEmoji(e); };
+    panel.appendChild(b);
+  });
+})();
+$("emojiBtn").onclick = function(){
+  var p = $("emojiPanel"), open = p.classList.contains("hidden");
+  p.classList.toggle("hidden", !open);
+  $("emojiBtn").classList.toggle("on", open);
+};
+function insertEmoji(e){
+  var input = $("msgInput"); input.focus();
+  // 插到光標處；execCommand insertText 走瀏覽器編輯管線，不弄壞 contenteditable/中文輸入
+  if(!document.execCommand("insertText", false, e)){
+    input.innerText += e;
+  }
+}
 $("sendBtn").onclick = sendMsg;
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
 $("chatAvatar").onclick = function(){ if(chatGroup) $("groupAvatarInput").click(); };
@@ -926,7 +964,8 @@ function showCall(peer, kind, status, incoming){
   $("callAvatar").classList.remove("gone");
   $("callWho").textContent = peer.display_name;
   setStatus(status);
-  $("answerBtn").classList.toggle("hidden", !incoming); $("answerWrap").classList.toggle("hidden", !incoming); $("hangLabel").textContent = incoming ? t("reject") : t("hangup");
+  $("answerBtn").classList.toggle("hidden", !incoming);
+  var aw = $("answerWrap"); aw.classList.remove("fading"); aw.style.width = ""; aw.classList.toggle("hidden", !incoming); $("hangLabel").textContent = incoming ? t("reject") : t("hangup");
   $("camBtn").style.display = kind === "video" ? "" : "none"; $("camWrap").style.display = kind === "video" ? "" : "none";
   // 語音通話不顯示任何視頻框，只留頭像和狀態；視頻通話顯示遠端大畫面+本地小窗
   $("remoteVideo").style.display = kind === "video" ? "block" : "none";
