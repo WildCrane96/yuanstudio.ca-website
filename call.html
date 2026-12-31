@@ -167,7 +167,7 @@ function api(path, opts){
 }
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 // 頭像（測試期按 username 映射；正式版再做上傳）
-var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg", "asagiri": "assets/entrance-miu.svg", "asagirimiu": "assets/entrance-miu.svg", "朝雾澪羽": "assets/entrance-miu.svg"};
+var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg", "asagiri": "assets/miu-avatar.svg", "asagirimiu": "assets/miu-avatar.svg", "朝雾澪羽": "assets/miu-avatar.svg"};
 function avatarUrl(p){
   if(!p) return "";
   if(p.avatar) return p.avatar;
