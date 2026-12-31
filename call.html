@@ -38,6 +38,13 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
 #sendRow{display:flex;gap:8px;padding-right:54px;padding-bottom:env(safe-area-inset-bottom)}
 #sendRow input{flex:1;min-width:0;margin:0}
 #sendBtn{flex:none}
+.passWrap{position:relative}
+.passWrap input{padding-right:48px}
+.passWrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;padding:0;border:0;background:none;font-size:19px}
+.badge{background:#c0392b;color:#fff;border-radius:999px;font-size:11px;font-weight:900;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.msg img{max-width:100%;border-radius:10px;display:block;cursor:pointer}
+.msg .file{display:block;color:var(--gold2);text-decoration:underline;word-break:break-all}
+#attachBtn{flex:none;width:46px;padding:0;font-size:19px}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908}
 #localVideo{position:absolute;right:14px;bottom:110px;width:28%;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--gold);transform:scaleX(-1);background:#000}
@@ -67,7 +74,7 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
 <div id="authCard" class="card hidden">
   <input id="authUser" placeholder="用戶名（小寫英文/數字）" autocomplete="username">
   <input id="authName" placeholder="顯示名字（註冊時填，如：張老師）" class="hidden">
-  <input id="authPass" type="password" placeholder="密碼" autocomplete="current-password">
+  <div class="passWrap"><input id="authPass" type="password" placeholder="密碼" autocomplete="current-password"><button type="button" class="eye" id="passEye" title="顯示/隱藏密碼">👁</button></div>
   <button id="authBtn" class="primary">登入</button>
   <p class="note"><a href="#" id="authToggle" style="color:var(--gold2)">第一次用？註冊一個</a></p>
   <p class="note" id="apiNote"></p>
@@ -104,7 +111,7 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
-  <div id="sendRow"><input id="msgInput" type="text" placeholder="寫消息…" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button id="sendBtn" type="button">發送</button></div>
+  <div id="sendRow"><button id="attachBtn" type="button" title="發圖片/檔案">📎</button><input type="file" id="fileInput" class="hidden"><input id="msgInput" type="text" placeholder="寫消息…" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button id="sendBtn" type="button">發送</button></div>
 </div>
 </main>
 
@@ -130,7 +137,7 @@ var API_BASE = new URLSearchParams(location.search).get("api")
 var $ = function(id){return document.getElementById(id)};
 var token = localStorage.getItem("call_token") || "";
 var me = JSON.parse(localStorage.getItem("call_me") || "null");
-var friends = [], chatPeer = null, ws = null, wsRetry = 0;
+var friends = [], chatPeer = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, renderedFiles = {}, fileNotified = {};
 
 function api(path, opts){
   opts = opts || {};
@@ -157,6 +164,11 @@ function avatarHtml(p){
 
 // ---------- 登入/註冊 ----------
 var registering = false;
+$("passEye").onclick = function(){
+  var i = $("authPass"), show = i.type === "password";
+  i.type = show ? "text" : "password";
+  $("passEye").textContent = show ? "🙈" : "👁";
+};
 $("authToggle").onclick = function(e){ e.preventDefault(); registering = !registering;
   $("authName").classList.toggle("hidden", !registering);
   $("authBtn").textContent = registering ? "註冊" : "登入";
@@ -180,6 +192,8 @@ function enterHome(){
   // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
   var q = new URLSearchParams(location.search);
   if(q.get("incoming")) showIncoming({id:+q.get("incoming"), display_name:q.get("name")||"好友"}, q.get("kind")||"video");
+  // 點消息推送進來：?chat=對方id&name=名字，登入後直達對話框
+  if(q.get("chat")) pendingChat = {id:+q.get("chat"), display_name:q.get("name")||"好友"};
 }
 
 // ---------- 好友 ----------
@@ -190,7 +204,7 @@ function loadFriends(){
     friends.forEach(function(f){
       var div = document.createElement("div"); div.className = "friend";
       div.innerHTML = '<div class="avatar">' + avatarHtml(f) + '</div>' +
-        '<div class="nm"><b>' + esc(f.display_name) + '</b><span>@' + esc(f.username) + '</span></div>' +
+        '<div class="nm"><b>' + esc(f.display_name) + (unread[f.id] ? '<span class="badge">' + unread[f.id] + '</span>' : '') + '</b><span>@' + esc(f.username) + '</span></div>' +
         '<button class="iconbtn" data-act="chat" title="聊天"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>' +
         '<button class="iconbtn" data-act="voice" title="語音"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>' +
         '<button class="iconbtn" data-act="video" title="視頻"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>';
@@ -199,6 +213,10 @@ function loadFriends(){
       div.querySelector('[data-act="video"]').onclick = function(){ startCall(f, "video"); };
       $("friendList").appendChild(div);
     });
+    if(pendingChat){
+      var pf = friends.filter(function(x){ return x.id === pendingChat.id; })[0] || pendingChat;
+      pendingChat = null; openChat(pf);
+    }
     var reqs = d.requests || [];
     $("reqCard").style.display = reqs.length ? "" : "none";
     $("reqList").innerHTML = "";
@@ -222,10 +240,10 @@ $("addBtn").onclick = function(){
 
 // ---------- 聊天 ----------
 function openChat(f){
-  chatPeer = f; $("homeCard").classList.add("hidden");
+  chatPeer = f; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
-  fitChat();
+  fitChat(); renderedFiles = {};
   api("/api/messages?peer=" + f.id).then(function(d){
     $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id); });
   }).catch(function(e){ alert(e.message); });
@@ -248,8 +266,42 @@ if(window.visualViewport){
 window.addEventListener("resize", fitChat);
 $("msgInput").addEventListener("focus", function(){ setTimeout(fitChat, 300); });
 function addMsg(text, mine){
-  var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them"); d.textContent = text;
+  var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them");
+  var m = /^\[(圖片|檔案)\]([^|]+)(?:\|([^|]*)\|(\d+))?$/.exec(text || "");
+  if(m){
+    var fid = m[2];
+    if(renderedFiles[fid]) return; // 傳輸完成時已顯示，記錄消息不重複
+    renderedFiles[fid] = true;
+    var url = null;
+    try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
+    if(url && m[1] === "圖片"){
+      var img = document.createElement("img"); img.src = url; img.alt = "圖片";
+      img.onclick = function(){ window.open(url, "_blank"); };
+      d.appendChild(img);
+    } else if(url){
+      var a = document.createElement("a"); a.className = "file"; a.href = url;
+      a.download = m[3] || "檔案"; a.textContent = "📎 " + (m[3] || "檔案") + (m[4] ? "（" + fmtSize(+m[4]) + "）" : "");
+      d.appendChild(a);
+    } else {
+      d.textContent = m[1] === "圖片" ? "🖼 圖片（未保存在這台設備）" : "📎 " + (m[3] || "檔案") + "（未保存在這台設備）";
+    }
+  } else d.textContent = text;
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function fmtSize(n){ return n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(1) + " MB"; }
+var audioCtx = null;
+document.addEventListener("click", function(){
+  if(!audioCtx) try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}, true);
+function ding(){
+  if(!audioCtx) return;
+  try{
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .35);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + .36);
+  }catch(e){}
 }
 function sendMsg(){
   var t = $("msgInput").value.trim(); if(!t || !chatPeer) return;
@@ -269,6 +321,97 @@ $("msgInput").addEventListener("keydown", function(e){
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
 
+// ---------- 發圖片/檔案 ----------
+// 後端消息 text 上限 2000 字，塞不下圖片；改走信令通道分片直傳（雙方在線時），
+// 傳完再發一條 [圖片]id / [檔案]id|檔名|大小 的記錄消息（推送預覽也乾淨），
+// 檔案本體緩存在各自設備 localStorage。對方不在線時明確提示、傳不了。
+var MAX_FILE = 2 * 1024 * 1024, CHUNK = 24000, incomingFiles = {};
+function cacheFile(fid, dataUrl){
+  try{ localStorage.setItem("call_file_" + fid, dataUrl); }
+  catch(e){ // 空間滿：清掉舊的再試一次
+    Object.keys(localStorage).filter(function(k){ return k.indexOf("call_file_") === 0; })
+      .forEach(function(k){ localStorage.removeItem(k); });
+    try{ localStorage.setItem("call_file_" + fid, dataUrl); }catch(e2){}
+  }
+}
+$("attachBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
+$("attachBtn").onclick = function(){ $("fileInput").click(); };
+$("fileInput").onchange = function(){
+  var f = $("fileInput").files[0]; $("fileInput").value = "";
+  if(!f || !chatPeer) return;
+  if(f.size > MAX_FILE){ alert("檔案太大（" + fmtSize(f.size) + "），上限 2 MB"); return; }
+  var isImg = /^image\//.test(f.type);
+  var done = function(dataUrl, name, mime){
+    var b64 = dataUrl.split(",")[1] || "";
+    var fid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var chunks = Math.ceil(b64.length / CHUNK);
+    var peer = chatPeer;
+    signal(peer.id, {kind:"file_meta", file_id:fid, name:name, mime:mime,
+                     size:Math.round(b64.length * 3 / 4), chunks:chunks, image:isImg})
+    .then(function(r){
+      if(!r.delivered){ alert("對方不在線，圖片/檔案要對方在線才能傳。文字消息不受影響。"); return; }
+      cacheFile(fid, dataUrl);
+      renderedFiles[fid] = false; // 讓記錄消息回顯時能渲染（addMsg 會置 true）
+      var jobs = [];
+      for(var i = 0; i < chunks; i++) jobs.push(i);
+      var sendBatch = function(){
+        if(!jobs.length)
+          return signal(peer.id, {kind:"file_end", file_id:fid}).then(function(){
+            return api("/api/messages", {method:"POST", body:{to:peer.id,
+              text: isImg ? "[圖片]" + fid : "[檔案]" + fid + "|" + name + "|" + Math.round(b64.length * 3 / 4)}});
+          }).then(function(){
+            if(chatPeer && chatPeer.id === peer.id)
+              addMsg(isImg ? "[圖片]" + fid : "[檔案]" + fid + "|" + name + "|" + Math.round(b64.length * 3 / 4), true);
+          });
+        return Promise.all(jobs.splice(0, 6).map(function(i){
+          return signal(peer.id, {kind:"file_chunk", file_id:fid, i:i,
+                                  data:b64.substr(i * CHUNK, CHUNK)});
+        })).then(sendBatch);
+      };
+      return sendBatch();
+    }).catch(function(e){ alert("發送失敗：" + e.message); });
+  };
+  if(isImg){
+    // 壓縮：長邊 ≤1280、JPEG 0.82
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL("image/jpeg", .82), f.name.replace(/\.[^.]*$/, "") + ".jpg", "image/jpeg");
+    };
+    img.onerror = function(){ alert("這張圖片讀不了"); };
+    img.src = url;
+  } else {
+    var rd = new FileReader();
+    rd.onload = function(){ done(rd.result, f.name, f.type || "application/octet-stream"); };
+    rd.onerror = function(){ alert("檔案讀不了"); };
+    rd.readAsDataURL(f);
+  }
+};
+function onFileSignal(from, sig){
+  if(sig.kind === "file_meta"){
+    incomingFiles[sig.file_id] = {from:from, name:sig.name, mime:sig.mime,
+      size:sig.size, image:sig.image, chunks:sig.chunks, parts:{}, got:0};
+  } else if(sig.kind === "file_chunk"){
+    var t = incomingFiles[sig.file_id]; if(!t) return;
+    if(!(sig.i in t.parts)){ t.parts[sig.i] = sig.data; t.got++; }
+  } else if(sig.kind === "file_end"){
+    var t2 = incomingFiles[sig.file_id]; if(!t2) return;
+    delete incomingFiles[sig.file_id];
+    var b64 = "";
+    for(var i = 0; i < t2.chunks; i++) b64 += t2.parts[i] || "";
+    cacheFile(sig.file_id, "data:" + t2.mime + ";base64," + b64);
+    var text = t2.image ? "[圖片]" + sig.file_id
+                         : "[檔案]" + sig.file_id + "|" + t2.name + "|" + t2.size;
+    if(chatPeer && chatPeer.id === from.id) addMsg(text, false);
+    else { fileNotified[sig.file_id] = true;
+           unread[from.id] = (unread[from.id] || 0) + 1; ding(); loadFriends(); }
+  }
+}
+
 // ---------- WebSocket 在線信箱 ----------
 function connectWs(){
   if(ws) try{ ws.close(); }catch(e){}
@@ -277,10 +420,15 @@ function connectWs(){
   ws.onmessage = function(ev){
     var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
     if(m.type === "message"){
+      var fm = /^\[(?:圖片|檔案)\]([^|]+)/.exec(m.text || "");
+      if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
       if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false);
-      else loadFriends();
+      else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
-    else if(m.type === "signal"){ onSignal(m.from, m.signal); }
+    else if(m.type === "signal"){
+      if(m.signal && /^file_/.test(m.signal.kind || "")) onFileSignal(m.from, m.signal);
+      else onSignal(m.from, m.signal);
+    }
   };
   ws.onclose = function(){ if(token) setTimeout(connectWs, Math.min(15000, 1000 * ++wsRetry)); };
 }
