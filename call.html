@@ -35,8 +35,8 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-are
 .msg.me{align-self:flex-end;background:rgba(200,164,93,.28);border-bottom-right-radius:5px}
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
 /* 右邊留空避開 app 右下角 ☎ 懸浮鈕，免得壓住發送按鈕 */
-#sendRow{display:flex;gap:8px;padding-right:54px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-#msgInput{min-height:46px;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px;line-height:1.4;outline:none;word-break:break-word}#msgInput:empty:before{content:attr(data-ph);color:#8a7f68}#sendRow input{height:46px;font-family:sans-serif;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
+#sendRow{display:flex;gap:8px;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#msgInput{flex:1;min-width:0;min-height:46px;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px;line-height:1.4;outline:none;word-break:break-word}#msgInput:empty:before{content:attr(data-ph);color:#8a7f68}#sendRow input{height:46px;font-family:sans-serif;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
 #sendBtn{flex:none}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
@@ -86,7 +86,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v33</div>
+<div class="sub">YUAN STUDIO · v34</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
