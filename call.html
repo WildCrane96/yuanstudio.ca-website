@@ -36,7 +36,7 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
 /* 右邊留空避開 app 右下角 ☎ 懸浮鈕，免得壓住發送按鈕 */
 #sendRow{display:flex;gap:8px;padding-right:54px;padding-bottom:env(safe-area-inset-bottom)}
-#sendRow input{height:46px;font-family:sans-serif;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
+#msgInput{min-height:46px;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px;line-height:1.4;outline:none;word-break:break-word}#msgInput:empty:before{content:attr(data-ph);color:#8a7f68}#sendRow input{height:46px;font-family:sans-serif;flex:1;min-width:0;margin:0;color:#f3e7cf;-webkit-text-fill-color:#f3e7cf;caret-color:#e8c98a;background:#24211b}
 #sendBtn{flex:none}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v24</div>
+<div class="sub">YUAN STUDIO · v25</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -128,7 +128,7 @@ button:disabled{opacity:.45;cursor:default}
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
-  <div id="sendRow"><button id="attachBtn" type="button" title="發圖片/檔案">📎</button><input type="file" id="fileInput" class="hidden"><input id="msgInput" type="text" placeholder="寫消息…" lang="zh-Hant"><button id="sendBtn" type="button">發送</button></div>
+  <div id="sendRow"><button id="attachBtn" type="button" title="發圖片/檔案">📎</button><input type="file" id="fileInput" class="hidden"><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button">發送</button></div>
 </div>
 </main>
 
@@ -462,14 +462,14 @@ function ding(){
   }catch(e){}
 }
 function sendMsg(){
-  var t = $("msgInput").value.trim(); if(!t || (!chatPeer && !chatGroup)) return;
-  $("msgInput").value = ""; addMsg(t, true);
+  var t = $("msgInput").innerText.trim(); if(!t || (!chatPeer && !chatGroup)) return;
+  $("msgInput").innerText = ""; addMsg(t, true);
   var req = chatGroup
     ? api("/api/group-messages", {method:"POST", body:{group:chatGroup.id, text:t}})
     : api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}});
   req.catch(function(e){
       alert("發送失敗：" + e.message);
-      if(!$("msgInput").value) $("msgInput").value = t; // 失敗把字放回去，不丟
+      if(!$("msgInput").innerText.trim()) $("msgInput").innerText = t; // 失敗把字放回去，不丟
     });
 }
 // 點發送不搶走輸入框焦點，鍵盤不收起
