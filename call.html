@@ -459,9 +459,6 @@ function sendMsg(){
 // 點發送不搶走輸入框焦點，鍵盤不收起
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 $("sendBtn").onclick = sendMsg;
-$("msgInput").addEventListener("keydown", function(e){
-  if(e.key==="Enter" && !e.isComposing && e.keyCode!==229) sendMsg(); // 中文組字選詞的 Enter 不誤發
-});
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
 
