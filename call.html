@@ -38,8 +38,8 @@ body.ny .avatar::after,body.ny #callAvatar .big::after{content:"";position:absol
 @keyframes nyBurst{0%,58%{opacity:0;transform:scale(.45)}64%{opacity:1}82%{opacity:.85}92%,100%{opacity:0;transform:scale(1.18)}}
 @keyframes nyTwinkle{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
 /* 頁面轉場（稀源 2027-01-01 定）：二級頁右滑入+淡入約280ms柔和曲線無彈跳，返回反向 */
-.pageIn{animation:pageIn .28s cubic-bezier(.32,.72,.24,1)}
-.pageBack{animation:pageBack .26s cubic-bezier(.32,.72,.24,1)}
+.pageIn{animation:pageIn .45s cubic-bezier(.32,.72,.24,1)}
+.pageBack{animation:pageBack .34s cubic-bezier(.32,.72,.24,1)}
 @keyframes pageIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes pageBack{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 .avatar{transition:transform .15s ease}.avatar:active,.friend:active .avatar{transform:scale(.93)}
@@ -80,6 +80,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(36px + env(safe-are
 .passWrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;aspect-ratio:1;flex:none;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
 .passWrap .eye svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .badge{background:var(--gold);color:#1d1505;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:8px;vertical-align:2px}
+.msg .attPh{display:block;min-width:180px;min-height:140px;border-radius:12px;background:rgba(243,231,207,.06);color:var(--muted);font-size:13px;padding:12px;box-sizing:border-box}
 .msg img{max-width:100%;border-radius:12px;display:block;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 #imgViewer{position:fixed;inset:0;z-index:90;background:rgba(5,4,3,.97);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #imgViewerImg{max-width:100vw;max-height:100dvh;object-fit:contain;user-select:none;-webkit-user-drag:none;will-change:transform}
@@ -467,7 +468,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-27";
+var PAGE_VERSION = "v2027.01.01-28";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -928,8 +929,20 @@ function enterHome(){
 function loadUnread(){
   api("/api/unread").then(function(d){
     unread = d.unread || {};
-    loadFriends(); loadGroups();
+    updateBadges(); // 只更新角標，不再重拉好友/群列表（以前進首頁要發5個請求）
   }).catch(function(){});
+}
+function updateBadges(){
+  document.querySelectorAll("#friendList .friend[data-fid]").forEach(function(div){
+    var b = div.querySelector(".nm b"), n = unread[div.dataset.fid];
+    var old = b.querySelector(".badge"); if(old) old.remove();
+    if(n){ var sp = document.createElement("span"); sp.className = "badge"; sp.textContent = n; b.appendChild(sp); }
+  });
+  document.querySelectorAll("#groupList .friend[data-gid]").forEach(function(div){
+    var b = div.querySelector(".nm b"), n = unread["g" + div.dataset.gid];
+    var old = b.querySelector(".badge"); if(old) old.remove();
+    if(n){ var sp = document.createElement("span"); sp.className = "badge"; sp.textContent = n; b.appendChild(sp); }
+  });
 }
 function markRead(peerId, groupId, lastId){
   if(!lastId) return;
@@ -950,7 +963,7 @@ function loadFriends(){
     friends.forEach(function(f){ if(f.remark) remarkMap[f.id] = f.remark; });
     $("friendList").innerHTML = friends.length ? "" : '<p class="note">' + t("noFriends") + '</p>';
     friends.forEach(function(f){
-      var div = document.createElement("div"); div.className = "friend";
+      var div = document.createElement("div"); div.className = "friend"; div.dataset.fid = f.id;
       div.innerHTML = '<div class="avatar">' + avatarHtml(f) + '</div>' +
         '<div class="nm"><b>' + esc(dispName(f.id, f.display_name, f.remark)) + (unread[f.id] ? '<span class="badge">' + unread[f.id] + '</span>' : '') + '</b><span>@' + esc(f.username) + '</span></div>' +
         '<button class="iconbtn" data-act="voice" title="' + t("voice") + '"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>' +
@@ -964,6 +977,7 @@ function loadFriends(){
       $("friendList").appendChild(div);
     });
     renderGroupFriendPick();
+    schedulePrefetch();
     if(pendingChat){
       var pf = friends.filter(function(x){ return x.id === pendingChat.id; })[0] || pendingChat;
       pendingChat = null; openChat(pf);
@@ -1012,7 +1026,7 @@ function loadGroups(){
     $("groupList").innerHTML = groups.length ? "" : '<p class="note">' + t("noGroups") + '</p>';
     groups.forEach(function(g){
       var members = g.members || [];
-      var div = document.createElement("div"); div.className = "friend";
+      var div = document.createElement("div"); div.className = "friend"; div.dataset.gid = g.id;
       div.innerHTML = '<div class="avatar">' + (g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR) + '</div>' +
         '<div class="nm"><b>' + esc(g.name) + (unread["g" + g.id] ? '<span class="badge">' + unread["g" + g.id] + '</span>' : '') + '</b><span>' + t("members", {n: members.length}) + '</span></div>' +
         '<button class="iconbtn" title="' + t("enterGroup") + '"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>';
@@ -1022,6 +1036,7 @@ function loadGroups(){
       div.style.cursor = "pointer";
       $("groupList").appendChild(div);
     });
+    schedulePrefetch();
     if(pendingGroup){
       var pg = groups.filter(function(x){ return String(x.id) === String(pendingGroup.id); })[0] || pendingGroup;
       pendingGroup = null; openGroup(pg);
@@ -1054,18 +1069,122 @@ $("createGroupBtn").onclick = function(){
 };
 
 // ---------- 聊天 ----------
+// 秒開（2027-01-01）：本地緩存先顯示（最近50條，只存文本元數據不存附件本體），
+// 背景拉最新30條合併；往上滑分頁加載更早；附件進入可見區才下載。
+var chatState = null; // {key,isGroup,peer,group,oldestId,hasMore,loading}
+function chatCacheKey(isGroup, id){ return "call_msgs_" + (me ? me.id : 0) + "_" + (isGroup ? "g" + id : id); }
+function loadChatCache(key){
+  try{ var d = JSON.parse(localStorage.getItem(key) || "null"); return (d && d.msgs) || []; }catch(e){ return []; }
+}
+function saveChatCache(key, msgs){
+  try{
+    var slim = msgs.slice(-50).map(function(m){ return {id:m.id, from_id:m.from_id, text:m.text,
+      created_at:m.created_at, quote:m.quote || null, mentions:m.mentions || [],
+      from_name:m.from_name || null, from_remark:m.from_remark || null}; });
+    localStorage.setItem(key, JSON.stringify({ts:Date.now(), msgs:slim}));
+  }catch(e){ // 空間滿：清舊對話緩存再試
+    try{ Object.keys(localStorage).filter(function(k){ return k.indexOf("call_msgs_") === 0 && k !== key; })
+      .forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.setItem(key, JSON.stringify({ts:Date.now(), msgs:msgs.slice(-30)})); }catch(e2){}
+  }
+}
+function mergeMsgs(a, b){
+  var map = {}, out = [];
+  a.concat(b).forEach(function(m){ if(m && m.id != null) map[m.id] = m; });
+  Object.keys(map).forEach(function(k){ out.push(map[k]); });
+  out.sort(function(x, y){ return x.id - y.id; });
+  return out;
+}
+function renderChatMsgs(msgs, isGroup){
+  renderedFiles = {}; $("msgs").innerHTML = "";
+  msgs.forEach(function(m){
+    if(isGroup) addMsg(m.text, m.from_id===me.id, dispName(m.from_id, m.from_name, m.from_remark),
+      m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id, noScroll:true});
+    else addMsg(m.text, m.from_id===me.id, null, m.created_at, {id:m.id, quote:m.quote, noScroll:true});
+  });
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function openChatCommon(isGroup, target, cached){
+  chatState = {key:chatCacheKey(isGroup, target.id), isGroup:isGroup,
+    peer:isGroup ? null : target, group:isGroup ? target : null,
+    oldestId: cached.length ? cached[0].id : null, hasMore:true, loading:false};
+  if(cached.length) renderChatMsgs(cached, isGroup);
+  else { renderedFiles = {}; $("msgs").innerHTML = ""; }
+  var url = isGroup ? "/api/group-messages?group=" + encodeURIComponent(target.id) + "&limit=30"
+                    : "/api/messages?peer=" + target.id + "&limit=30";
+  var st = chatState;
+  api(url).then(function(d){
+    if(chatState !== st) return;
+    var fresh = d.messages || [];
+    var merged = mergeMsgs(cached, fresh);
+    st.hasMore = !!d.has_more;
+    st.oldestId = merged.length ? merged[0].id : null;
+    var changed = merged.length !== cached.length ||
+      (merged.length && cached.length && merged[merged.length-1].id !== cached[cached.length-1].id);
+    if(changed || !cached.length) renderChatMsgs(merged, isGroup);
+    saveChatCache(st.key, merged);
+    if(fresh.length) markRead(isGroup ? null : target.id, isGroup ? target.id : null, fresh[fresh.length-1].id);
+  }).catch(function(e){ if(!cached.length && chatState === st) uiAlert(e.message); });
+}
+// 往上滑加載更早（分頁 before）
+$("msgs").addEventListener("scroll", function(){
+  var st = chatState, box = $("msgs");
+  if(!st || st.loading || !st.hasMore || !st.oldestId || box.scrollTop > 80) return;
+  st.loading = true;
+  var url = st.isGroup
+    ? "/api/group-messages?group=" + encodeURIComponent(st.group.id) + "&limit=30&before=" + st.oldestId
+    : "/api/messages?peer=" + st.peer.id + "&limit=30&before=" + st.oldestId;
+  api(url).then(function(d){
+    if(chatState !== st) return;
+    var older = d.messages || [];
+    st.hasMore = !!d.has_more;
+    if(older.length){
+      var prevH = box.scrollHeight, first = box.firstChild;
+      older.forEach(function(m){
+        if(st.isGroup) addMsg(m.text, m.from_id===me.id, dispName(m.from_id, m.from_name, m.from_remark),
+          m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id, noScroll:true, beforeNode:first});
+        else addMsg(m.text, m.from_id===me.id, null, m.created_at,
+          {id:m.id, quote:m.quote, noScroll:true, beforeNode:first});
+      });
+      box.scrollTop += box.scrollHeight - prevH; // 保持原來看到的位置
+      st.oldestId = older[0].id;
+    }
+  }).catch(function(){}).then(function(){ st.loading = false; });
+});
+// 好友列表空閒預取最近對話進緩存（克制：最多4好友+2群，60秒內不重複，串行慢拉）
+var prefetchAt = 0;
+function schedulePrefetch(){
+  if(Date.now() - prefetchAt < 60000 || !me) return;
+  prefetchAt = Date.now();
+  var run = function(){
+    var queue = [];
+    friends.slice().sort(function(a,b){ return (unread[b.id]||0) - (unread[a.id]||0); })
+      .slice(0,4).forEach(function(f){ queue.push({isGroup:false, id:f.id}); });
+    groups.slice(0,2).forEach(function(g){ queue.push({isGroup:true, id:g.id}); });
+    var next = function(){
+      var q = queue.shift(); if(!q) return;
+      var key = chatCacheKey(q.isGroup, q.id), ts = 0;
+      try{ ts = (JSON.parse(localStorage.getItem(key) || "null") || {}).ts || 0; }catch(e){}
+      if(Date.now() - ts < 60000){ next(); return; }
+      var url = q.isGroup ? "/api/group-messages?group=" + encodeURIComponent(q.id) + "&limit=30"
+                          : "/api/messages?peer=" + q.id + "&limit=30";
+      api(url).then(function(d){
+        saveChatCache(key, mergeMsgs(loadChatCache(key), d.messages || []));
+      }).catch(function(){}).then(function(){ setTimeout(next, 400); });
+    };
+    next();
+  };
+  if(window.requestIdleCallback) requestIdleCallback(run, {timeout:3000});
+  else setTimeout(run, 1500);
+}
 function openChat(f){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
   chatPeer = f; chatGroup = null; delete unread[f.id]; leaveHome();
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = dispName(f.id, f.display_name, f.remark); $("chatWho").style.cursor = ""; $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = ""; $("chatAvatar").title = ""; $("chatAvatar").innerHTML = avatarHtml(f);
   $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
-  fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
-  api("/api/messages?peer=" + f.id).then(function(d){
-    if(!chatPeer || chatPeer.id !== f.id) return;
-    $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id, null, m.created_at, {id:m.id, quote:m.quote}); });
-    if(d.messages.length) markRead(f.id, null, d.messages[d.messages.length-1].id);
-  }).catch(function(e){ uiAlert(e.message); });
+  fitChat();
+  openChatCommon(false, f, loadChatCache(chatCacheKey(false, f.id)));
 }
 function openGroup(g){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
@@ -1073,15 +1192,10 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR;
   $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
-  fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
-  api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
-    if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
-    $("msgs").innerHTML = "";
-    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, dispName(m.from_id, m.from_name, m.from_remark), m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id}); });
-    if(d.messages && d.messages.length) markRead(null, g.id, d.messages[d.messages.length-1].id);
-  }).catch(function(e){ uiAlert(e.message); });
+  fitChat();
+  openChatCommon(true, g, loadChatCache(chatCacheKey(true, g.id)));
 }
-function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; backHome(); loadUnread(); loadFriends(); loadGroups(); }
+function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; chatState=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; backHome(); loadUnread(); loadFriends(); loadGroups(); }
 window.addEventListener("popstate", function(){ if(uiDlgClose){ uiDlgClose(); return; } if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(!$("videoViewer").classList.contains("hidden")){ closeVideoViewer(); return; } if(profileOpen){ closeProfile(); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
@@ -1138,16 +1252,19 @@ function renderFileUrl(d, m, url){
     a.download = m[3] || t("file"); a.textContent = "" + (m[3] || t("file")) + (m[4] ? "（" + fmtSize(+m[4]) + "）" : "");
     put(a);
   }
-  $("msgs").scrollTop = $("msgs").scrollHeight;
+  var box = $("msgs");
+  if(box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight;
 }
 function renderAttachment(d, m){
   var fid = m[2], attId = fid.slice(4); // att:<附件id>，緩存鍵 call_file_att:<id>
+  var started = false;
   var load = function(){
+    if(started) return; started = true;
     var url = null;
     try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
     if(url){ renderFileUrl(d, m, url); return; }
     clearMsgContent(d);
-    var ph = document.createElement("span");
+    var ph = document.createElement("span"); ph.className = "attPh";
     ph.textContent = m[1] === "圖片" ? t("imageLoading") : "" + (m[3] || t("file")) + t("loading");
     var t1 = d.querySelector(".time"); if(t1) d.insertBefore(ph, t1); else d.appendChild(ph);
     api("/api/attachments/" + encodeURIComponent(attId)).then(function(att){
@@ -1159,11 +1276,22 @@ function renderAttachment(d, m){
       clearMsgContent(d);
       var r = document.createElement("span"); r.className = "retry";
       r.textContent = m[1] === "圖片" ? t("imageLoadFail") : t("fileLoadFail");
-      r.onclick = load;
+      r.onclick = function(){ started = false; load(); };
       var t2 = d.querySelector(".time"); if(t2) d.insertBefore(r, t2); else d.appendChild(r);
     });
   };
-  load();
+  // 懶載：本地有緩存直接顯示；沒有就先佔位，滑進可見區才下載
+  var cachedUrl = null;
+  try{ cachedUrl = localStorage.getItem("call_file_" + fid); }catch(e){}
+  if(cachedUrl || !window.IntersectionObserver){ load(); return; }
+  clearMsgContent(d);
+  var ph0 = document.createElement("span"); ph0.className = "attPh";
+  ph0.textContent = m[1] === "圖片" ? t("image") : "" + (m[3] || t("file"));
+  var t0 = d.querySelector(".time"); if(t0) d.insertBefore(ph0, t0); else d.appendChild(ph0);
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ io.disconnect(); load(); } });
+  }, {root:$("msgs"), rootMargin:"300px"});
+  io.observe(d);
 }
 
 // ---------- 引用回覆 ----------
@@ -1374,7 +1502,8 @@ function addMsg(text, mine, senderName, ts, opts){
   } else appendMentionText(d, text || "", opts.mentions);
   var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(ts || Date.now());
   d.appendChild(tm);
-  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+  if(opts.beforeNode) $("msgs").insertBefore(d, opts.beforeNode); else $("msgs").appendChild(d);
+  if(!opts.noScroll) $("msgs").scrollTop = $("msgs").scrollHeight;
   return d;
 }
 function fmtTime(ts){
@@ -2489,10 +2618,12 @@ function connectWs(){
     if(m.type === "message"){
       var fm = /^\[(?:圖片|檔案)\]([^|]+)/.exec(m.text || "");
       if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
+      saveChatCache(chatCacheKey(false, m.from_id), mergeMsgs(loadChatCache(chatCacheKey(false, m.from_id)), [m]));
       if(chatPeer && chatPeer.id === m.from_id){ addMsg(m.text, false, null, m.created_at, {id:m.id, quote:m.quote}); markRead(m.from_id, null, m.id); }
       else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "group_message"){
       if(me && m.from_id === me.id) return; // 自己發的已本地顯示
+      saveChatCache(chatCacheKey(true, m.group_id), mergeMsgs(loadChatCache(chatCacheKey(true, m.group_id)), [m]));
       if(chatGroup && String(chatGroup.id) === String(m.group_id)){ addMsg(m.text, false, dispName(m.from_id, m.from_name, m.from_remark), m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id}); markRead(null, m.group_id, m.id); }
       else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "post"){
