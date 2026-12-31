@@ -60,7 +60,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-are
 .cbtn{width:62px;height:62px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:0}
 .cbtn svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cbtn.hang{background:#c0392b}.cbtn.answer{background:#2e9e4f}.cbtn.gray{background:rgba(255,255,255,.18)}
-.cbtn.off{background:#c0392b}
+.cbtn.off{background:#c0392b}.cbtn.on{background:#b8860b}
 .note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
 .hidden{display:none!important}
 .msg .sender{display:block;font-size:11.5px;color:var(--gold2);margin-bottom:2px}
@@ -164,6 +164,7 @@ button:disabled{opacity:.45;cursor:default}
     <button class="cbtn gray" id="muteBtn" title="靜音"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
     <button class="cbtn answer hidden" id="answerBtn" title="接聽"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
     <button class="cbtn hang" id="hangBtn" title="掛斷"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
+    <button class="cbtn gray" id="speakerBtn" title="揚聲器"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
     <button class="cbtn gray" id="camBtn" title="攝像頭"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
 </div>
@@ -817,8 +818,12 @@ function showCall(peer, kind, status, incoming){
   // 語音通話不顯示任何視頻框，只留頭像和狀態；視頻通話顯示遠端大畫面+本地小窗
   $("remoteVideo").style.display = kind === "video" ? "block" : "none";
   $("localVideo").style.display = kind === "video" ? "block" : "none";
+  // 默認路由：視頻外放、語音聽筒；無原生橋（瀏覽器）隱藏揚聲器鈕
+  speakerOn = kind === "video";
+  applySpeaker();
 }
 function endCallUI(){
+  speakerOn = false; applySpeaker();
   stopAdapt(); if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
   if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
   if(pc){ pc.close(); pc = null; }
@@ -909,6 +914,14 @@ function hangup(){
   if(callPeer) signal(callPeer.id, {kind: pc ? "hangup" : (callDir === "in" ? "reject" : "cancel"), call_id:callId}).catch(function(){});
   endCallUI();
 }
+var speakerOn = false;
+function applySpeaker(){
+  var hasBridge = !!(window.YuanCall && YuanCall.setSpeaker);
+  $("speakerBtn").style.display = hasBridge ? "" : "none";
+  $("speakerBtn").classList.toggle("on", speakerOn);
+  if(hasBridge){ try{ YuanCall.setSpeaker(speakerOn); }catch(e){} }
+}
+$("speakerBtn").onclick = function(){ speakerOn = !speakerOn; applySpeaker(); };
 $("hangBtn").onclick = hangup;
 $("muteBtn").onclick = function(){
   if(!localStream) return;
