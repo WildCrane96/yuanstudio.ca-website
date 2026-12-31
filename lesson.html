@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif:wght@400;700;900&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="assets/peerjs.min.js?v=20261231z120"></script>
 <style>
 :root{--ink:#fff8ec;--muted:rgba(255,244,222,.68);--bar:rgba(16,15,13,.88);--bg:#0c0b09;--gold:#c8a45d;--gold-2:#e3c07c;--gold-dim:rgba(200,164,93,.38);--panel:rgba(28,24,18,.72);--panel-2:rgba(255,240,214,.045);--line:rgba(200,164,93,.22);--shadow:0 24px 60px rgba(0,0,0,.48);
 --serif:"Noto Serif TC","Source Han Serif TC","Noto Serif",serif;--display:"Playfair Display","Noto Serif TC",serif}
@@ -125,7 +125,8 @@ h1::after{content:"";display:block;width:56px;height:2px;margin:14px auto 0;back
 .stage video:-webkit-full-screen{width:100%;height:100%;object-fit:contain;background:#000;transform:none;border:0;border-radius:0}
 .stage .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;letter-spacing:.1em;text-align:center;padding:20px;z-index:1}
 /* 畫質實測框：低調精緻 */
-.quality{position:absolute;left:12px;top:12px;z-index:4;background:rgba(12,10,7,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(200,164,93,.3);border-radius:12px;padding:8px 12px;font-size:11.5px;line-height:1.7;color:rgba(243,231,207,.92);cursor:pointer;max-width:min(78%,420px);white-space:pre-line;font-variant-numeric:tabular-nums;transition:background .25s,border-color .25s}
+#annoCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;cursor:crosshair;touch-action:none}
+.quality{position:absolute;left:12px;top:12px;z-index:6;background:rgba(12,10,7,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(200,164,93,.3);border-radius:12px;padding:8px 12px;font-size:11.5px;line-height:1.7;color:rgba(243,231,207,.92);cursor:pointer;max-width:min(78%,420px);white-space:pre-line;font-variant-numeric:tabular-nums;transition:background .25s,border-color .25s}
 .quality:hover{border-color:var(--gold-dim)}
 .quality .qtitle{color:var(--gold-2);font-weight:900;letter-spacing:.06em}
 .quality.closed{padding:6px 12px;border-radius:999px}
@@ -336,6 +337,7 @@ body.leaving header,body.leaving main{opacity:0;transition:opacity .55s ease}
     <video id="remote" autoplay playsinline></video>
     <div class="placeholder" id="placeholder" data-i18n="placeholder">對方畫面會出現在這裡</div>
     <video id="local" autoplay playsinline muted></video>
+    <canvas id="annoCanvas" hidden></canvas>
     <button class="fs-btn" id="fsRemoteBtn" type="button" aria-label="對方畫面全屏" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     <button class="fs-btn" id="fsLocalBtn" type="button" aria-label="自己畫面全屏" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     <div class="quality" id="quality" title="點一下收起／展開"><span class="qtitle" id="qTitle">畫質</span><div class="qbody" id="qBody">—</div></div>
@@ -353,6 +355,8 @@ body.leaving header,body.leaving main{opacity:0;transition:opacity .55s ease}
       <button id="camBtn" type="button" aria-pressed="false" data-i18n="camOff">關攝像頭</button>
       <button id="layoutBtn" type="button" aria-pressed="false" data-i18n="layoutSplit">分屏</button>
       <button id="shareBtn" type="button" aria-pressed="false" data-i18n="shareScreen">共享屏幕</button>
+      <button id="annoBtn" type="button" aria-pressed="false" hidden data-i18n="annotate">標註</button>
+      <button id="annoClearBtn" type="button" hidden data-i18n="annoClear">清除標註</button>
       <button class="danger" id="hangBtn" type="button" data-i18n="hang">掛斷</button>
     </div>
 
@@ -398,7 +402,7 @@ stRoomTaken:"這個房間號已被佔用（可能上一個房間還沒關），�
 stNoRoom:"請輸入房間號（固定 4545）",stInsecure:"目前不是 https，攝像頭無法開啟",hintInsecure:"請用 https 地址打開本頁（例如 github.io 地址）。",
 defaultCam:"攝像頭",defaultMic:"麥克風",langLabel:"語言",navMain:"← 回主畫面",navHome:"首頁",navCourses:"課程",navGuitar:"吉他課程",navUkulele:"尤克里里課程",navMaterials:"課件",navMatGuitar:"吉他課件",navMatUke:"尤克里里課件",navBlog:"Blog",navWorks:"學生作品",navCloud:"雲端課堂",navSoftware:"音樂軟體",navTuner:"調音器 Tuner",navMetro:"節拍器",navContact:"聯絡",
 qTitle:"畫質（點收起）",qLocal:"本地採集",qRemote:"對方接收",qSend:"我方發送",qAudio:"接收音頻",qCap:"設備上限",qNone:"未連接",qShareLevel:"共享聲音電平",qSilent:"無聲",qMic:"麥克風",qMicOn:"開",qMicMuted:"已靜音（對方聽不到你說話）",qSendAudio:"發送音頻",qMix:"混音（音樂+麥克風）",qMicOnly:"麥克風",qMicLevel:"麥克風電平",qSendVideo:"發送視頻",qScreen:"屏幕",qCamera:"攝像頭",qNoneTrack:"無",shareStoppedNoCam:"已停止共享；目前沒開到攝像頭，對方看不到你的畫面。接好攝像頭後會自動嘗試開啟，也可以點「刷新設備」。",
-fsRemote:"對方畫面全屏",fsLocal:"自己畫面全屏",fsUnsupported:"此設備不支持全屏"},
+annotate:"標註",annoOff:"關閉標註",annoClear:"清除標註",annoHint:"標註中：在畫面上畫圈或劃線，學生同步看到；按住 Shift 畫箭頭。",stReconnecting:"連接中斷，正在重新連接…",hintReconnecting:"不用刷新，網絡恢復後會自動接上。",fsRemote:"對方畫面全屏",fsLocal:"自己畫面全屏",fsUnsupported:"此設備不支持全屏"},
 en:{title:"Cloud Classroom",backHome:"← Music home",sub:"One-to-one online lesson · join by link, no account needed",placeholder:"The other person's video will appear here",
 roomCode:"Room code",orStudent:"Students enter 4545 to join",copy:"Copy link",copied:"Copied",create:"Teacher: create room (4545)",join:"Student: join",roomPh:"Room code (fixed 4545)",
 mute:"Mute",unmute:"Unmute",layoutSplit:"Split view",layoutPip:"Picture-in-picture",camOff:"Camera off",camOn:"Camera on",hang:"Hang up",shareScreen:"Share screen",stopShare:"Stop sharing",shareUnsupported:"This device doesn't support screen sharing — please use a computer.",shareDenied:"Screen sharing was cancelled or blocked by the browser.",shareNoAudio:"No audio shared — tick \u201cAlso share tab audio\u201d when sharing to include sound.",shareAudioOn:"Sharing audio together with your microphone; headphones recommended to avoid echo.",shareAudioFail:"Shared audio failed to start — click anywhere on the page, or stop and share again with \u201cAlso share tab audio\u201d ticked.",
@@ -417,9 +421,9 @@ stRoomTaken:"This room code is already in use (the previous room may still be op
 stNoRoom:"Please enter the room code (fixed 4545)",stInsecure:"Not https — camera can't start",hintInsecure:"Open this page via its https address (e.g. the github.io address).",
 defaultCam:"Camera",defaultMic:"Microphone",langLabel:"Language",navMain:"← Main",navHome:"Home",navCourses:"Courses",navGuitar:"Guitar Lessons",navUkulele:"Ukulele Lessons",navMaterials:"Materials",navMatGuitar:"Guitar Materials",navMatUke:"Ukulele Materials",navBlog:"Blog",navWorks:"Works",navCloud:"Cloud Classroom",navSoftware:"Music",navTuner:"Tuner",navMetro:"Metronome",navContact:"Contact",
 qTitle:"Quality (tap to hide)",qLocal:"Local capture",qRemote:"Receiving",qSend:"Sending",qAudio:"Receiving audio",qCap:"Device max",qNone:"not connected",qShareLevel:"Shared audio level",qSilent:"silent",qMic:"Mic",qMicOn:"on",qMicMuted:"muted (they can't hear you)",qSendAudio:"Sending audio",qMix:"mix (music+mic)",qMicOnly:"mic",qMicLevel:"Mic level",qSendVideo:"Sending video",qScreen:"screen",qCamera:"camera",qNoneTrack:"none",shareStoppedNoCam:"Sharing stopped; no camera is on, so they can't see you. Plug in a camera and it will try to start automatically, or tap Refresh devices.",
-fsRemote:"Fullscreen: other side",fsLocal:"Fullscreen: my video",fsUnsupported:"Fullscreen is not supported on this device"},
-fr:{title:"Classe en ligne",backHome:"← Accueil musique",sub:"Cours en ligne individuel · rejoignez par lien, sans compte",placeholder:"La vidéo de l'autre personne apparaîtra ici",roomCode:"Code de la salle",orStudent:"Les élèves saisissent 4545 pour rejoindre",copy:"Copier le lien",copied:"Copié",create:"Professeur : créer la salle (4545)",join:"Élève : rejoindre",roomPh:"Code de la salle (fixe : 4545)",mute:"Couper le micro",unmute:"Réactiver le micro",layoutSplit:"Vue partagée",layoutPip:"Image dans l'image",camOff:"Couper la caméra",camOn:"Activer la caméra",hang:"Raccrocher",shareScreen:"Partager l'écran",stopShare:"Arrêter le partage",shareUnsupported:"Cet appareil ne prend pas en charge le partage d'écran — utilisez un ordinateur.",shareDenied:"Partage d'écran annulé ou bloqué par le navigateur.",shareNoAudio:"Aucun son partagé — cochez « Partager aussi l'audio de l'onglet » pour inclure le son.",shareAudioOn:"Audio partagé avec votre micro ; casque recommandé pour éviter l'écho.",shareAudioFail:"L'audio partagé n'a pas démarré — cliquez n'importe où sur la page, ou arrêtez puis partagez à nouveau en cochant « Partager aussi l'audio de l'onglet ».",musicMode:"Mode musique (réduction de bruit désactivée, guitare claire)",colorFix:"Correction d'image (moins délavée)",camera:"Caméra",mic:"Microphone",qualitySel:"Qualité",devices:"Appareils",refreshDevices:"Actualiser les appareils",backCam:"Caméra arrière",frontCam:"Caméra avant",httpsNote:"La caméra nécessite https. Si elle ne démarre pas, ouvrez cette page via son adresse https.",stIdle:"Pas encore commencé",hintIdle:"Le professeur touche le gros bouton pour ouvrir la salle (code fixe 4545) ; l'élève saisit 4545 et touche rejoindre.",stPreview:"Caméra activée",hintPreview:"Vérifiez votre image et vos appareils, puis créez ou rejoignez une salle.",stCreating:"Création de la salle…",stWaiting:"Salle ouverte, en attente de l'autre personne",hintWaiting:"Votre élève saisit 4545 sur cette page et touche rejoindre. Ou copiez le lien.",stJoining:"Connexion à la salle…",stConnecting:"Connexion…",stConnected:"Connecté — le cours peut commencer",hintConnected:"Gardez le mode musique activé en jouant pour que la réduction de bruit n'étouffe pas la guitare.",stLeft:"L'autre personne est partie",hintLeft:"Attendez son retour, ou raccrochez et créez une nouvelle salle.",stHung:"Appel terminé",hintHung:"Créez ou rejoignez une salle quand vous voulez.",stDenied:"Autorisation caméra / micro refusée",hintDenied:"Autorisez la caméra et le micro dans les paramètres du site du navigateur, puis rechargez cette page.",stNoPeer:"Service de signalisation injoignable",hintNoPeer:"Vérifiez votre réseau et rechargez cette page.",stRoomGone:"Salle introuvable",hintRoomGone:"Le professeur n'a peut-être pas encore ouvert la salle, ou le code est incorrect. Vérifiez le lien et réessayez.",stRoomTaken:"Ce code est déjà utilisé (la salle précédente est peut-être encore ouverte). Attendez un moment, ou changez de code.",stNoRoom:"Veuillez saisir le code de la salle (fixe : 4545)",stInsecure:"Pas en https — la caméra ne peut pas démarrer",hintInsecure:"Ouvrez cette page via son adresse https (par ex. l'adresse github.io).",defaultCam:"Caméra",defaultMic:"Microphone",langLabel:"Langue",navMain:"← Principal",navHome:"Accueil",navCourses:"Cours",navGuitar:"Cours de guitare",navUkulele:"Cours de ukulélé",navMaterials:"Supports",navMatGuitar:"Supports de guitare",navMatUke:"Supports de ukulélé",navBlog:"Blog",navWorks:"Travaux",navCloud:"Classe en ligne",navSoftware:"Musique",navTuner:"Accordeur",navMetro:"Métronome",navContact:"Contact",qTitle:"Qualité (toucher pour masquer)",qLocal:"Capture locale",qRemote:"Réception",qSend:"Envoi",qAudio:"Audio reçu",qCap:"Max appareil",qNone:"non connecté",qShareLevel:"Niveau audio partagé",qSilent:"silencieux",qMic:"Micro",qMicOn:"activé",qMicMuted:"coupé (on ne vous entend pas)",qSendAudio:"Audio envoyé",qMix:"mixage (musique+micro)",qMicOnly:"micro",qMicLevel:"Niveau micro",qSendVideo:"Vidéo envoyée",qScreen:"écran",qCamera:"caméra",qNoneTrack:"aucune",shareStoppedNoCam:"Partage arrêté ; aucune caméra n'est activée, on ne vous voit pas. Branchez une caméra, elle tentera de démarrer automatiquement, ou touchez Actualiser les appareils.",fsRemote:"Plein écran : autre personne",fsLocal:"Plein écran : ma vidéo",fsUnsupported:"Le plein écran n'est pas pris en charge sur cet appareil"},
-ja:{title:"オンライン教室",backHome:"← 音楽トップ",sub:"マンツーマンのオンライン授業 · リンクで参加、アカウント不要",placeholder:"相手の映像がここに表示されます",roomCode:"ルーム番号",orStudent:"生徒は 4545 を入力して参加",copy:"リンクをコピー",copied:"コピーしました",create:"先生：ルームを作成（4545）",join:"生徒：参加する",roomPh:"ルーム番号（固定 4545）",mute:"ミュート",unmute:"ミュート解除",layoutSplit:"分割表示",layoutPip:"ピクチャー・イン・ピクチャー",camOff:"カメラをオフ",camOn:"カメラをオン",hang:"通話を終了",shareScreen:"画面を共有",stopShare:"共有を停止",shareUnsupported:"この端末は画面共有に対応していません。パソコンで共有してください。",shareDenied:"画面共有がキャンセルされたか、ブラウザにブロックされました。",shareNoAudio:"音声が共有されていません。共有時に「タブの音声も共有する」にチェックすると音も送れます。",shareAudioOn:"マイクと一緒に音声を共有中です。エコー防止のためヘッドホンをおすすめします。",shareAudioFail:"共有音声が開始できませんでした。ページのどこかをクリックするか、共有を止めて「タブの音声も共有する」にチェックして再共有してください。",musicMode:"音楽モード（ノイズ除去オフ、ギターの音が消えません）",colorFix:"画質補正（白っぽさを軽減）",camera:"カメラ",mic:"マイク",qualitySel:"画質",devices:"デバイス",refreshDevices:"デバイスを更新",backCam:"背面カメラ",frontCam:"前面カメラ",httpsNote:"カメラには https が必要です。起動しない場合は https のアドレスでこのページを開いてください。",stIdle:"まだ開始していません",hintIdle:"先生は大きなボタンを押してルームを作成してください（固定番号 4545）。生徒は 4545 を入力して参加を押します。",stPreview:"カメラがオンになりました",hintPreview:"映像とデバイスを確認してから、ルームを作成または参加してください。",stCreating:"ルームを作成中…",stWaiting:"ルームを開きました。相手の参加を待っています",hintWaiting:"生徒が同じページで 4545 を入力して参加を押すとつながります。リンクをコピーして送ることもできます。",stJoining:"ルームに参加中…",stConnecting:"接続中…",stConnected:"接続しました。授業を始められます",hintConnected:"演奏前に「音楽モード」がオンか確認してください。ノイズ除去でギターの音が消えなくなります。",stLeft:"相手が退出しました",hintLeft:"相手の再参加を待つか、通話を終了して新しいルームを作成してください。",stHung:"通話を終了しました",hintHung:"必要なときに、もう一度ルームを作成または参加してください。",stDenied:"カメラ／マイクの許可が拒否されました",hintDenied:"ブラウザのサイト権限でカメラとマイクを許可してから、このページを再読み込みしてください。",stNoPeer:"シグナリングサービスに接続できません",hintNoPeer:"ネットワークを確認して、このページを再読み込みしてください。",stRoomGone:"ルームが見つかりません",hintRoomGone:"先生がまだルームを開いていないか、番号が間違っている可能性があります。リンクを確認して再試行してください。",stRoomTaken:"このルーム番号は使用中です（前のルームがまだ開いている可能性があります）。少し待つか、番号を変えて再試行してください。",stNoRoom:"ルーム番号を入力してください（固定 4545）",stInsecure:"https ではないため、カメラを起動できません",hintInsecure:"https のアドレス（例：github.io のアドレス）でこのページを開いてください。",defaultCam:"カメラ",defaultMic:"マイク",langLabel:"言語",navMain:"← メイン画面",navHome:"ホーム",navCourses:"レッスン",navGuitar:"ギターコース",navUkulele:"ウクレレコース",navMaterials:"教材",navMatGuitar:"ギター教材",navMatUke:"ウクレレ教材",navBlog:"ブログ",navWorks:"生徒の作品",navCloud:"オンライン教室",navSoftware:"音楽ソフト",navTuner:"チューナー Tuner",navMetro:"メトロノーム",navContact:"お問い合わせ",qTitle:"画質（タップで閉じる）",qLocal:"ローカル取得",qRemote:"相手から受信",qSend:"送信中",qAudio:"受信音声",qCap:"デバイス上限",qNone:"未接続",qShareLevel:"共有音声レベル",qSilent:"無音",qMic:"マイク",qMicOn:"オン",qMicMuted:"ミュート中（相手に声が届きません）",qSendAudio:"送信音声",qMix:"ミックス（音楽＋マイク）",qMicOnly:"マイク",qMicLevel:"マイクレベル",qSendVideo:"送信映像",qScreen:"画面",qCamera:"カメラ",qNoneTrack:"なし",shareStoppedNoCam:"共有を停止しました。カメラがオンになっていないため、相手に映像が見えません。カメラを接続すると自動で起動を試みます。「デバイスを更新」を押すこともできます。",fsRemote:"全画面：相手の映像",fsLocal:"全画面：自分の映像",fsUnsupported:"この端末は全画面に対応していません"}
+annotate:"Annotate",annoOff:"Stop annotating",annoClear:"Clear marks",annoHint:"Annotating: draw on the picture and your student sees it live; hold Shift for an arrow.",stReconnecting:"Connection lost — reconnecting…",hintReconnecting:"No need to reload; it will reconnect automatically.",fsRemote:"Fullscreen: other side",fsLocal:"Fullscreen: my video",fsUnsupported:"Fullscreen is not supported on this device"},
+fr:{title:"Classe en ligne",backHome:"← Accueil musique",sub:"Cours en ligne individuel · rejoignez par lien, sans compte",placeholder:"La vidéo de l'autre personne apparaîtra ici",roomCode:"Code de la salle",orStudent:"Les élèves saisissent 4545 pour rejoindre",copy:"Copier le lien",copied:"Copié",create:"Professeur : créer la salle (4545)",join:"Élève : rejoindre",roomPh:"Code de la salle (fixe : 4545)",mute:"Couper le micro",unmute:"Réactiver le micro",layoutSplit:"Vue partagée",layoutPip:"Image dans l'image",camOff:"Couper la caméra",camOn:"Activer la caméra",hang:"Raccrocher",shareScreen:"Partager l'écran",stopShare:"Arrêter le partage",shareUnsupported:"Cet appareil ne prend pas en charge le partage d'écran — utilisez un ordinateur.",shareDenied:"Partage d'écran annulé ou bloqué par le navigateur.",shareNoAudio:"Aucun son partagé — cochez « Partager aussi l'audio de l'onglet » pour inclure le son.",shareAudioOn:"Audio partagé avec votre micro ; casque recommandé pour éviter l'écho.",shareAudioFail:"L'audio partagé n'a pas démarré — cliquez n'importe où sur la page, ou arrêtez puis partagez à nouveau en cochant « Partager aussi l'audio de l'onglet ».",musicMode:"Mode musique (réduction de bruit désactivée, guitare claire)",colorFix:"Correction d'image (moins délavée)",camera:"Caméra",mic:"Microphone",qualitySel:"Qualité",devices:"Appareils",refreshDevices:"Actualiser les appareils",backCam:"Caméra arrière",frontCam:"Caméra avant",httpsNote:"La caméra nécessite https. Si elle ne démarre pas, ouvrez cette page via son adresse https.",stIdle:"Pas encore commencé",hintIdle:"Le professeur touche le gros bouton pour ouvrir la salle (code fixe 4545) ; l'élève saisit 4545 et touche rejoindre.",stPreview:"Caméra activée",hintPreview:"Vérifiez votre image et vos appareils, puis créez ou rejoignez une salle.",stCreating:"Création de la salle…",stWaiting:"Salle ouverte, en attente de l'autre personne",hintWaiting:"Votre élève saisit 4545 sur cette page et touche rejoindre. Ou copiez le lien.",stJoining:"Connexion à la salle…",stConnecting:"Connexion…",stConnected:"Connecté — le cours peut commencer",hintConnected:"Gardez le mode musique activé en jouant pour que la réduction de bruit n'étouffe pas la guitare.",stLeft:"L'autre personne est partie",hintLeft:"Attendez son retour, ou raccrochez et créez une nouvelle salle.",stHung:"Appel terminé",hintHung:"Créez ou rejoignez une salle quand vous voulez.",stDenied:"Autorisation caméra / micro refusée",hintDenied:"Autorisez la caméra et le micro dans les paramètres du site du navigateur, puis rechargez cette page.",stNoPeer:"Service de signalisation injoignable",hintNoPeer:"Vérifiez votre réseau et rechargez cette page.",stRoomGone:"Salle introuvable",hintRoomGone:"Le professeur n'a peut-être pas encore ouvert la salle, ou le code est incorrect. Vérifiez le lien et réessayez.",stRoomTaken:"Ce code est déjà utilisé (la salle précédente est peut-être encore ouverte). Attendez un moment, ou changez de code.",stNoRoom:"Veuillez saisir le code de la salle (fixe : 4545)",stInsecure:"Pas en https — la caméra ne peut pas démarrer",hintInsecure:"Ouvrez cette page via son adresse https (par ex. l'adresse github.io).",defaultCam:"Caméra",defaultMic:"Microphone",langLabel:"Langue",navMain:"← Principal",navHome:"Accueil",navCourses:"Cours",navGuitar:"Cours de guitare",navUkulele:"Cours de ukulélé",navMaterials:"Supports",navMatGuitar:"Supports de guitare",navMatUke:"Supports de ukulélé",navBlog:"Blog",navWorks:"Travaux",navCloud:"Classe en ligne",navSoftware:"Musique",navTuner:"Accordeur",navMetro:"Métronome",navContact:"Contact",qTitle:"Qualité (toucher pour masquer)",qLocal:"Capture locale",qRemote:"Réception",qSend:"Envoi",qAudio:"Audio reçu",qCap:"Max appareil",qNone:"non connecté",qShareLevel:"Niveau audio partagé",qSilent:"silencieux",qMic:"Micro",qMicOn:"activé",qMicMuted:"coupé (on ne vous entend pas)",qSendAudio:"Audio envoyé",qMix:"mixage (musique+micro)",qMicOnly:"micro",qMicLevel:"Niveau micro",qSendVideo:"Vidéo envoyée",qScreen:"écran",qCamera:"caméra",qNoneTrack:"aucune",shareStoppedNoCam:"Partage arrêté ; aucune caméra n'est activée, on ne vous voit pas. Branchez une caméra, elle tentera de démarrer automatiquement, ou touchez Actualiser les appareils.",annotate:"Annoter",annoOff:"Arrêter d'annoter",annoClear:"Effacer",annoHint:"Annotation : dessinez sur l'image, l'élève voit en direct ; Maj pour une flèche.",stReconnecting:"Connexion perdue — reconnexion…",hintReconnecting:"Pas besoin de recharger ; la reconnexion est automatique.",fsRemote:"Plein écran : autre personne",fsLocal:"Plein écran : ma vidéo",fsUnsupported:"Le plein écran n'est pas pris en charge sur cet appareil"},
+ja:{title:"オンライン教室",backHome:"← 音楽トップ",sub:"マンツーマンのオンライン授業 · リンクで参加、アカウント不要",placeholder:"相手の映像がここに表示されます",roomCode:"ルーム番号",orStudent:"生徒は 4545 を入力して参加",copy:"リンクをコピー",copied:"コピーしました",create:"先生：ルームを作成（4545）",join:"生徒：参加する",roomPh:"ルーム番号（固定 4545）",mute:"ミュート",unmute:"ミュート解除",layoutSplit:"分割表示",layoutPip:"ピクチャー・イン・ピクチャー",camOff:"カメラをオフ",camOn:"カメラをオン",hang:"通話を終了",shareScreen:"画面を共有",stopShare:"共有を停止",shareUnsupported:"この端末は画面共有に対応していません。パソコンで共有してください。",shareDenied:"画面共有がキャンセルされたか、ブラウザにブロックされました。",shareNoAudio:"音声が共有されていません。共有時に「タブの音声も共有する」にチェックすると音も送れます。",shareAudioOn:"マイクと一緒に音声を共有中です。エコー防止のためヘッドホンをおすすめします。",shareAudioFail:"共有音声が開始できませんでした。ページのどこかをクリックするか、共有を止めて「タブの音声も共有する」にチェックして再共有してください。",musicMode:"音楽モード（ノイズ除去オフ、ギターの音が消えません）",colorFix:"画質補正（白っぽさを軽減）",camera:"カメラ",mic:"マイク",qualitySel:"画質",devices:"デバイス",refreshDevices:"デバイスを更新",backCam:"背面カメラ",frontCam:"前面カメラ",httpsNote:"カメラには https が必要です。起動しない場合は https のアドレスでこのページを開いてください。",stIdle:"まだ開始していません",hintIdle:"先生は大きなボタンを押してルームを作成してください（固定番号 4545）。生徒は 4545 を入力して参加を押します。",stPreview:"カメラがオンになりました",hintPreview:"映像とデバイスを確認してから、ルームを作成または参加してください。",stCreating:"ルームを作成中…",stWaiting:"ルームを開きました。相手の参加を待っています",hintWaiting:"生徒が同じページで 4545 を入力して参加を押すとつながります。リンクをコピーして送ることもできます。",stJoining:"ルームに参加中…",stConnecting:"接続中…",stConnected:"接続しました。授業を始められます",hintConnected:"演奏前に「音楽モード」がオンか確認してください。ノイズ除去でギターの音が消えなくなります。",stLeft:"相手が退出しました",hintLeft:"相手の再参加を待つか、通話を終了して新しいルームを作成してください。",stHung:"通話を終了しました",hintHung:"必要なときに、もう一度ルームを作成または参加してください。",stDenied:"カメラ／マイクの許可が拒否されました",hintDenied:"ブラウザのサイト権限でカメラとマイクを許可してから、このページを再読み込みしてください。",stNoPeer:"シグナリングサービスに接続できません",hintNoPeer:"ネットワークを確認して、このページを再読み込みしてください。",stRoomGone:"ルームが見つかりません",hintRoomGone:"先生がまだルームを開いていないか、番号が間違っている可能性があります。リンクを確認して再試行してください。",stRoomTaken:"このルーム番号は使用中です（前のルームがまだ開いている可能性があります）。少し待つか、番号を変えて再試行してください。",stNoRoom:"ルーム番号を入力してください（固定 4545）",stInsecure:"https ではないため、カメラを起動できません",hintInsecure:"https のアドレス（例：github.io のアドレス）でこのページを開いてください。",defaultCam:"カメラ",defaultMic:"マイク",langLabel:"言語",navMain:"← メイン画面",navHome:"ホーム",navCourses:"レッスン",navGuitar:"ギターコース",navUkulele:"ウクレレコース",navMaterials:"教材",navMatGuitar:"ギター教材",navMatUke:"ウクレレ教材",navBlog:"ブログ",navWorks:"生徒の作品",navCloud:"オンライン教室",navSoftware:"音楽ソフト",navTuner:"チューナー Tuner",navMetro:"メトロノーム",navContact:"お問い合わせ",qTitle:"画質（タップで閉じる）",qLocal:"ローカル取得",qRemote:"相手から受信",qSend:"送信中",qAudio:"受信音声",qCap:"デバイス上限",qNone:"未接続",qShareLevel:"共有音声レベル",qSilent:"無音",qMic:"マイク",qMicOn:"オン",qMicMuted:"ミュート中（相手に声が届きません）",qSendAudio:"送信音声",qMix:"ミックス（音楽＋マイク）",qMicOnly:"マイク",qMicLevel:"マイクレベル",qSendVideo:"送信映像",qScreen:"画面",qCamera:"カメラ",qNoneTrack:"なし",shareStoppedNoCam:"共有を停止しました。カメラがオンになっていないため、相手に映像が見えません。カメラを接続すると自動で起動を試みます。「デバイスを更新」を押すこともできます。",annotate:"書き込み",annoOff:"書き込み終了",annoClear:"消去",annoHint:"書き込み中：画面に描くと生徒にそのまま見えます。Shiftで矢印。",stReconnecting:"接続が切れました。再接続中…",hintReconnecting:"再読み込み不要です。自動でつながります。",fsRemote:"全画面：相手の映像",fsLocal:"全画面：自分の映像",fsUnsupported:"この端末は全画面に対応していません"}
 };
 var lang=localStorage.getItem("yuanstudio-lang");if(["zh","en","fr","ja"].indexOf(lang)<0)lang="zh";
 var $=function(id){return document.getElementById(id)};
@@ -427,7 +431,7 @@ var els={status:$("status"),statusText:$("statusText"),hint:$("hint"),local:$("l
 placeholder:$("placeholder"),devNote:$("devNote"),createBtn:$("createBtn"),joinBtn:$("joinBtn"),roomInput:$("roomInput"),
 roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeText"),copyBtn:$("copyBtn"),startRow:$("startPanel"),
 callRow:$("callRow"),layoutBtn:$("layoutBtn"),shareBtn:$("shareBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
-musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),langSwitch:$("langSwitch"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody"),fsRemoteBtn:$("fsRemoteBtn"),fsLocalBtn:$("fsLocalBtn")};
+musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),langSwitch:$("langSwitch"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody"),fsRemoteBtn:$("fsRemoteBtn"),fsLocalBtn:$("fsLocalBtn"),annoBtn:$("annoBtn"),annoClearBtn:$("annoClearBtn"),annoCanvas:$("annoCanvas")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false;
 var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var SHARE_BITRATE=6000000;
 var mixCtx=null,mixDest=null,mixMicSrc=null,mixScreenSrc=null,mixTrack=null,mixMicTrack=null;
@@ -436,6 +440,12 @@ var senderRefs={audio:null,video:null};
 var placeholderTracks={audio:null,video:null},placeholderCtx=null,placeholderCanvas=null;
 var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
 var quality="1080";
+var prefs={};try{prefs=JSON.parse(localStorage.getItem("yuanstudio-lesson-prefs")||"{}")}catch(e){prefs={}}
+if(QUALITY[prefs.quality])quality=prefs.quality;
+var adaptLevel=0,adaptBad=0,adaptGood=0,lastLoss=null;
+var reconnectAttempts=0,reconnectTimer=null,iceTimer=null,suppressClose=false,intentionalClose=false,peerRetry=0;
+var annoOn=false,annoStrokes=[],annoDrawing=null,annoTrack=null,annoCanvasEl=null,annoVideo=null,annoRaf=null;
+function savePrefs(){try{localStorage.setItem("yuanstudio-lesson-prefs",JSON.stringify(prefs))}catch(e){}}
 
 function t(k){return I18N[lang][k]||k}
 function applyLang(){
@@ -446,6 +456,7 @@ function applyLang(){
   els.camBtn.textContent=camOff?t("camOn"):t("camOff");
   els.layoutBtn.textContent=splitView?t("layoutPip"):t("layoutSplit");
   els.shareBtn.textContent=sharing?t("stopShare"):t("shareScreen");
+  els.annoBtn.textContent=annoOn?t("annoOff"):t("annotate");
   els.fsRemoteBtn.setAttribute("aria-label",t("fsRemote"));els.fsLocalBtn.setAttribute("aria-label",t("fsLocal"));
   setState(state,true);
   if(devNoteKey)els.devNote.textContent=t(devNoteKey);
@@ -474,7 +485,7 @@ function setState(s,keep){
   connected:["stConnected","hintConnected","ok"],left:["stLeft","hintLeft",""],
   hung:["stHung","hintHung",""],denied:["stDenied","hintDenied",""],
   nopeer:["stNoPeer","hintNoPeer",""],roomgone:["stRoomGone","hintRoomGone",""],
-  roomtaken:["stRoomTaken","","wait"],noroom:["stNoRoom","",""],
+  roomtaken:["stRoomTaken","","wait"],noroom:["stNoRoom","",""],reconnecting:["stReconnecting","hintReconnecting","wait"],
   insecure:["stInsecure","hintInsecure",""]};
   var m=map[s]||map.idle;
   els.statusText.textContent=t(m[0]);els.hint.textContent=m[1]?t(m[1]):"";
@@ -504,7 +515,7 @@ function refreshDevices(){
   return navigator.mediaDevices.enumerateDevices().then(function(list){
     if(seq!==refreshSeq)return;
     [["videoinput",els.camSel,t("defaultCam")],["audioinput",els.micSel,t("defaultMic")]].forEach(function(cfg){
-      var sel=cfg[1],cur=sel.value||currentDeviceId(cfg[0]);sel.innerHTML="";
+      var sel=cfg[1],cur=sel.value||currentDeviceId(cfg[0])||(cfg[0]==="videoinput"?prefs.cam:prefs.mic)||"";sel.innerHTML="";
       list.filter(function(d){return d.kind===cfg[0]}).forEach(function(d,i){
         var o=document.createElement("option");o.value=d.deviceId;
         var label=d.label||(cfg[2]+" "+(i+1));
@@ -574,6 +585,10 @@ function adoptStream(s){
   s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff;maximizeTrack(tr)});
   if(sharing&&screenAudioTrack)refreshMixMic();
   if(old&&old!==s)old.getTracks().forEach(function(tr){tr.stop()});
+  try{var av=s.getVideoTracks()[0],aa=s.getAudioTracks()[0];
+  if(av&&av.getSettings&&av.getSettings().deviceId)prefs.cam=av.getSettings().deviceId;
+  if(aa&&aa.getSettings&&aa.getSettings().deviceId)prefs.mic=aa.getSettings().deviceId;
+  prefs.quality=quality;prefs.music=els.musicMode.checked;savePrefs()}catch(e){}
   refreshDevices();
   if(call&&call.peerConnection){
     s.getTracks().forEach(function(track){
@@ -594,6 +609,14 @@ function acquireStream(){
   var c=constraints();
   return navigator.mediaDevices.getUserMedia(c).then(function(s){setDevNote(null);return adoptStream(s)})
   .catch(function(){
+    // Saved/selected device may be gone (unplugged camera): retry with
+    // default devices before degrading to audio-only / video-only.
+    var c2=JSON.parse(JSON.stringify(c));
+    if(c2.audio)delete c2.audio.deviceId;
+    if(c2.video)delete c2.video.deviceId;
+    return navigator.mediaDevices.getUserMedia(c2).then(function(s){setDevNote(null);return adoptStream(s)});
+  })
+  .catch(function(){
     return navigator.mediaDevices.getUserMedia({audio:c.audio}).then(function(s){setDevNote("devAudioOnly");return adoptStream(s)})
     .catch(function(){
       return navigator.mediaDevices.getUserMedia({video:c.video}).then(function(s){setDevNote("devVideoOnly");return adoptStream(s)})
@@ -613,12 +636,12 @@ function onStreamChange(){
   if(!localStream){acquireStream();return}
   getStream().then(function(){setDevNote(null)}).catch(function(){acquireStream()});
 }
-els.musicMode.addEventListener("change",onStreamChange);
+els.musicMode.addEventListener("change",function(){prefs.music=els.musicMode.checked;savePrefs();onStreamChange()});
 els.colorFix.addEventListener("change",function(){els.stage.classList.toggle("correct",els.colorFix.checked)});
-els.camSel.addEventListener("change",onStreamChange);
-els.micSel.addEventListener("change",onStreamChange);
+els.camSel.addEventListener("change",function(){prefs.cam=els.camSel.value;savePrefs();onStreamChange()});
+els.micSel.addEventListener("change",function(){prefs.mic=els.micSel.value;savePrefs();onStreamChange()});
 els.qualSel.addEventListener("change",function(){
-  quality=els.qualSel.value;
+  quality=els.qualSel.value;prefs.quality=quality;savePrefs();adaptLevel=0;adaptBad=0;adaptGood=0;
   if(localStream||call)onStreamChange();
   boostBitrate();
 });
@@ -713,17 +736,20 @@ function boostBitrate(){
       if(sender.track.kind==="audio"){
         var ap=sender.getParameters();
         if(!ap.encodings||!ap.encodings.length)ap.encodings=[{}];
-        ap.encodings.forEach(function(enc){enc.maxBitrate=AUDIO_BITRATE});
+        ap.encodings.forEach(function(enc){enc.maxBitrate=AUDIO_BITRATE;try{enc.priority="high";enc.networkPriority="high"}catch(e){}});
         sender.setParameters(ap).catch(function(){});
         return;
       }
       if(sender.track.kind!=="video")return;
       var p=sender.getParameters();
       if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+      var base=sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate;
+      var div=[1,2.5,6][adaptLevel]||1,scale=[1,1.5,2.25][adaptLevel]||1;
       p.encodings.forEach(function(enc){
-        enc.maxBitrate=sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate;enc.maxFramerate=30;enc.scaleResolutionDownBy=1;
+        enc.maxBitrate=Math.round(base/div);enc.maxFramerate=adaptLevel>=2?20:30;enc.scaleResolutionDownBy=scale;
+        try{enc.priority=adaptLevel>0?"low":"medium";enc.networkPriority=adaptLevel>0?"low":"medium"}catch(e){}
       });
-      try{p.degradationPreference="maintain-resolution"}catch(e){}
+      try{p.degradationPreference=sharing?"maintain-resolution":"balanced"}catch(e){}
       sender.setParameters(p).catch(function(){});
     });
   }catch(e){}
@@ -758,7 +784,7 @@ function sendStateText(){
   var v=t("qNoneTrack"),a=t("qNoneTrack");
   if(call&&call.peerConnection){
     var vs=getSender("video"),as=getSender("audio");
-    if(vs&&vs.track)v=(vs.track===screenTrack)?t("qScreen"):(vs.track===placeholderTracks.video)?t("qNoneTrack"):t("qCamera");
+    if(vs&&vs.track)v=(vs.track===screenTrack||vs.track===annoTrack)?t("qScreen"):(vs.track===placeholderTracks.video)?t("qNoneTrack"):t("qCamera");
     if(as&&as.track)a=(as.track===mixTrack)?t("qMix"):(as.track===placeholderTracks.audio)?t("qNoneTrack"):t("qMicOnly");
   }
   return t("qSendVideo")+" "+v+" \u00b7 "+t("qSendAudio")+" "+a;
@@ -810,6 +836,22 @@ function updateQuality(){
       if(inboundAudio&&lastStats.inAudioBytes!=null)inAudioKbps=Math.max(0,(inboundAudio.bytesReceived-lastStats.inAudioBytes)*8/dt/1e3);
     }
     lastStats={t:now,inBytes:inbound?inbound.bytesReceived:null,outBytes:outbound?outbound.bytesSent:null,inAudioBytes:inboundAudio?inboundAudio.bytesReceived:null};
+    // Adaptive downshift: watch remote-inbound loss + available uplink.
+    try{
+      var remoteIn=null,pair=null;
+      report.forEach(function(r){
+        if(r.type==="remote-inbound-rtp"&&r.kind==="video")remoteIn=r;
+        if(r.type==="candidate-pair"&&(r.nominated||r.selected))pair=r;
+      });
+      var frac=(remoteIn&&typeof remoteIn.fractionLost==="number")?remoteIn.fractionLost:null;
+      var avail=(pair&&pair.availableOutgoingBitrate)?pair.availableOutgoingBitrate:null;
+      var curBase=(sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate)/([1,2.5,6][adaptLevel]||1);
+      var bad=(frac!=null&&frac>0.08)||(avail!=null&&avail<curBase*0.7);
+      var good=(frac==null||frac<0.02)&&(avail==null||avail>curBase*1.6);
+      if(bad){adaptBad++;adaptGood=0}else if(good){adaptGood++;adaptBad=0}
+      if(adaptBad>=2&&adaptLevel<2){adaptLevel++;adaptBad=0;adaptGood=0;boostBitrate()}
+      else if(adaptGood>=10&&adaptLevel>0){adaptLevel--;adaptGood=0;boostBitrate()}
+    }catch(e){}
     var rLine=t("qRemote")+" "+fmtRes((inbound&&inbound.frameWidth)||rw,(inbound&&inbound.frameHeight)||rh);
     if(inMbps!=null)rLine+=" \u00b7 "+inMbps.toFixed(1)+" Mbps";
     if(inbound&&inbound.framesPerSecond)rLine+=" \u00b7 "+Math.round(inbound.framesPerSecond)+"fps";
@@ -872,7 +914,8 @@ function placeholderTrack(kind){
 // senders exist as sendrecv from the start and replaceTrack just works.
 function callStream(){
   var tracks=[];
-  if(sharing&&screenTrack)tracks.push(screenTrack);
+  if(sharing&&annoOn&&annoTrack)tracks.push(annoTrack);
+  else if(sharing&&screenTrack)tracks.push(screenTrack);
   else if(localStream&&localStream.getVideoTracks()[0])tracks.push(localStream.getVideoTracks()[0]);
   else{var pv=placeholderTrack("video");if(pv)tracks.push(pv)}
   if(sharing&&mixTrack)tracks.push(mixTrack);
@@ -880,13 +923,46 @@ function callStream(){
   else{var pa=placeholderTrack("audio");if(pa)tracks.push(pa)}
   return new MediaStream(tracks);
 }
+function scheduleReconnect(){
+  if(intentionalClose||!peer||peer.destroyed)return;
+  if(reconnectTimer)return;
+  if(reconnectAttempts>=3){setState("left");return}
+  setState("reconnecting");
+  var delays=[2000,5000,10000];
+  reconnectTimer=setTimeout(function(){
+    reconnectTimer=null;
+    if(intentionalClose||!peer||peer.destroyed)return;
+    reconnectAttempts++;
+    if(peer.disconnected){try{peer.reconnect()}catch(e){}}
+    if(isHost){scheduleReconnect();return} // host waits; student re-calls, host re-answers
+    suppressClose=true;
+    if(call){try{call.close()}catch(e){}call=null}
+    senderRefs={audio:null,video:null};
+    try{bindCall(peer.call(peerId(roomId),callStream(),{sdpTransform:mungeOpus}))}
+    catch(e){scheduleReconnect()}
+  },delays[Math.min(reconnectAttempts,2)]);
+}
 function bindCall(c){
-  call=c;setState("connecting");
-  if(sharing&&screenTrack)replaceVideoSender(screenTrack);
+  clearTimeout(reconnectTimer);reconnectTimer=null;clearTimeout(iceTimer);iceTimer=null;
+  call=c;if(state!=="reconnecting")setState("connecting");
+  adaptLevel=0;adaptBad=0;adaptGood=0;
+  if(sharing&&annoOn&&annoTrack)replaceVideoSender(annoTrack);
+  else if(sharing&&screenTrack)replaceVideoSender(screenTrack);
   if(sharing&&mixTrack)replaceAudioSender(mixTrack);
   boostBitrate();
   if(c.peerConnection&&c.peerConnection.addEventListener){
-    c.peerConnection.addEventListener("iceconnectionstatechange",boostBitrate);
+    c.peerConnection.addEventListener("iceconnectionstatechange",function(){
+      boostBitrate();
+      if(call!==c)return;
+      var st=c.peerConnection.iceConnectionState;
+      if(st==="connected"||st==="completed"){
+        clearTimeout(iceTimer);iceTimer=null;reconnectAttempts=0;
+        if(state==="reconnecting")setState("connected");
+      }else if(st==="disconnected"){
+        clearTimeout(iceTimer);
+        iceTimer=setTimeout(function(){if(call===c&&c.peerConnection.iceConnectionState==="disconnected")scheduleReconnect()},8000);
+      }else if(st==="failed"){clearTimeout(iceTimer);scheduleReconnect()}
+    });
     c.peerConnection.addEventListener("connectionstatechange",boostBitrate);
   }
   c.on("stream",function(remote){
@@ -901,8 +977,14 @@ function bindCall(c){
     boostBitrate();setTimeout(boostBitrate,1500);
   });
   c.on("close",function(){
-    if(state==="connected"||state==="connecting"){els.remote.srcObject=null;els.placeholder.style.display="";setState("left")}
+    if(suppressClose){suppressClose=false;return}
+    if(call!==c)return;
     call=null;
+    if(intentionalClose)return;
+    if(state==="connected"||state==="connecting"||state==="reconnecting"){
+      if(!isHost&&peer&&!peer.destroyed)scheduleReconnect();
+      else{els.remote.srcObject=null;els.placeholder.style.display="";setState(isHost?"waiting":"left")}
+    }
   });
   c.on("error",function(){setState("nopeer")});
 }
@@ -911,7 +993,22 @@ function startUI(){
   els.callRow.hidden=false;document.body.classList.add("incall");
 }
 function makePeer(id){
-  return new Peer(id,{debug:0});
+  // Explicit ICE: config replaces PeerJS defaults entirely, so the
+  // default STUN/TURN must be written back in. Public PeerJS TURN is
+  // only a fallback for strict NATs.
+  return new Peer(id,{debug:0,config:{iceCandidatePoolSize:4,iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"},
+    {urls:"stun:stun.cloudflare.com:3478"},
+    {urls:"turn:eu-0.turn.peerjs.com:3478",username:"peerjs",credential:"peerjsp"},
+    {urls:"turn:us-0.turn.peerjs.com:3478",username:"peerjs",credential:"peerjsp"}
+  ]}});
+}
+function peerDisconnected(){
+  if(!peer||peer.destroyed||intentionalClose)return;
+  if(peerRetry>=5)return;
+  var d=[1000,2000,5000,10000,10000][peerRetry++];
+  setTimeout(function(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}},d);
 }
 function peerError(err){
   if(err&&err.type==="peer-unavailable"){setState("roomgone");cleanup(false)}
@@ -924,17 +1021,18 @@ function hostRoom(){
   peer.on("open",function(){showRoom(roomId);setState("waiting")});
   peer.on("call",function(c){preferCodecs(c.peerConnection);c.answer(callStream(),{sdpTransform:mungeOpus});bindCall(c)});
   peer.on("error",peerError);
-  peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
+  peer.on("disconnected",peerDisconnected);
+  peer.on("open",function(){peerRetry=0});
 }
 function joinRoom(id){
   setState("joining");
   peer=makePeer(undefined);
   peer.on("open",function(){bindCall(peer.call(peerId(id),callStream(),{sdpTransform:mungeOpus}))});
   peer.on("error",peerError);
-  peer.on("disconnected",function(){if(peer&&!peer.destroyed)peer.reconnect()});
+  peer.on("disconnected",peerDisconnected);
 }
 els.createBtn.addEventListener("click",function(){
-  isHost=true;roomId=normalizeCode(els.roomInput.value)||FIXED_ROOM;els.roomInput.value=roomId;startUI();showRoom(roomId);setState("creating");
+  intentionalClose=false;reconnectAttempts=0;isHost=true;roomId=normalizeCode(els.roomInput.value)||FIXED_ROOM;els.roomInput.value=roomId;startUI();showRoom(roomId);setState("creating");
   if(typeof Peer==="undefined"){setState("nopeer")}
   else hostRoom();
   if(!localStream)acquireStream();
@@ -942,7 +1040,7 @@ els.createBtn.addEventListener("click",function(){
 els.joinBtn.addEventListener("click",function(){
   var id=normalizeCode(els.roomInput.value);
   if(!id){setState("noroom");els.roomInput.focus();return}
-  isHost=false;roomId=id;startUI();showRoom(id);
+  intentionalClose=false;reconnectAttempts=0;isHost=false;roomId=id;startUI();showRoom(id);
   if(typeof Peer==="undefined"){setState("nopeer")}
   else joinRoom(id);
   if(!localStream)acquireStream();
@@ -1010,6 +1108,9 @@ function replaceVideoSender(track){
   boostBitrate();return Promise.resolve(!!track);
 }
 function updateShareUI(){
+  els.annoBtn.hidden=!sharing;els.annoClearBtn.hidden=!sharing;
+  els.annoBtn.textContent=annoOn?t("annoOff"):t("annotate");
+  els.annoBtn.setAttribute("aria-pressed",String(annoOn));
   els.shareBtn.textContent=sharing?t("stopShare"):t("shareScreen");
   els.shareBtn.setAttribute("aria-pressed",String(sharing));
   els.stage.classList.toggle("sharing-local",sharing);
@@ -1134,6 +1235,8 @@ function closePendingMix(){
   pendingMixCtx=null;
 }
 function stopShare(){
+  if(annoOn)stopAnno(false);
+  annoStrokes=[];
   if(!sharing&&!screenTrack)return;
   var tr=screenTrack,atr=screenAudioTrack,ss=screenStream;
   sharing=false;screenTrack=null;screenAudioTrack=null;screenStream=null;
@@ -1187,9 +1290,9 @@ function verifyShareSenders(){
   setTimeout(function(){
     if(!sharing||!call||!call.peerConnection)return;
     var vs=getSender("video");
-    if(screenTrack&&(!vs||vs.track!==screenTrack)){
+    if(screenTrack&&(!vs||(vs.track!==screenTrack&&vs.track!==annoTrack))){
       if(window.console&&console.warn)console.warn("verify: video sender is not the screen track, re-replacing");
-      replaceVideoSender(screenTrack);
+      replaceVideoSender(annoOn&&annoTrack?annoTrack:screenTrack);
     }
     if(mixTrack){
       var as=getSender("audio");
@@ -1258,6 +1361,110 @@ document.addEventListener("pointerdown",function(){
     }).catch(function(){});
   }
 });
+
+// Annotation: strokes are composited into the shared video track, so the
+// student sees them with no protocol change. Teacher draws on a
+// transparent canvas over the enlarged local screen preview.
+function annoContentRect(){
+  var r=els.stage.getBoundingClientRect();
+  var st=screenTrack&&screenTrack.getSettings?screenTrack.getSettings():{};
+  var vw=st.width||1920,vh=st.height||1080,ar=vw/vh,sar=r.width/r.height;
+  var w,h;
+  if(sar>ar){h=r.height;w=h*ar}else{w=r.width;h=w/ar}
+  return{x:(r.width-w)/2,y:(r.height-h)/2,w:w,h:h,rect:r};
+}
+function drawStrokes(ctx,W,H){
+  ctx.lineCap="round";ctx.lineJoin="round";
+  annoStrokes.forEach(function(stroke){
+    if(stroke.pts.length<2)return;
+    ctx.strokeStyle="#ff4747";ctx.lineWidth=Math.max(3,W*0.0035);
+    ctx.beginPath();
+    stroke.pts.forEach(function(pt,i){if(i===0)ctx.moveTo(pt[0]*W,pt[1]*H);else ctx.lineTo(pt[0]*W,pt[1]*H)});
+    ctx.stroke();
+    if(stroke.arrow){
+      var a=stroke.pts[stroke.pts.length-2],b=stroke.pts[stroke.pts.length-1];
+      var ang=Math.atan2((b[1]-a[1])*H,(b[0]-a[0])*W),L=Math.max(16,W*0.02);
+      ctx.beginPath();
+      ctx.moveTo(b[0]*W,b[1]*H);
+      ctx.lineTo(b[0]*W-L*Math.cos(ang-0.45),b[1]*H-L*Math.sin(ang-0.45));
+      ctx.moveTo(b[0]*W,b[1]*H);
+      ctx.lineTo(b[0]*W-L*Math.cos(ang+0.45),b[1]*H-L*Math.sin(ang+0.45));
+      ctx.stroke();
+    }
+  });
+}
+function paintAnnoOverlay(){
+  var c=els.annoCanvas,r=els.stage.getBoundingClientRect();
+  if(c.width!==Math.round(r.width)||c.height!==Math.round(r.height)){c.width=Math.round(r.width);c.height=Math.round(r.height)}
+  var ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+  var cr=annoContentRect();
+  ctx.save();ctx.translate(cr.x,cr.y);drawStrokes(ctx,cr.w,cr.h);ctx.restore();
+}
+function annoLoop(){
+  if(!annoOn)return;
+  try{
+    var ctx=annoCanvasEl.getContext("2d");
+    if(annoVideo&&annoVideo.readyState>=2)ctx.drawImage(annoVideo,0,0,annoCanvasEl.width,annoCanvasEl.height);
+    drawStrokes(ctx,annoCanvasEl.width,annoCanvasEl.height);
+  }catch(e){}
+  annoRaf=requestAnimationFrame(annoLoop);
+}
+function startAnno(){
+  if(!sharing||!screenTrack||annoOn)return;
+  var st=screenTrack.getSettings?screenTrack.getSettings():{};
+  var W=Math.min(st.width||1920,1920),H=Math.round(W*(st.height||1080)/(st.width||1920));
+  annoCanvasEl=document.createElement("canvas");annoCanvasEl.width=W;annoCanvasEl.height=H;
+  annoVideo=document.createElement("video");annoVideo.muted=true;annoVideo.playsInline=true;
+  annoVideo.srcObject=new MediaStream([screenTrack]);
+  if(annoVideo.play)annoVideo.play().catch(function(){});
+  var stream=annoCanvasEl.captureStream(30);
+  annoTrack=stream.getVideoTracks()[0]||null;
+  if(!annoTrack){annoCanvasEl=null;annoVideo=null;return}
+  try{annoTrack.contentHint="detail"}catch(e){}
+  annoOn=true;
+  splitView=false;els.stage.classList.remove("split");
+  swapped=true;els.stage.classList.add("swapped");
+  els.annoCanvas.hidden=false;
+  paintAnnoOverlay();annoLoop();
+  replaceVideoSender(annoTrack);
+  updateShareUI();setDevNote("annoHint");
+}
+function stopAnno(restore){
+  if(!annoOn)return;
+  annoOn=false;
+  if(annoRaf)cancelAnimationFrame(annoRaf);annoRaf=null;
+  els.annoCanvas.hidden=true;
+  if(restore&&sharing&&screenTrack)replaceVideoSender(screenTrack);
+  if(annoTrack){try{annoTrack.stop()}catch(e){}annoTrack=null}
+  if(annoVideo){annoVideo.srcObject=null;annoVideo=null}
+  annoCanvasEl=null;
+  updateShareUI();
+  if(devNoteKey==="annoHint")setDevNote(null);
+}
+els.annoBtn.addEventListener("click",function(){if(annoOn)stopAnno(true);else startAnno()});
+els.annoClearBtn.addEventListener("click",function(){annoStrokes=[];paintAnnoOverlay()});
+function annoPoint(ev){
+  var cr=annoContentRect();
+  var x=(ev.clientX-cr.rect.left-cr.x)/cr.w,y=(ev.clientY-cr.rect.top-cr.y)/cr.h;
+  return[Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y))];
+}
+els.annoCanvas.addEventListener("pointerdown",function(ev){
+  if(!annoOn)return;
+  ev.preventDefault();
+  annoDrawing={pts:[annoPoint(ev)],arrow:!!ev.shiftKey};
+  annoStrokes.push(annoDrawing);
+  try{els.annoCanvas.setPointerCapture(ev.pointerId)}catch(e){}
+});
+els.annoCanvas.addEventListener("pointermove",function(ev){
+  if(!annoOn||!annoDrawing)return;
+  annoDrawing.pts.push(annoPoint(ev));
+  if(ev.shiftKey)annoDrawing.arrow=true;
+  paintAnnoOverlay();
+});
+function annoEnd(){annoDrawing=null;paintAnnoOverlay()}
+els.annoCanvas.addEventListener("pointerup",annoEnd);
+els.annoCanvas.addEventListener("pointercancel",annoEnd);
+window.addEventListener("resize",function(){if(annoOn)paintAnnoOverlay()});
 els.shareBtn.addEventListener("click",function(){if(sharing)stopShare();else startShare()});
 els.layoutBtn.addEventListener("click",function(){
   splitView=!splitView;
@@ -1290,6 +1497,8 @@ function iosFullscreen(video){
 els.fsRemoteBtn.addEventListener("click",function(ev){ev.stopPropagation();toggleFullscreen(els.remote)});
 els.fsLocalBtn.addEventListener("click",function(ev){ev.stopPropagation();toggleFullscreen(els.local)});
 function cleanup(stopTracks){
+  intentionalClose=true;clearTimeout(reconnectTimer);reconnectTimer=null;clearTimeout(iceTimer);iceTimer=null;reconnectAttempts=0;
+  if(annoOn)stopAnno(false);annoStrokes=[];
   closePendingMix();
   if(sharing||screenTrack){var str=screenTrack,satr=screenAudioTrack,sss=screenStream;
     sharing=false;screenTrack=null;screenAudioTrack=null;screenStream=null;teardownMix();
@@ -1317,6 +1526,8 @@ document.querySelectorAll(".main-back,.logo").forEach(function(a){
   });
 });
 window.addEventListener("pageshow",function(){document.body.classList.remove("leaving")});
+els.qualSel.value=quality;
+if(typeof prefs.music==="boolean")els.musicMode.checked=prefs.music;
 applyLang();
 try{var qRoom=normalizeCode(new URLSearchParams(location.search).get("room"));els.roomInput.value=qRoom||FIXED_ROOM}catch(e){els.roomInput.value=FIXED_ROOM}
 if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)setDevNote("devInsecure");
