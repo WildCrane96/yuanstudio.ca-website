@@ -229,18 +229,29 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 
 <script>
 "use strict";
-// 後端地址：cn 入口（國內）走同源 /call-api 經東京反代；其他 hostname 直連 Worker。
-// 也可加 ?api=https://... 或在瀏覽器存 localStorage 覆蓋（cn 入口不覆蓋，確保國內走反代）
+// 後端地址：cn 入口走同源 /call-api 經東京反代；其他 hostname 先直連 Worker，
+// 直連網絡失敗（國內 workers.dev 被牆）自動切 https://cn.yuanstudio.ca/call-api 並記住一天，
+// 過期後下次先試直連，給直連恢復機會。也可加 ?api=https://... 或存 localStorage 覆蓋
+//（覆蓋時不自動切換；cn 入口不覆蓋，確保國內走反代）
+var API_CN = "https://cn.yuanstudio.ca/call-api";
+var apiOverride = location.hostname === "cn.yuanstudio.ca" ? ""
+  : new URLSearchParams(location.search).get("api") || localStorage.getItem("call_api") || "";
 var API_BASE = location.hostname === "cn.yuanstudio.ca" ? "/call-api"
-  : new URLSearchParams(location.search).get("api")
-  || localStorage.getItem("call_api") || "https://yuanstudio-call.zhangxiyuan96.workers.dev";
+  : apiOverride || (Number(localStorage.getItem("call_api_cn_until") || 0) > Date.now() ? API_CN
+  : "https://yuanstudio-call.zhangxiyuan96.workers.dev");
+function switchApiToCn(){
+  if(apiOverride || API_BASE === "/call-api" || API_BASE === API_CN) return false;
+  API_BASE = API_CN;
+  try{ localStorage.setItem("call_api_cn_until", String(Date.now() + 86400000)); }catch(e){}
+  return true;
+}
 var $ = function(id){return document.getElementById(id)};
 var token = localStorage.getItem("call_token") || "";
 var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-2";
+var PAGE_VERSION = "v2027.01.01-3";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -322,7 +333,11 @@ function api(path, opts){
     headers: {"Content-Type":"application/json", "Authorization":"Bearer " + token},
     body: opts.body ? JSON.stringify(opts.body) : undefined
   }).then(function(r){ return r.json().then(function(d){
-    if(!r.ok){ var err = new Error(trErr(d.error) || ("HTTP " + r.status)); err.raw = d.error; throw err; } return d; }); });
+    if(!r.ok){ var err = new Error(trErr(d.error) || ("HTTP " + r.status)); err.raw = d.error; throw err; } return d; }); },
+  function(err){ // 網絡失敗（Failed to fetch）：切 cn 反代重試一次，之後都走 cn
+    if(switchApiToCn()) return api(path, opts);
+    throw err;
+  });
 }
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 // 頭像（測試期按 username 映射；正式版再做上傳）
@@ -926,8 +941,10 @@ function onFileSignal(from, sig){
 // ---------- WebSocket 在線信箱 ----------
 function connectWs(){
   if(ws) try{ ws.close(); }catch(e){}
-  ws = new WebSocket((API_BASE.charAt(0) === "/" ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host + API_BASE : API_BASE.replace(/^http/, "ws")) + "/ws?token=" + encodeURIComponent(token));
-  ws.onopen = function(){ wsRetry = 0; };
+  var sock = new WebSocket((API_BASE.charAt(0) === "/" ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host + API_BASE : API_BASE.replace(/^http/, "ws")) + "/ws?token=" + encodeURIComponent(token));
+  ws = sock;
+  var opened = false;
+  ws.onopen = function(){ opened = true; wsRetry = 0; };
   ws.onmessage = function(ev){
     var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
     if(m.type === "message"){
@@ -945,7 +962,11 @@ function connectWs(){
       else onSignal(m.from, m.signal);
     }
   };
-  ws.onclose = function(){ if(token) setTimeout(connectWs, Math.min(15000, 1000 * ++wsRetry)); };
+  ws.onclose = function(){
+    if(ws !== sock || !token) return; // 已被新連接取代的舊 socket 不再重連
+    if(!opened && switchApiToCn()){ setTimeout(connectWs, 300); return; } // 直連 ws 連不上，切 cn
+    setTimeout(connectWs, Math.min(15000, 1000 * ++wsRetry));
+  };
 }
 function signal(peerId, sig){ return api("/api/signal", {method:"POST", body:{to:peerId, signal:sig}}); }
 function reportFcmToken(){
