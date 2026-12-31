@@ -69,7 +69,7 @@ body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px +
 .cbtn svg{width:26px;height:26px}
 .cbtn.gold{background:var(--gold);border-color:transparent}
 .cbtn.gold svg{stroke:#1d1505}
-.cbtn.on{background:rgba(200,164,93,.25);border-color:var(--gold)}
+.cbtn.on{background:var(--gold);border-color:transparent;color:#1d1505;font-weight:700}
 #incall{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column;align-items:center;padding:calc(70px + env(safe-area-inset-top)) 24px calc(50px + env(safe-area-inset-bottom))}
 #incall.show{display:flex}
 #incallNum{font-size:28px;font-weight:600;letter-spacing:.06em;text-align:center;word-break:break-all}
@@ -330,12 +330,12 @@ function toVoipmsDial(num){
   return "044" + d;
 }
 function startSipCall(num, label){
-  if(!window.YuanSip){ alert("先把 app 更新到 v3.17，撥號功能在新版裡"); return; }
+  if(!window.YuanSip){ alert("先把 app 更新到 v3.18，撥號功能在新版裡"); return; }
   num = toVoipmsDial(num);
   if(!/^\d{7,18}$/.test(num)){ alert("號碼不對，檢查一下"); return; }
   $("incallNum").textContent = label || ("+" + num);
   $("incallState").textContent = "連接中…";
-  $("muteBtn").classList.remove("on"); $("speakerBtn").classList.remove("on");
+  muted = false; speaker = false; $("muteBtn").classList.remove("on"); $("speakerBtn").classList.remove("on"); $("speakerBtn").setAttribute("aria-pressed","false");
   $("incall").classList.add("show");
   window.YuanSip.dial(num, token, API_BASE);
 }
@@ -345,7 +345,7 @@ $("dialCall").onclick = function(){
 };
 var muted = false, speaker = false;
 $("muteBtn").onclick = function(){ muted = !muted; $("muteBtn").classList.toggle("on", muted); if(window.YuanSip) YuanSip.setMute(muted); };
-$("speakerBtn").onclick = function(){ speaker = !speaker; $("speakerBtn").classList.toggle("on", speaker); if(window.YuanSip) YuanSip.setSpeaker(speaker); };
+$("speakerBtn").onclick = function(){ speaker = !speaker; $("speakerBtn").classList.toggle("on", speaker); $("speakerBtn").setAttribute("aria-pressed", speaker ? "true" : "false"); if(window.YuanSip) YuanSip.setSpeaker(speaker); };
 $("hangBtn").onclick = function(){ if(window.YuanSip) YuanSip.hangup(); };
 window.__hangupFromNative = function(){ if(window.YuanSip) YuanSip.hangup(); };
 window.__sipEvent = function(state, detail){
