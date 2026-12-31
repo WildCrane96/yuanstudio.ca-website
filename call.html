@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v23</div>
+<div class="sub">YUAN STUDIO · v24</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -90,8 +90,8 @@ button:disabled{opacity:.45;cursor:default}
 <div id="homeCard" class="hidden">
   <div class="card">
     <div class="row">
-      <div style="flex:1"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
-      <button class="small" id="logoutBtn">登出</button>
+      <div class="avatar" id="myAvatar" style="cursor:pointer" title="點我換頭像"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
+      <button class="small" id="logoutBtn">登出</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
     </div>
   </div>
   <div class="card" id="reqCard" style="display:none">
@@ -170,6 +170,7 @@ function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.
 var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg", "asagiri": "assets/entrance-miu.svg", "asagirimiu": "assets/entrance-miu.svg", "朝雾澪羽": "assets/entrance-miu.svg"};
 function avatarUrl(p){
   if(!p) return "";
+  if(p.avatar) return p.avatar;
   if(p.username && AVATARS[p.username]) return AVATARS[p.username];
   if(p.display_name === "韓藝琳") return AVATARS.yerin_call;
   if(p.display_name === "朝雾澪羽") return AVATARS.asagiri; // 來電跳轉只帶名字時
@@ -200,11 +201,29 @@ $("authBtn").onclick = function(){
       enterHome(); })
     .catch(function(e){ alert(e.message); });
 };
+function pickAvatar(){ $("avatarInput").click(); }
+$("myAvatar").onclick = pickAvatar; $("myInfo").onclick = pickAvatar;
+$("avatarInput").onchange = function(){
+  var f = this.files[0]; if(!f) return;
+  var img = new Image();
+  img.onload = function(){
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var side = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
+    var data = c.toDataURL("image/jpeg", 0.85);
+    api("/api/me/avatar", {method:"POST", body:{data:data}}).then(function(){
+      me.avatar = data; $("myAvatar").innerHTML = avatarHtml(me);
+      localStorage.setItem("call_me", JSON.stringify(me)); alert("頭像換好了");
+    }).catch(function(e){ alert(e.message); });
+  };
+  img.src = URL.createObjectURL(f);
+};
 $("logoutBtn").onclick = function(){ localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
 
 function enterHome(){
   $("authCard").classList.add("hidden"); $("homeCard").classList.remove("hidden");
   $("myName").textContent = me.display_name;
+  $("myAvatar").innerHTML = avatarHtml(me);
   $("myId").textContent = "我的用戶名：" + me.username + "（告訴朋友這個加你）";
   // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
   var q = new URLSearchParams(location.search);
