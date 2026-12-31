@@ -476,7 +476,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-29";
+var PAGE_VERSION = "v2027.01.01-30";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -934,9 +934,27 @@ function enterHome(){
 }
 
 // ---------- 未讀（服務器持久化，重開 app/離線收到都正確） ----------
+var readGuard = {}, pendingReads = [];
+function clearUnreadLocal(key){
+  delete unread[key];
+  readGuard[key] = Date.now(); // 防返回列表時 loadUnread 賽跑把角標拉回來
+  updateBadges();
+  try{ if(window.YuanCall && YuanCall.clearUnreadNotification){
+    if(key.charAt(0) === "g") YuanCall.clearUnreadNotification("group", +key.slice(1));
+    else YuanCall.clearUnreadNotification("chat", +key);
+  } }catch(e){}
+}
 function loadUnread(){
-  api("/api/unread").then(function(d){
-    unread = d.unread || {};
+  // 等標記已讀的請求都落地再拉，免得服務器還沒更新就把未讀拉回來
+  Promise.all(pendingReads.slice()).then(function(){
+    return api("/api/unread");
+  }).then(function(d){
+    var u = d.unread || {}, now = Date.now();
+    Object.keys(readGuard).forEach(function(k){
+      if(now - readGuard[k] < 15000) delete u[k]; // 剛點開清掉的，15秒內不回彈（新消息經WS會清guard）
+      else delete readGuard[k];
+    });
+    unread = u;
     updateBadges(); // 只更新角標，不再重拉好友/群列表（以前進首頁要發5個請求）
   }).catch(function(){});
 }
@@ -953,9 +971,12 @@ function updateBadges(){
   });
 }
 function markRead(peerId, groupId, lastId){
+  clearUnreadLocal(groupId ? "g" + groupId : String(peerId));
   if(!lastId) return;
   var body = groupId ? {group:groupId, last_id:lastId} : {peer:peerId, last_id:lastId};
-  api("/api/read", {method:"POST", body:body}).catch(function(){});
+  var pr = api("/api/read", {method:"POST", body:body}).catch(function(){});
+  pendingReads.push(pr);
+  pr.then(function(){ pendingReads = pendingReads.filter(function(x){ return x !== pr; }); });
 }
 
 // ---------- 好友 ----------
@@ -1118,6 +1139,9 @@ function openChatCommon(isGroup, target, cached){
     oldestId: cached.length ? cached[0].id : null, hasMore:true, loading:false};
   if(cached.length) renderChatMsgs(cached, isGroup);
   else { renderedFiles = {}; $("msgs").innerHTML = ""; }
+  // 進對話即標已讀：先用緩存最後一條，拉到最新再補一次，返回列表不回彈
+  markRead(isGroup ? null : target.id, isGroup ? target.id : null,
+           cached.length ? cached[cached.length-1].id : 0);
   var url = isGroup ? "/api/group-messages?group=" + encodeURIComponent(target.id) + "&limit=30"
                     : "/api/messages?peer=" + target.id + "&limit=30";
   var st = chatState;
@@ -1187,7 +1211,7 @@ function schedulePrefetch(){
 }
 function openChat(f){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
-  chatPeer = f; chatGroup = null; delete unread[f.id]; leaveHome();
+  chatPeer = f; chatGroup = null; clearUnreadLocal(String(f.id)); leaveHome();
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = dispName(f.id, f.display_name, f.remark); $("chatWho").style.cursor = ""; $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = ""; $("chatAvatar").title = ""; $("chatAvatar").innerHTML = avatarHtml(f);
   $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
@@ -1196,7 +1220,7 @@ function openChat(f){ clearQuote(); hideMsgMenu();
 }
 function openGroup(g){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
-  chatGroup = g; chatPeer = null; delete unread["g" + g.id]; leaveHome();
+  chatGroup = g; chatPeer = null; clearUnreadLocal("g" + g.id); leaveHome();
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = g.name; $("chatWho").style.cursor = "pointer"; $("chatWho").title = t("renameGroupTitle"); $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = "pointer"; $("chatAvatar").innerHTML = g.avatar ? '<img src="' + g.avatar + '" alt="">' : DEFAULT_AVATAR;
   $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); $("groupAdd").classList.remove("hidden");
@@ -1963,21 +1987,26 @@ function onFileSignal(from, sig){
                          : "[檔案]" + sig.file_id + "|" + t2.name + "|" + t2.size;
     if(chatPeer && chatPeer.id === from.id) addMsg(text, false);
     else { fileNotified[sig.file_id] = true;
-           unread[from.id] = (unread[from.id] || 0) + 1; ding(); loadFriends(); }
+           delete readGuard[from.id]; unread[from.id] = (unread[from.id] || 0) + 1; ding(); loadFriends(); }
   }
 }
 
 
 // ---------- 日常（好友動態） ----------
 var momentsOpen = false, postsOldestId = 0, composeImgData = null, composeMime = "image/jpeg", composeName = "moment.jpg", composeBusy = false;
+var momentsGuardAt = 0;
 function loadPostsUnread(){
   api("/api/posts/unread").then(function(d){
+    if(Date.now() - momentsGuardAt < 15000){ $("momentsDot").classList.add("hidden"); return; }
     $("momentsDot").classList.toggle("hidden", !(d.unread > 0));
   }).catch(function(){});
 }
 function openMoments(){
   history.pushState({moments:1}, "");
   momentsOpen = true;
+  momentsGuardAt = Date.now();
+  $("momentsDot").classList.add("hidden"); // 點開日常紅點立即消失
+  try{ if(window.YuanCall && YuanCall.clearUnreadNotification) YuanCall.clearUnreadNotification("moments", 0); }catch(e){}
   leaveHome();
   $("momentsCard").classList.remove("hidden"); animateIn($("momentsCard"));
   window.scrollTo(0, 0);
@@ -2681,19 +2710,19 @@ function connectWs(){
       if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
       saveChatCache(chatCacheKey(false, m.from_id), mergeMsgs(loadChatCache(chatCacheKey(false, m.from_id)), [m]));
       if(chatPeer && chatPeer.id === m.from_id){ addMsg(m.text, false, null, m.created_at, {id:m.id, quote:m.quote}); markRead(m.from_id, null, m.id); }
-      else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
+      else { delete readGuard[m.from_id]; unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
     } else if(m.type === "group_message"){
       if(me && m.from_id === me.id) return; // 自己發的已本地顯示
       saveChatCache(chatCacheKey(true, m.group_id), mergeMsgs(loadChatCache(chatCacheKey(true, m.group_id)), [m]));
       if(chatGroup && String(chatGroup.id) === String(m.group_id)){ addMsg(m.text, false, dispName(m.from_id, m.from_name, m.from_remark), m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id}); markRead(null, m.group_id, m.id); }
-      else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
+      else { delete readGuard["g" + m.group_id]; unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "post"){
       if(momentsOpen) loadPosts(true);
-      else $("momentsDot").classList.remove("hidden");
+      else { momentsGuardAt = 0; $("momentsDot").classList.remove("hidden"); }
     } else if(m.type === "mention" || m.type === "comment_reply"){
       ding();
       if(momentsOpen) loadPosts(true);
-      else $("momentsDot").classList.remove("hidden");
+      else { momentsGuardAt = 0; $("momentsDot").classList.remove("hidden"); }
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
     else if(m.type === "signal"){
       if(m.signal && /^file_/.test(m.signal.kind || "")) onFileSignal(m.from, m.signal);
