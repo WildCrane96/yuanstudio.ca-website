@@ -232,6 +232,7 @@ function openChat(peer){
   $("chatAvatar").textContent = String(peer).slice(-2);
   $("chatName").textContent = pretty(peer);
   document.body.classList.add("chatting");
+  fitChat();
   loadMsgs();
   api("/api/sms/read", { peer: peer }).catch(function(){});
   updateCount();
@@ -239,6 +240,7 @@ function openChat(peer){
 $("chatCall").onclick = function(){ if(currentPeer) startSipCall(currentPeer, pretty(currentPeer)); };
 $("chatBack").onclick = function(){
   document.body.classList.remove("chatting");
+  $("chatBox").style.height = ""; $("chatBox").style.transform = ""; imeCss = 0;
   currentPeer = null;
   loadList();
 };
@@ -265,6 +267,36 @@ function updateCount(){
   $("charCount").textContent = n ? (n + " / 160" + (n > 160 ? "（超過一條，按彩信計）" : "")) : "";
 }
 $("msgInput").addEventListener("input", updateCount);
+
+// 鍵盤適配（同 call.html）：原生 IME 高度 + visualViewport 雙保險，
+// 聊天框縮到鍵盤上方，輸入行完整露在搜狗等高鍵盤上方
+var imeCss = 0;
+window.__imeInset = function(px){ imeCss = px || 0; fitChat(); };
+function fitChat(){
+  if(!document.body.classList.contains("chatting")) return;
+  var box = $("chatBox"), msgs = $("msgs");
+  var nearBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 120;
+  var vv = window.visualViewport, h = null, top = 0;
+  if(vv){ h = vv.height; top = vv.offsetTop || 0; }
+  if(imeCss > 0){
+    var cand = window.innerHeight - imeCss;
+    if(h === null || vv.height >= window.innerHeight - 2) h = Math.min(h === null ? cand : h, cand);
+  }
+  if(h !== null && h > 0) box.style.height = h + "px";
+  box.style.transform = top ? ("translateY(" + top + "px)") : "";
+  if(nearBottom || document.activeElement === $("msgInput"))
+    msgs.scrollTop = msgs.scrollHeight;
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", fitChat);
+  window.visualViewport.addEventListener("scroll", fitChat);
+}
+window.addEventListener("resize", fitChat);
+window.addEventListener("orientationchange", function(){ setTimeout(fitChat, 300); });
+$("msgInput").addEventListener("focus", function(){
+  [0, 120, 350, 700].forEach(function(ms){ setTimeout(fitChat, ms); });
+});
+$("msgInput").addEventListener("blur", function(){ setTimeout(fitChat, 150); });
 
 $("newBtn").onclick = function(){
   var digits = $("newNumber").value.replace(/\D/g,"");
