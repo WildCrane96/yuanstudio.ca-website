@@ -321,10 +321,13 @@ function normalizeDial(){
 // 裸國家碼（如 81…/86…）會被拒 403。UI 顯示不變，只改實際送出的號碼。
 function toVoipmsDial(num){
   var d = String(num).replace(/\D/g, "");
-  if(d.indexOf("011") === 0) return d;
-  if(d.indexOf("00") === 0) return "011" + d.slice(2);
+  if(d.indexOf("044") === 0 || d.indexOf("033") === 0) return d;
+  if(d.indexOf("011") === 0) d = d.slice(3);
+  else if(d.indexOf("00") === 0) d = d.slice(2);
   if(/^1\d{10}$/.test(d)) return d; // 加拿大/美國
-  return "011" + d;
+  // 國際走 Premium 線路：044 + 國家碼（官方撥號碼，覆蓋帳戶 Value 設置；
+  // Value 線路打日本出現假響鈴：顯示響鈴但手機不響，2027-01-01 實測）
+  return "044" + d;
 }
 function startSipCall(num, label){
   if(!window.YuanSip){ alert("先把 app 更新到 v3.17，撥號功能在新版裡"); return; }
