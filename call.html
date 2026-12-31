@@ -46,17 +46,17 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(16px + env(safe-are
 .msg .file{display:block;color:var(--gold2);text-decoration:underline;word-break:break-all}
 #attachBtn{flex:none;width:46px;padding:0;font-size:19px}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
-#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908}
-#localVideo{position:absolute;right:14px;bottom:110px;width:28%;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--gold);transform:scaleX(-1);background:#000}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
+#localVideo{position:absolute;right:14px;bottom:110px;width:112px;height:150px;object-fit:cover;border-radius:14px;border:1px solid var(--gold);transform:scaleX(-1);background:#000;z-index:5}
 /* 通話畫面大頭像（語音/來電/等待時顯示，視頻接通後隱藏） */
-#callAvatar{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 72%);transition:opacity .5s}
+#callAvatar{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 72%);transition:opacity .5s}
 #callAvatar .big{width:148px;height:148px;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,var(--gold2),#8a6d35);color:#1d1505;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:58px;border:2px solid var(--gold);box-shadow:0 10px 44px rgba(0,0,0,.55)}
 #callAvatar .big img{width:100%;height:100%;object-fit:cover;display:block}
 #callAvatar.gone{opacity:0;pointer-events:none}
-#callInfo{position:absolute;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;text-shadow:0 2px 12px #000}
+#callInfo{position:absolute;z-index:6;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;text-shadow:0 2px 12px #000}
 #callInfo .who{font-size:24px;font-weight:900;letter-spacing:.08em}
 #callInfo .st{color:var(--gold2);font-size:14px;margin-top:4px}
-#callBtns{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:18px}
+#callBtns{position:absolute;z-index:6;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:18px}
 .cbtn{width:62px;height:62px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:0}
 .cbtn svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cbtn.hang{background:#c0392b}.cbtn.answer{background:#2e9e4f}.cbtn.gray{background:rgba(255,255,255,.18)}
@@ -204,6 +204,8 @@ function avatarHtml(p){
 }
 
 // ---------- 登入/註冊 ----------
+// 把登入 token 同步給 app 原生層（全屏來電頁拒接時原生要發 reject 信號）；瀏覽器無橋就跳過
+function syncAuthToken(t){ try{ if(window.YuanCall && YuanCall.setAuthToken) YuanCall.setAuthToken(t || ""); }catch(e){} }
 var registering = false;
 $("passEye").onclick = function(){
   var i = $("authPass"), show = i.type === "password";
@@ -220,7 +222,7 @@ $("authBtn").onclick = function(){
   api(registering ? "/api/register" : "/api/login", {method:"POST", body:body})
     .then(function(d){ token = d.token; me = d.user;
       localStorage.setItem("call_token", token); localStorage.setItem("call_me", JSON.stringify(me));
-      enterHome(); })
+      syncAuthToken(token); enterHome(); })
     .catch(function(e){ alert(e.message); });
 };
 function pickAvatar(){ $("avatarInput").click(); }
@@ -264,9 +266,10 @@ $("passwordBtn").onclick = function(){
 };
 $("settingsBtn").onclick=function(){$("homeCard").classList.add("hidden");$("settingsCard").classList.remove("hidden");};
 $("settingsBack").onclick=function(){$("settingsCard").classList.add("hidden");$("homeCard").classList.remove("hidden");};
-$("logoutBtn").onclick = function(){ localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
+$("logoutBtn").onclick = function(){ syncAuthToken(""); localStorage.removeItem("call_token"); localStorage.removeItem("call_me"); location.reload(); };
 
 function enterHome(){
+  syncAuthToken(token);
   $("authCard").classList.add("hidden"); $("homeCard").classList.remove("hidden");
   $("myName").textContent = me.display_name;
   $("myAvatar").innerHTML = avatarHtml(me);
@@ -731,6 +734,7 @@ function setupPc(peer, kind){
     };
     pc.ontrack = function(e){
       $("remoteVideo").srcObject = e.streams[0];
+      var rp = $("remoteVideo").play(); if(rp && rp.catch) rp.catch(function(){});
       if(e.track.kind === "video") $("callAvatar").classList.add("gone"); // 視頻畫面來了，頭像淡出
     };
     pc.onconnectionstatechange = function(){
@@ -743,7 +747,8 @@ function setupPc(peer, kind){
   }).then(function(stream){
     localStream = stream;
     $("localVideo").srcObject = stream;
-    $("localVideo").style.display = kind === "video" ? "" : "none";
+    $("localVideo").style.display = kind === "video" ? "block" : "none";
+    if(kind === "video"){ var lp = $("localVideo").play(); if(lp && lp.catch) lp.catch(function(){}); }
     stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
     // 音頻軌優先級最高
     pc.getSenders().forEach(function(s){
@@ -801,6 +806,9 @@ function showCall(peer, kind, status, incoming){
   setCallStatus(status);
   $("answerBtn").classList.toggle("hidden", !incoming);
   $("camBtn").style.display = kind === "video" ? "" : "none";
+  // 語音通話不顯示任何視頻框，只留頭像和狀態；視頻通話顯示遠端大畫面+本地小窗
+  $("remoteVideo").style.display = kind === "video" ? "block" : "none";
+  $("localVideo").style.display = kind === "video" ? "block" : "none";
 }
 function endCallUI(){
   stopAdapt(); if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
@@ -850,8 +858,8 @@ function onSignal(from, sig){
     if(pc && pc.remoteDescription) pc.addIceCandidate(sig.candidate).catch(function(){});
     else pendingIce.push(sig.candidate);
   } else if(sig.kind === "reject"){
-    setCallStatus(sig.reason === "busy" ? "對方忙線" : "對方拒絕");
-    setTimeout(endCallUI, 1500);
+    setCallStatus(sig.reason === "busy" ? "對方忙線" : "對方已拒接");
+    setTimeout(endCallUI, 2500);
   } else if(sig.kind === "hangup"){
     setCallStatus("通話結束"); setTimeout(endCallUI, 800);
   }
