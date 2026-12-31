@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>短信 · Yuan Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#100f0d;--panel2:#201d18;--ink:#f3e7cf;--muted:rgba(243,231,207,.5);--gold:#c8a45d;--gold2:#e8c98a;--line:rgba(243,231,207,.1)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 48px}
+h1{font-size:21px;font-weight:600;letter-spacing:.34em;text-align:center;margin:6px 0 6px;text-indent:.34em}
+.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.32em;text-indent:.32em;margin-bottom:24px}
+.card{border-top:1px solid var(--line);padding:20px 2px;margin-bottom:6px}
+.card>b{font-size:12px;font-weight:600;letter-spacing:.24em;color:var(--muted)}
+input{width:100%;background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:16px;margin:8px 0;font-family:inherit;outline:none}
+input:focus{border-color:rgba(200,164,93,.55)}
+button{font-family:inherit;font-weight:500;font-size:15px;cursor:pointer;border-radius:999px;padding:11px 22px;border:1px solid rgba(200,164,93,.45);background:transparent;color:var(--ink);min-height:46px;letter-spacing:.06em}
+button:active{background:rgba(200,164,93,.12)}
+button.primary{background:var(--gold);color:#1d1505;border-color:transparent;width:100%;font-weight:600;margin-top:8px}
+button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
+.hidden{display:none!important}
+.note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
+.banner{border:1px solid rgba(200,164,93,.45);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;color:var(--gold2);margin-bottom:14px;text-align:center}
+.topRow{display:flex;align-items:center;margin-bottom:6px}
+.topRow .sp{flex:1}
+.conv{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.conv:last-child{border-bottom:0}
+.conv:active{opacity:.65}
+.avatar{width:46px;height:46px;aspect-ratio:1;border-radius:50%;background:var(--panel2);border:1px solid rgba(200,164,93,.35);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px;flex:none}
+.conv .mid{flex:1;min-width:0}
+.conv .top{display:flex;align-items:baseline;gap:8px}
+.conv .nm{flex:1;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .tm{color:var(--muted);font-size:12px;flex:none}
+.conv .last{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv .last.unread{color:var(--ink);font-weight:600}
+.badge{background:var(--gold);color:#1d1505;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;flex:none}
+#chatBox{display:none;flex-direction:column}
+body.chatting h1,body.chatting .sub,body.chatting #listWrap{display:none}
+body.chatting main{padding:0}
+body.chatting #chatBox{display:flex;position:fixed;top:0;padding-top:calc(14px + env(safe-area-inset-top));left:0;right:0;max-width:520px;margin:0 auto;z-index:40;background:var(--bg);height:100dvh;padding-left:18px;padding-right:18px}
+#chatHead{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#chatHead .avatar{width:38px;height:38px;font-size:13px}
+#chatWho{flex:1;min-width:0}
+#chatWho b{display:block;font-size:16px;font-weight:600}
+#chatWho span{color:var(--muted);font-size:12.5px}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:18px 2px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:76%;padding:10px 15px;border-radius:18px;font-size:15px;line-height:1.6;word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(200,164,93,.2);border-bottom-right-radius:6px}
+.msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:6px}
+.msg .time{display:block;font-size:10.5px;color:var(--muted);margin-top:4px;text-align:right}
+#charCount{color:var(--muted);font-size:11.5px;text-align:right;padding:4px 2px 0}
+#sendRow{display:flex;gap:10px;width:100%;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#msgInput{flex:1;min-width:0;min-height:46px;max-height:120px;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}
+#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
+#sendBtn{flex:none;border:0;color:var(--gold2);padding:11px 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>短信</h1>
+<div class="sub">YUAN STUDIO · SMS</div>
+
+<div id="listWrap">
+  <div class="topRow">
+    <button class="small" id="backCall">‹ 聯絡</button>
+    <div class="sp"></div>
+    <button class="small" id="syncBtn">同步歷史</button>
+  </div>
+  <div class="banner hidden" id="cfgBanner"></div>
+  <div class="card">
+    <b>對話</b>
+    <div id="convList"><p class="note">載入中…</p></div>
+  </div>
+  <div class="card">
+    <b>新建對話</b>
+    <input id="newNumber" inputmode="tel" placeholder="加拿大/美國號碼，如 514-555-0123">
+    <button id="newBtn" class="primary">開始對話</button>
+    <p class="note">只能和加拿大/美國 10 位號碼互發；短號和驗證碼短信不保證能收到。</p>
+  </div>
+</div>
+
+<div id="chatBox">
+  <div id="chatHead">
+    <button class="small" id="chatBack">‹ 返回</button>
+    <div class="avatar" id="chatAvatar">?</div>
+    <div id="chatWho"><b id="chatName"></b><span>短信</span></div>
+  </div>
+  <div id="msgs"></div>
+  <div id="charCount"></div>
+  <div id="sendRow"><div id="msgInput" contenteditable="true" data-ph="寫短信…" lang="zh-Hant"></div><button id="sendBtn" type="button">發送</button></div>
+</div>
+</main>
+
+<script>
+"use strict";
+var API_BASE = localStorage.getItem("call_api") || "https://yuanstudio-call.zhangxiyuan96.workers.dev";
+var token = localStorage.getItem("call_token") || "";
+var me = JSON.parse(localStorage.getItem("call_me") || "null");
+var currentPeer = null, configured = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function pretty(n){
+  var d = String(n).replace(/\D/g,"");
+  if(d.length === 11 && d[0] === "1")
+    return "+1 " + d.slice(1,4) + "-" + d.slice(4,7) + "-" + d.slice(7);
+  return n;
+}
+function fmtTime(ts){
+  var d = new Date(ts), now = new Date();
+  var hm = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  if(d.toDateString() === now.toDateString()) return hm;
+  if(d.getFullYear() === now.getFullYear()) return (d.getMonth()+1) + "月" + d.getDate() + "日 " + hm;
+  return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日 " + hm;
+}
+function api(path, body){
+  return fetch(API_BASE + path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if(!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+      return d;
+    });
+  });
+}
+
+function loadStatus(){
+  return api("/api/sms/status").then(function(d){
+    configured = d.configured;
+    if(!d.configured){
+      $("cfgBanner").textContent = "還沒配置 VoIP.ms 憑證，現在只能看，發不了。配置好就能收發。";
+      $("cfgBanner").classList.remove("hidden");
+    } else {
+      $("cfgBanner").classList.add("hidden");
+    }
+  }).catch(function(e){
+    $("cfgBanner").textContent = e.message;
+    $("cfgBanner").classList.remove("hidden");
+  });
+}
+
+function loadList(){
+  return api("/api/sms/conversations").then(function(d){
+    if(!d.conversations.length){
+      $("convList").innerHTML = '<p class="note">還沒有短信，在下面新建對話</p>';
+      return;
+    }
+    $("convList").innerHTML = d.conversations.map(function(c){
+      return '<div class="conv" data-peer="'+esc(c.peer)+'">'
+        + '<div class="avatar">'+esc(String(c.peer).slice(-2))+'</div>'
+        + '<div class="mid"><div class="top"><span class="nm">'+esc(pretty(c.peer))+'</span>'
+        + '<span class="tm">'+esc(fmtTime(c.last_ts))+'</span></div>'
+        + '<div class="last'+(c.unread?' unread':'')+'">'+esc((c.last_dir==="out"?"我：":"")+(c.last_text||""))+'</div></div>'
+        + (c.unread ? '<span class="badge">'+c.unread+'</span>' : '')
+        + '</div>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".conv"), function(el){
+      el.onclick = function(){ openChat(el.getAttribute("data-peer")); };
+    });
+  }).catch(function(e){
+    $("convList").innerHTML = '<p class="note">'+esc(e.message)+'</p>';
+  });
+}
+
+function renderMsgs(list){
+  $("msgs").innerHTML = list.map(function(m){
+    return '<div class="msg '+(m.direction==="out"?"me":"them")+'">'+esc(m.text)
+      + '<span class="time">'+esc(fmtTime(m.ts))+'</span></div>';
+  }).join("") || '<p class="note">還沒有消息，發一條試試</p>';
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function loadMsgs(){
+  if(!currentPeer) return Promise.resolve();
+  return api("/api/sms/messages?peer=" + encodeURIComponent(currentPeer))
+    .then(function(d){ renderMsgs(d.messages); })
+    .catch(function(e){ $("msgs").innerHTML = '<p class="note">'+esc(e.message)+'</p>'; });
+}
+function openChat(peer){
+  currentPeer = peer;
+  $("chatAvatar").textContent = String(peer).slice(-2);
+  $("chatName").textContent = pretty(peer);
+  document.body.classList.add("chatting");
+  loadMsgs();
+  api("/api/sms/read", { peer: peer }).catch(function(){});
+  updateCount();
+}
+$("chatBack").onclick = function(){
+  document.body.classList.remove("chatting");
+  currentPeer = null;
+  loadList();
+};
+$("backCall").onclick = function(){ location.href = "call.html"; };
+
+function send(){
+  var text = $("msgInput").innerText.trim();
+  if(!text || !currentPeer) return;
+  if(!configured){ alert("還沒配置 VoIP.ms 憑證，發不了"); return; }
+  $("sendBtn").disabled = true;
+  api("/api/sms/send", { to: currentPeer, text: text }).then(function(){
+    $("msgInput").innerHTML = "";
+    updateCount();
+    return loadMsgs();
+  }).catch(function(e){ alert("發送失敗：" + e.message); })
+  .then(function(){ $("sendBtn").disabled = false; });
+}
+$("sendBtn").onclick = send;
+$("msgInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); }
+});
+function updateCount(){
+  var n = $("msgInput").innerText.trim().length;
+  $("charCount").textContent = n ? (n + " / 160" + (n > 160 ? "（超過一條，按彩信計）" : "")) : "";
+}
+$("msgInput").addEventListener("input", updateCount);
+
+$("newBtn").onclick = function(){
+  var digits = $("newNumber").value.replace(/\D/g,"");
+  if(digits.length === 10) digits = "1" + digits;
+  if(!/^1\d{10}$/.test(digits)){ alert("填加拿大/美國 10 位號碼"); return; }
+  $("newNumber").value = "";
+  openChat(digits);
+};
+$("syncBtn").onclick = function(){
+  if(!configured){ alert("還沒配置 VoIP.ms 憑證"); return; }
+  $("syncBtn").disabled = true;
+  api("/api/sms/sync", { days: 90 }).then(function(d){
+    alert("同步完成，新入庫 " + d.added + " 條");
+    return loadList();
+  }).catch(function(e){ alert("同步失敗：" + e.message); })
+  .then(function(){ $("syncBtn").disabled = false; });
+};
+
+// 登入態與 call.html 共用；只有本人帳號能用，後端也硬擋
+if(!token || !me){
+  $("convList").innerHTML = '<p class="note">先去聯絡頁登入</p>';
+} else if(me.id !== 1){
+  $("convList").innerHTML = '<p class="note">這個帳號不能用短信</p>';
+} else {
+  loadStatus().then(loadList);
+  var peer = new URLSearchParams(location.search).get("peer");
+  if(peer) openChat(peer.replace(/\D/g,""));
+  setInterval(function(){ if(currentPeer) loadMsgs(); else loadList(); }, 15000);
+}
+</script>
+</body>
+</html>
