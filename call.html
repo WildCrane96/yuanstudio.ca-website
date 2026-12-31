@@ -66,10 +66,16 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #emojiBtn{flex:none;width:40px;height:46px;padding:0;border:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--muted)}
 #emojiBtn svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #emojiBtn.on svg{stroke:var(--gold2)}
-#emojiPanel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);height:232px;flex:none;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#emojiPanel{border-top:1px solid var(--line);height:232px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 body.emoji-open #sendRow{padding-bottom:8px}
-#emojiPanel button{border:0;background:none;font-size:24px;line-height:1.5;padding:5px 0;min-height:0;border-radius:10px;cursor:pointer}
-#emojiPanel button:active{background:rgba(200,164,93,.15)}
+#emojiPages{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#emojiPages::-webkit-scrollbar{display:none}
+.emojiPage{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);gap:2px;padding:8px 4px 2px;box-sizing:border-box}
+#emojiPanel .emojiPage button{border:0;background:none;font-size:24px;line-height:1;padding:0;min-height:0;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#emojiPanel .emojiPage button:active{background:rgba(200,164,93,.15)}
+#emojiDots{flex:none;display:flex;justify-content:center;align-items:center;gap:6px;height:20px}
+#emojiDots span{width:6px;height:6px;border-radius:50%;background:rgba(243,231,207,.25);transition:all .2s}
+#emojiDots span.on{width:16px;border-radius:3px;background:var(--gold)}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
 #localVideo{position:absolute;right:16px;bottom:124px;width:104px;height:140px;object-fit:cover;border-radius:16px;border:1px solid rgba(243,231,207,.25);transform:scaleX(-1);background:#000;z-index:5}
@@ -213,7 +219,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
   <div id="msgs"></div>
   <div id="quoteBar" class="hidden"><div class="qb"><b id="quoteName"></b><span class="qt" id="quoteText"></span></div><button id="quoteCancel" type="button" title="取消引用">×</button></div>
   <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
-  <div id="emojiPanel" class="hidden"></div>
+  <div id="emojiPanel" class="hidden"><div id="emojiPages"></div><div id="emojiDots"></div></div>
 </div>
 </main>
 
@@ -258,7 +264,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-7";
+var PAGE_VERSION = "v2027.01.01-8";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -607,7 +613,7 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
   }).catch(function(e){ alert(e.message); });
 }
 function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); }
-window.addEventListener("popstate", function(){ if(imgViewerOpen()){ closeImgViewer(true); return; } if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(chatPeer || chatGroup) leaveChat(); });
+window.addEventListener("popstate", function(){ if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(chatPeer || chatGroup) leaveChat(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
 // 鍵盤適配（v2027.01.01-4 修第三方輸入法擋輸入框）：沉浸式全屏下
@@ -656,7 +662,7 @@ function renderFileUrl(d, m, url){
   var put = function(el){ if(timeEl) d.insertBefore(el, timeEl); else d.appendChild(el); };
   if(m[1] === "圖片"){
     var img = document.createElement("img"); img.src = url; img.alt = t("image");
-    img.onclick = function(){ var lp = +(d.dataset.lpAt || 0); if(Date.now() - lp < 700) return; openImgViewer(url); };
+    img.onclick = function(){ var lp = +(d.dataset.lpAt || 0); if(Date.now() - lp < 700) return; openImgViewer(url, img); };
     put(img);
   } else {
     var a = document.createElement("a"); a.className = "file"; a.href = url;
@@ -830,21 +836,104 @@ function sendMsg(){
 // 點發送不搶走輸入框焦點，鍵盤不收起
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 
-// ---------- 圖片全屏查看（雙指縮放/雙擊/拖動/下滑關閉） ----------
+// ---------- 圖片全屏查看（擴大動畫/雙指縮放/雙擊/拖動/下滑關閉） ----------
+// 打開：FLIP 式從聊天縮略圖位置平滑擴大到全屏居中，背景淡入；
+// 關閉：反向縮回原位。動畫用 WAAPI，結束後回到 ivScale/ivX/ivY 模型，
+// 不和捏合/雙擊/拖動手勢打架。
 var ivScale = 1, ivX = 0, ivY = 0, viewerPopSuppress = false;
+var ivAnim = false, ivClosing = false, ivThumb = null, ivAnims = [];
 function imgViewerOpen(){ return !$("imgViewer").classList.contains("hidden"); }
 function ivApply(){ $("imgViewerImg").style.transform = "translate(" + ivX + "px," + ivY + "px) scale(" + ivScale + ")"; }
 function ivReset(){ ivScale = 1; ivX = 0; ivY = 0; ivApply(); }
-function openImgViewer(url){
-  $("imgViewerImg").src = url; ivReset();
-  $("imgViewer").classList.remove("hidden");
+function ivCancelAnims(){ ivAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); ivAnims = []; }
+// 全屏目標尺寸（contain 進視口）與縮略圖 rect 之間的 FLIP 變換
+function ivFlipFrom(rect){
+  var img = $("imgViewerImg"), vw = innerWidth, vh = innerHeight;
+  var nw = img.naturalWidth, nh = img.naturalHeight;
+  if(!nw || !nh || !rect || !rect.width || !rect.height) return null;
+  var fit = Math.min(vw / nw, vh / nh), tw = nw * fit;
+  return {
+    dx: rect.left + rect.width / 2 - vw / 2,
+    dy: rect.top + rect.height / 2 - vh / 2,
+    s: rect.width / tw
+  };
+}
+function ivThumbRect(){
+  if(!ivThumb || !document.contains(ivThumb)) return null;
+  var r = ivThumb.getBoundingClientRect();
+  if(!r.width || r.bottom < 0 || r.top > innerHeight) return null;
+  return r;
+}
+function openImgViewer(url, thumb){
+  if(ivAnim || ivClosing || imgViewerOpen()) return;
+  var v = $("imgViewer"), img = $("imgViewerImg"), btn = $("imgViewerClose");
+  ivThumb = thumb || null;
+  var rect = ivThumbRect();
+  img.src = url; ivReset();
+  v.classList.remove("hidden");
   try{ history.pushState({imgViewer:1}, ""); }catch(e){}
+  ivAnim = true;
+  if(ivThumb) ivThumb.style.visibility = "hidden"; // 動畫期間藏縮略圖防重影
+  var dur = 320, ease = "cubic-bezier(.22,.61,.21,1)";
+  ivAnims.push(v.animate(
+    [{backgroundColor:"rgba(5,4,3,0)"}, {backgroundColor:"rgba(5,4,3,.97)"}],
+    {duration:dur, easing:"ease-out", fill:"backwards"}));
+  ivAnims.push(btn.animate([{opacity:0}, {opacity:1}],
+    {duration:dur, easing:"ease-out", fill:"backwards"}));
+  var flip = (img.complete && img.naturalWidth) ? ivFlipFrom(rect) : null;
+  var a;
+  if(flip){
+    a = img.animate([
+      {transform:"translate(" + flip.dx + "px," + flip.dy + "px) scale(" + flip.s + ")", borderRadius:"12px"},
+      {transform:"translate(0px,0px) scale(1)", borderRadius:"0px"}
+    ], {duration:dur, easing:ease, fill:"backwards"});
+  }else{
+    // 尺寸未知回退：淡入 + 輕微放大，不卡住
+    a = img.animate([
+      {transform:"scale(.92)", opacity:0},
+      {transform:"scale(1)", opacity:1}
+    ], {duration:dur, easing:ease, fill:"backwards"});
+  }
+  ivAnims.push(a);
+  var done = function(){ ivAnim = false; ivCancelAnims(); if(imgViewerOpen() && !ivClosing) ivReset(); };
+  if(a.finished && a.finished.then) a.finished.then(done, done);
+  else setTimeout(done, dur + 30);
 }
 function closeImgViewer(fromPop){
-  if(!imgViewerOpen()) return;
-  $("imgViewer").classList.add("hidden");
-  $("imgViewerImg").removeAttribute("src"); ivReset();
+  if(!imgViewerOpen() || ivClosing) return;
+  ivClosing = true;
+  var v = $("imgViewer"), img = $("imgViewerImg"), btn = $("imgViewerClose");
   if(!fromPop){ viewerPopSuppress = true; try{ history.back(); }catch(e){ viewerPopSuppress = false; } }
+  var finish = function(){
+    ivCancelAnims();
+    v.classList.add("hidden");
+    img.removeAttribute("src"); ivReset();
+    if(ivThumb) ivThumb.style.visibility = "";
+    ivThumb = null; ivAnim = false; ivClosing = false;
+  };
+  var rect = ivThumbRect(), flip = ivFlipFrom(rect);
+  var dur = 280, ease = "cubic-bezier(.32,.72,.24,1)", a;
+  ivCancelAnims(); ivAnim = false;
+  ivAnims.push(v.animate(
+    [{backgroundColor:"rgba(5,4,3,.97)"}, {backgroundColor:"rgba(5,4,3,0)"}],
+    {duration:dur, easing:"ease-in", fill:"forwards"}));
+  ivAnims.push(btn.animate([{opacity:1}, {opacity:0}],
+    {duration:dur, easing:"ease-in", fill:"forwards"}));
+  if(flip && ivY <= 160){
+    a = img.animate([
+      {transform:"translate(" + ivX + "px," + ivY + "px) scale(" + ivScale + ")", borderRadius:"0px"},
+      {transform:"translate(" + flip.dx + "px," + flip.dy + "px) scale(" + flip.s + ")", borderRadius:"12px"}
+    ], {duration:dur, easing:ease, fill:"forwards"});
+  }else{
+    // 下滑拖遠或原圖不在畫面：順勢淡出收尾，不生硬消失
+    a = img.animate([
+      {transform:"translate(" + ivX + "px," + ivY + "px) scale(" + ivScale + ")", opacity:1},
+      {transform:"translate(" + ivX + "px," + (ivY + 90) + "px) scale(" + (ivScale * .94) + ")", opacity:0}
+    ], {duration:dur, easing:"ease-in", fill:"forwards"});
+  }
+  ivAnims.push(a);
+  if(a.finished && a.finished.then) a.finished.then(finish, finish);
+  else setTimeout(finish, dur + 30);
 }
 $("imgViewerClose").onclick = function(){ closeImgViewer(false); };
 $("imgViewerClose").addEventListener("touchend", function(e){ e.stopPropagation(); });
@@ -855,11 +944,13 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeIm
   var pinchD = 0, pinchScale = 1;
   function dist(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx*dx + dy*dy); }
   v.addEventListener("touchstart", function(e){
+    if(ivAnim || ivClosing) return;
     if(e.touches.length === 2){ pinchD = dist(e.touches); pinchScale = ivScale; moved = true; }
     else if(e.touches.length === 1){ startX = e.touches[0].clientX; startY = e.touches[0].clientY; baseX = ivX; baseY = ivY; moved = false; }
   }, {passive:true});
   v.addEventListener("touchmove", function(e){
     e.preventDefault();
+    if(ivAnim || ivClosing) return;
     if(e.touches.length === 2 && pinchD > 0){
       ivScale = Math.max(1, Math.min(5, pinchScale * dist(e.touches) / pinchD));
       if(ivScale === 1){ ivX = 0; ivY = 0; }
@@ -872,6 +963,7 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeIm
     }
   }, {passive:false});
   v.addEventListener("touchend", function(e){
+    if(ivAnim || ivClosing) return;
     if(e.touches.length > 0) return;
     var now = Date.now();
     if(ivScale === 1 && ivY > 70){ closeImgViewer(false); return; }
@@ -887,10 +979,12 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeIm
     pinchD = 0;
   });
   v.addEventListener("click", function(e){
+    if(ivAnim || ivClosing) return;
     if(e.target === v && ivScale === 1 && !moved) closeImgViewer(false);
   });
   v.addEventListener("wheel", function(e){
     e.preventDefault();
+    if(ivAnim || ivClosing) return;
     ivScale = Math.max(1, Math.min(5, ivScale * (e.deltaY < 0 ? 1.12 : 0.89)));
     if(ivScale === 1){ ivX = 0; ivY = 0; }
     ivApply();
@@ -915,13 +1009,47 @@ function saveRange(){
 }
 document.addEventListener("selectionchange", saveRange);
 (function(){
-  var panel = $("emojiPanel");
-  EMOJIS.forEach(function(e){
-    var b = document.createElement("button"); b.type = "button"; b.textContent = e;
-    b.addEventListener("mousedown", function(ev){ ev.preventDefault(); }); // 不搶焦點
-    b.onclick = function(){ insertEmoji(e); };
-    panel.appendChild(b);
-  });
+  // 橫向分頁平鋪：8 列 × 4 行 = 每頁 32 個，左滑翻頁，底部圓點指示。
+  // 不上下堆疊滾動。滑動翻頁與點選區分：滑過就不誤觸插入。
+  var pages = $("emojiPages"), dots = $("emojiDots"), PER = 32;
+  var pageCount = Math.ceil(EMOJIS.length / PER), dotEls = [];
+  var touchX = 0, touchY = 0, swipedAt = 0;
+  pages.addEventListener("touchstart", function(e){
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, {passive:true});
+  pages.addEventListener("touchmove", function(e){
+    if(Math.abs(e.touches[0].clientX - touchX) > 12 ||
+       Math.abs(e.touches[0].clientY - touchY) > 12) swipedAt = Date.now();
+  }, {passive:true});
+  for(var p = 0; p < pageCount; p++){
+    var page = document.createElement("div"); page.className = "emojiPage";
+    EMOJIS.slice(p * PER, (p + 1) * PER).forEach(function(e){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = e;
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); }); // 不搶焦點
+      b.onclick = function(){
+        if(Date.now() - swipedAt < 350) return; // 剛滑動翻頁，不誤觸
+        insertEmoji(e);
+      };
+      page.appendChild(b);
+    });
+    pages.appendChild(page);
+    var d = document.createElement("span");
+    if(p === 0) d.className = "on";
+    (function(idx){ d.onclick = function(){
+      pages.scrollTo({left: idx * pages.clientWidth, behavior:"smooth"});
+    }; })(p);
+    dots.appendChild(d); dotEls.push(d);
+  }
+  var scrollTick = false;
+  pages.addEventListener("scroll", function(){
+    if(scrollTick) return; scrollTick = true;
+    requestAnimationFrame(function(){
+      scrollTick = false;
+      var idx = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
+      idx = Math.max(0, Math.min(pageCount - 1, idx));
+      dotEls.forEach(function(d, i){ d.className = i === idx ? "on" : ""; });
+    });
+  }, {passive:true});
 })();
 function closeEmojiPanel(){
   $("emojiPanel").classList.add("hidden");
