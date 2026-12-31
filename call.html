@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v26</div>
+<div class="sub">YUAN STUDIO · v27</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -344,6 +344,7 @@ $("createGroupBtn").onclick = function(){
 
 // ---------- 聊天 ----------
 function openChat(f){
+  history.pushState({chat:1},"");
   chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
@@ -355,6 +356,7 @@ function openChat(f){
   }).catch(function(e){ alert(e.message); });
 }
 function openGroup(g){
+  history.pushState({chat:1},"");
   chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name;
@@ -366,7 +368,10 @@ function openGroup(g){
     (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name); });
   }).catch(function(e){ alert(e.message); });
 }
-$("chatBack").onclick = function(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); };
+function leaveChat(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); }
+window.addEventListener("popstate", function(){ if(chatPeer || chatGroup) leaveChat(); });
+$("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
+function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); };
 // 鍵盤彈出時 WebView 可視區變矮：把聊天框高度貼到 visualViewport，輸入欄始終在鍵盤上方
 function fitChat(){
   if(!document.body.classList.contains("chatting")) return;
