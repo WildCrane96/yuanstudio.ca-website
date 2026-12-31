@@ -712,7 +712,7 @@ function reportFcmToken(){
 // 原則：語音清晰度優先（Opus 高碼率、FEC、DTX 關閉保音樂聲），
 // 視頻碼率隨網絡自適應升降，網絡差先降視頻、保聲音。
 var pc = null, localStream = null, callPeer = null, callKind = "video",
-    callId = null, pendingIce = [], adaptTimer = null, callStart = 0, tickTimer = null;
+    callId = null, pendingIce = [], adaptTimer = null, callStart = 0, tickTimer = null, callDir = null;
 
 function getIce(){
   return api("/api/turn").then(function(d){ return d.iceServers; })
@@ -827,12 +827,14 @@ function endCallUI(){
 }
 
 function startCall(peer, kind){
+  callDir = "out";
   callId = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   showCall(peer, kind, kind === "video" ? "正在呼叫（視頻）…" : "正在呼叫（語音）…", false);
   signal(peer.id, {kind:"invite", call_id:callId, call_kind:kind}).catch(function(e){ alert(e.message); endCallUI(); });
 }
 var incomingOffer = null;
 function showIncoming(peer, kind){
+  callDir = "in";
   showCall(peer, kind, kind === "video" ? "視頻來電" : "語音來電", true);
 }
 function onSignal(from, sig){
@@ -867,6 +869,11 @@ function onSignal(from, sig){
   } else if(sig.kind === "ice"){
     if(pc && pc.remoteDescription) pc.addIceCandidate(sig.candidate).catch(function(){});
     else pendingIce.push(sig.candidate);
+  } else if(sig.kind === "cancel"){
+    // 呼叫方未接通就取消：停鈴停震，顯示未接來電
+    stopNativeRinging();
+    setCallStatus("未接來電");
+    setTimeout(endCallUI, 2500);
   } else if(sig.kind === "reject"){
     setCallStatus(sig.reason === "busy" ? "對方忙線" : "對方已拒接");
     setTimeout(endCallUI, 2500);
@@ -898,7 +905,8 @@ $("answerBtn").onclick = function(){
 };
 function hangup(){
   stopNativeRinging();
-  if(callPeer) signal(callPeer.id, {kind: pc ? "hangup" : "reject", call_id:callId}).catch(function(){});
+  // 已接通掛斷=hangup；被叫拒接=reject；主叫未接通取消=cancel（對方停鈴+未接來電）
+  if(callPeer) signal(callPeer.id, {kind: pc ? "hangup" : (callDir === "in" ? "reject" : "cancel"), call_id:callId}).catch(function(){});
   endCallUI();
 }
 $("hangBtn").onclick = hangup;
