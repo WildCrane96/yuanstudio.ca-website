@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif:wght@400;700;900&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="assets/peerjs.min.js?v=20261231z124"></script>
+<script src="assets/peerjs.min.js?v=20261231z125"></script>
 <style>
 :root{--ink:#fff8ec;--muted:rgba(255,244,222,.68);--bar:rgba(16,15,13,.88);--bg:#0c0b09;--gold:#c8a45d;--gold-2:#e3c07c;--gold-dim:rgba(200,164,93,.38);--panel:rgba(28,24,18,.72);--panel-2:rgba(255,240,214,.045);--line:rgba(200,164,93,.22);--shadow:0 24px 60px rgba(0,0,0,.48);
 --serif:"Noto Serif TC","Source Han Serif TC","Noto Serif",serif;--display:"Playfair Display","Noto Serif TC",serif}
@@ -113,8 +113,9 @@ h1::after{content:"";display:block;width:56px;height:2px;margin:14px auto 0;back
 .stage.swapped video#local{left:0;right:auto;top:0;bottom:auto;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none}
 .stage.swapped video#remote{left:auto;right:16px;top:auto;bottom:16px;width:26%;height:auto;max-width:288px;aspect-ratio:16/10;border:1px solid rgba(227,192,124,.55);border-radius:14px;z-index:3;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .stage.swapped .placeholder{inset:auto;right:16px;bottom:16px;width:26%;max-width:288px;aspect-ratio:16/10;font-size:13px;padding:8px;z-index:2}
-.stage.share-split video#local{left:0;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
-.stage.share-split video#remote{left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
+.stage.share-split{aspect-ratio:32/9}
+.stage.share-split video#local{object-fit:contain;background:#14110c;left:0;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
+.stage.share-split video#remote{object-fit:contain;background:#14110c;left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
 .stage.share-split .placeholder{inset:auto;left:50%;right:0;top:0;bottom:0;width:50%;max-width:none;aspect-ratio:auto;font-size:15px;z-index:2;cursor:pointer}
 .stage.share-split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(227,192,124,.65);z-index:4;pointer-events:none}
 .stage:not(.split) video#local{cursor:pointer}
@@ -198,6 +199,7 @@ label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.14em}
   .stage.split .placeholder{right:0;bottom:50%}
   .stage.swapped video#remote{width:34%;right:10px;bottom:10px}
   .stage.swapped .placeholder{width:34%;right:10px;bottom:10px}
+  .stage.share-split{aspect-ratio:8/9;max-height:none}
   .stage.share-split video#local{left:0;top:0;width:100%;height:50%}
   .stage.share-split video#remote{left:0;top:50%;width:100%;height:50%}
   .stage.share-split .placeholder{left:0;top:50%;width:100%;height:50%}
@@ -319,7 +321,7 @@ main .sub{animation:fadeUp .9s cubic-bezier(.22,.61,.36,1) .18s both}
 #callRow:not([hidden]) button:nth-child(4){animation-delay:.18s}
 #callRow:not([hidden]) button:nth-child(5){animation-delay:.24s}
 body.incall .stage{border-color:rgba(227,192,124,.75);box-shadow:0 24px 60px rgba(0,0,0,.48),0 0 0 1px rgba(227,192,124,.18),0 0 42px rgba(200,164,93,.14)}
-.stage{transition:border-color .8s ease,box-shadow .8s ease}
+.stage{transition:border-color .8s ease,box-shadow .8s ease,aspect-ratio .6s cubic-bezier(.22,.61,.36,1)}
 /* 分屏/小窗互換平滑過渡（全屏除外） */
 .stage video:not(:fullscreen){transition:width .6s cubic-bezier(.22,.61,.36,1),height .6s cubic-bezier(.22,.61,.36,1),top .6s cubic-bezier(.22,.61,.36,1),left .6s cubic-bezier(.22,.61,.36,1),right .6s cubic-bezier(.22,.61,.36,1),bottom .6s cubic-bezier(.22,.61,.36,1),border-radius .6s ease}
 .fs-btn{transition:border-color .2s,background .2s,transform .15s,left .6s cubic-bezier(.22,.61,.36,1),right .6s cubic-bezier(.22,.61,.36,1),bottom .6s cubic-bezier(.22,.61,.36,1)}
@@ -620,7 +622,7 @@ function maximizeTrack(track){
   }catch(e){}
 }
 function adoptStream(s){
-  var old=localStream;localStream=s;els.local.srcObject=(sharing&&shareSplit&&screenTrack)?new MediaStream([screenTrack]):((sharing&&compTrack)?new MediaStream([compTrack]):s);if(sharing)refreshCompCam();
+  var old=localStream;localStream=s;try{var _vt=s.getVideoTracks()[0];if(_vt)_vt.contentHint="motion"}catch(e){}els.local.srcObject=(sharing&&shareSplit&&screenTrack)?new MediaStream([screenTrack]):((sharing&&compTrack)?new MediaStream([compTrack]):s);if(sharing)refreshCompCam();
   s.getAudioTracks().forEach(function(tr){tr.enabled=!muted});
   s.getVideoTracks().forEach(function(tr){tr.enabled=!camOff;maximizeTrack(tr)});
   if(sharing&&screenAudioTrack)refreshMixMic();
@@ -766,6 +768,19 @@ function mungeOpus(sdp){
   }catch(e){}
   return sdp;
 }
+function tuneReceivers(pc){
+  try{
+    if(!pc||!pc.getReceivers)return;
+    pc.getReceivers().forEach(function(r){
+      if(!r.track)return;
+      // Low-latency playout: video buffer to minimum, audio small buffer
+      // (audio clarity/stability first, only trim excess delay).
+      var ms=r.track.kind==="video"?0:60;
+      try{if("jitterBufferTarget" in r)r.jitterBufferTarget=ms}catch(e){}
+      try{if("playoutDelayHint" in r)r.playoutDelayHint=ms/1000}catch(e){}
+    });
+  }catch(e){}
+}
 function boostBitrate(){
   try{
     if(!call||!call.peerConnection)return;
@@ -784,12 +799,15 @@ function boostBitrate(){
       var p=sender.getParameters();
       if(!p.encodings||!p.encodings.length)p.encodings=[{}];
       var base=sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate;
-      var div=[1,2.5,6][adaptLevel]||1,scale=[1,1.5,2.25][adaptLevel]||1;
+      var div=[1,2,4,8][adaptLevel]||1,scale=[1,1.5,2,3][adaptLevel]||1;
       p.encodings.forEach(function(enc){
-        enc.maxBitrate=Math.round(base/div);enc.maxFramerate=adaptLevel>=2?20:30;enc.scaleResolutionDownBy=scale;
+        enc.maxBitrate=Math.max(300000,Math.round(base/div));
+        enc.maxFramerate=[30,24,20,15][adaptLevel]||30;enc.scaleResolutionDownBy=scale;
         try{enc.priority=adaptLevel>0?"low":"medium";enc.networkPriority=adaptLevel>0?"low":"medium"}catch(e){}
       });
-      try{p.degradationPreference=sharing?"maintain-resolution":"balanced"}catch(e){}
+      // Camera: keep motion/latency, drop resolution first.
+      // Shared score: keep resolution while network is fine, go balanced once degraded.
+      try{p.degradationPreference=sharing?(adaptLevel>0?"balanced":"maintain-resolution"):"maintain-framerate"}catch(e){}
       sender.setParameters(p).catch(function(){});
     });
   }catch(e){}
@@ -885,12 +903,16 @@ function updateQuality(){
       });
       var frac=(remoteIn&&typeof remoteIn.fractionLost==="number")?remoteIn.fractionLost:null;
       var avail=(pair&&pair.availableOutgoingBitrate)?pair.availableOutgoingBitrate:null;
-      var curBase=(sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate)/([1,2.5,6][adaptLevel]||1);
-      var bad=(frac!=null&&frac>0.08)||(avail!=null&&avail<curBase*0.7);
-      var good=(frac==null||frac<0.02)&&(avail==null||avail>curBase*1.6);
-      if(bad){adaptBad++;adaptGood=0}else if(good){adaptGood++;adaptBad=0}
-      if(adaptBad>=2&&adaptLevel<2){adaptLevel++;adaptBad=0;adaptGood=0;boostBitrate()}
-      else if(adaptGood>=10&&adaptLevel>0){adaptLevel--;adaptGood=0;boostBitrate()}
+      var rtt=(pair&&typeof pair.currentRoundTripTime==="number")?pair.currentRoundTripTime:null;
+      var jit=(inbound&&typeof inbound.jitter==="number")?inbound.jitter:null;
+      var curBase=(sharing?SHARE_BITRATE:(QUALITY[quality]||QUALITY["1080"]).bitrate)/([1,2,4,8][adaptLevel]||1);
+      var severe=(frac!=null&&frac>0.15)||(avail!=null&&avail<curBase*0.45)||(rtt!=null&&rtt>0.6);
+      var bad=severe||(frac!=null&&frac>0.03)||(avail!=null&&avail<curBase*0.85)||(rtt!=null&&rtt>0.35)||(jit!=null&&jit>0.08);
+      var good=(frac==null||frac<0.01)&&(avail==null||avail>curBase*1.8)&&(rtt==null||rtt<0.2)&&(jit==null||jit<0.03);
+      if(bad){adaptBad+=severe?2:1;adaptGood=0}else if(good){adaptGood++;adaptBad=0}else{adaptBad=0}
+      if(adaptBad>=2&&adaptLevel<3){adaptLevel++;adaptBad=0;adaptGood=0;boostBitrate()}
+      else if(adaptGood>=20&&adaptLevel>0){adaptLevel--;adaptGood=0;boostBitrate()}
+      tuneReceivers(call.peerConnection);
     }catch(e){}
     var rLine=t("qRemote")+" "+fmtRes((inbound&&inbound.frameWidth)||rw,(inbound&&inbound.frameHeight)||rh);
     if(inMbps!=null)rLine+=" \u00b7 "+inMbps.toFixed(1)+" Mbps";
@@ -918,7 +940,7 @@ function updateQuality(){
   }).catch(function(){lines.push(t("qRemote")+" "+fmtRes(rw,rh));els.qBody.textContent=lines.join("\n")});
 }
 els.quality.addEventListener("click",function(){els.quality.classList.toggle("closed")});
-setInterval(updateQuality,1000);
+setInterval(updateQuality,500);
 function placeholderTrack(kind){
   if(placeholderTracks[kind]&&placeholderTracks[kind].readyState==="live")return placeholderTracks[kind];
   try{
@@ -1015,7 +1037,8 @@ function bindCall(c){
     });
     els.remote.onloadedmetadata=function(){if(els.remote.play)els.remote.play().catch(function(){})};
     getSender("audio");getSender("video");
-    boostBitrate();setTimeout(boostBitrate,1500);
+    tuneReceivers(c.peerConnection);
+    boostBitrate();setTimeout(boostBitrate,1500);setTimeout(function(){tuneReceivers(c.peerConnection)},2000);
   });
   c.on("close",function(){
     if(suppressClose){suppressClose=false;return}
