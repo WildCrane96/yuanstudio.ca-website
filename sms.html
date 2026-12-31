@@ -317,9 +317,19 @@ function normalizeDial(){
   if(d.length === 10) return "1" + d;
   return d;
 }
+// VoIP.ms 帳戶是 NANPA 撥號模式：北美號直撥 1+10位，國際號必須加 011 前綴，
+// 裸國家碼（如 81…/86…）會被拒 403。UI 顯示不變，只改實際送出的號碼。
+function toVoipmsDial(num){
+  var d = String(num).replace(/\D/g, "");
+  if(d.indexOf("011") === 0) return d;
+  if(d.indexOf("00") === 0) return "011" + d.slice(2);
+  if(/^1\d{10}$/.test(d)) return d; // 加拿大/美國
+  return "011" + d;
+}
 function startSipCall(num, label){
   if(!window.YuanSip){ alert("先把 app 更新到 v3.17，撥號功能在新版裡"); return; }
-  if(!/^\d{7,15}$/.test(num)){ alert("號碼不對，檢查一下"); return; }
+  num = toVoipmsDial(num);
+  if(!/^\d{7,18}$/.test(num)){ alert("號碼不對，檢查一下"); return; }
   $("incallNum").textContent = label || ("+" + num);
   $("incallState").textContent = "連接中…";
   $("muteBtn").classList.remove("on"); $("speakerBtn").classList.remove("on");
