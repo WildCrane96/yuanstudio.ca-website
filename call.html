@@ -261,11 +261,18 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 #profilePostsTitle{font-size:12px;font-weight:600;letter-spacing:.24em;color:var(--muted);padding:20px 2px 0;border-top:1px solid var(--line);margin-top:18px}
 .clickable{cursor:pointer}
 .postVideo{position:relative;background:#000}
-.postVideo video{width:100%;display:block;max-height:70dvh;background:#000}
+.postVideo video{width:100%;display:block;max-height:76dvh;object-fit:contain;background:#000}
 .postVideo .vPlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,7,5,.25);border:0;border-radius:0;cursor:pointer}
 .postVideo .vPlay span{width:62px;height:62px;border-radius:50%;background:rgba(16,15,13,.55);border:1px solid rgba(232,201,138,.7);display:flex;align-items:center;justify-content:center}
 .postVideo .vPlay svg{width:24px;height:24px;fill:var(--gold2);margin-left:3px}
 #composePreview video{width:100%;display:block;max-height:50dvh;background:#000}
+.postVideo .vProg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(243,231,207,.18);pointer-events:none}
+.postVideo .vProg i{display:block;height:100%;width:0;background:var(--gold)}
+.postVideo .vMute{position:absolute;right:12px;bottom:14px;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:rgba(16,15,13,.55);border:1px solid rgba(243,231,207,.35);display:flex;align-items:center;justify-content:center;z-index:2}
+.postVideo .vMute svg{width:18px;height:18px;fill:none;stroke:#f3e7cf;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#videoViewer{position:fixed;inset:0;z-index:92;background:#000;display:flex;align-items:center;justify-content:center}
+#videoViewer video{width:100%;height:100%;object-fit:contain;background:#000}
+#videoViewerClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid rgba(243,231,207,.3);background:rgba(16,15,13,.5);color:#f3e7cf;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 </style>
 </head>
 <body>
@@ -398,6 +405,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 </div>
 </main>
 
+<div id="videoViewer" class="hidden"><video id="videoViewerVideo" controls playsinline></video><button id="videoViewerClose" type="button" title="關閉">×</button></div>
 <div id="imgViewer" class="hidden"><img id="imgViewerImg" alt=""><button id="imgViewerClose" type="button" title="關閉">×</button></div>
 
 <!-- 通話 -->
@@ -972,7 +980,7 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
   }).catch(function(e){ alert(e.message); });
 }
 function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; backHome(); loadUnread(); loadFriends(); loadGroups(); }
-window.addEventListener("popstate", function(){ if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(profileOpen){ closeProfile(); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
+window.addEventListener("popstate", function(){ if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(!$("videoViewer").classList.contains("hidden")){ closeVideoViewer(); return; } if(profileOpen){ closeProfile(); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
 // 鍵盤適配（v2027.01.01-4 修第三方輸入法擋輸入框）：沉浸式全屏下
@@ -1778,51 +1786,109 @@ function loadPostImage(box, attId){
   });
 }
 
+var postVideoObserver = null;
+function openVideoViewer(src, startAt){
+  var vv = $("videoViewer"), v = $("videoViewerVideo");
+  vv.classList.remove("hidden");
+  v.src = src; v.muted = false;
+  v.addEventListener("loadedmetadata", function(){ try{ v.currentTime = startAt || 0; }catch(e){} }, {once:true});
+  v.play().catch(function(){});
+  history.pushState({video:1}, "");
+}
+function closeVideoViewer(){
+  var v = $("videoViewerVideo"); v.pause(); v.removeAttribute("src"); v.load();
+  $("videoViewer").classList.add("hidden");
+}
+$("videoViewerClose").onclick = function(){ history.back(); };
 function loadPostVideo(box, post){
+  // Instagram 式體驗（2027-01-01 稀源定）：滑到可見自動靜音播放、滑走暫停，
+  // 只播可見的那個；點影片開全屏有聲查看；豎屏大畫面 object-fit:contain 不裁切。
   box.classList.add("postVideo");
   var fid = "att:" + post.att_id, cached = null;
   try{ cached = localStorage.getItem("call_file_" + fid); }catch(e){}
   var video = document.createElement("video");
-  video.playsInline = true; video.preload = "metadata"; video.controls = false;
+  video.playsInline = true; video.preload = "metadata"; video.muted = true;
+  video.loop = true; video.controls = false;
   var playBtn = document.createElement("button"); playBtn.className = "vPlay";
   playBtn.title = t("playVideo");
   playBtn.innerHTML = '<span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z"/></svg></span>';
+  var prog = document.createElement("div"); prog.className = "vProg";
+  prog.innerHTML = "<i></i>";
+  var muteBtn = document.createElement("button"); muteBtn.className = "vMute hidden";
+  var muteSvg = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
+  var soundSvg = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+  muteBtn.innerHTML = muteSvg;
   box.innerHTML = ""; box.appendChild(video); box.appendChild(playBtn);
-  var loaded = false, loading = false;
+  box.appendChild(muteBtn); box.appendChild(prog);
+  var loaded = false, loading = false, visible = false, userPaused = false;
   var setSrc = function(u){
     video.src = u; loaded = true;
-    // 首幀封面：seek 到 0.1s 顯示畫面，不自動播放
-    video.addEventListener("loadedmetadata", function(){ try{ video.currentTime = Math.min(0.1, (video.duration || 1) / 2); }catch(e){} }, {once:true});
+    video.addEventListener("loadedmetadata", function(){
+      try{ video.currentTime = Math.min(0.1, (video.duration || 1) / 2); }catch(e){}
+      if(visible && !userPaused) playMuted();
+    }, {once:true});
   };
-  if(cached) setSrc(cached);
-  else if((post.att_size || 0) <= 8 * 1024 * 1024){
-    // 小影片預載首幀；大影片點了才載，免得動態流一開就下幾十 MB
+  var ensureLoaded = function(cb){
+    if(loaded){ if(cb) cb(); return; }
+    if(loading){ if(cb){ var iv = setInterval(function(){ if(loaded){ clearInterval(iv); cb(); } }, 200);
+      setTimeout(function(){ clearInterval(iv); }, 90000); } return; }
     loading = true;
     api("/api/attachments/" + encodeURIComponent(post.att_id)).then(function(att){
       var u = "data:" + (att.mime || "video/mp4") + ";base64," + (att.data || "");
       if(u.length < 4 * 1024 * 1024) cacheFile(fid, u);
-      setSrc(u);
-    }).catch(function(){}).then(function(){ loading = false; });
-  }
-  playBtn.onclick = function(){
-    var start = function(){
-      document.querySelectorAll(".postVideo video").forEach(function(v){ if(v !== video) v.pause(); });
-      video.controls = true; playBtn.classList.add("hidden");
-      video.play().catch(function(){});
-    };
-    if(loaded){ start(); return; }
-    if(loading){ var iv = setInterval(function(){ if(loaded){ clearInterval(iv); start(); } }, 200);
-      setTimeout(function(){ clearInterval(iv); }, 60000); return; }
-    loading = true; playBtn.style.opacity = ".5";
-    api("/api/attachments/" + encodeURIComponent(post.att_id)).then(function(att){
-      var u = "data:" + (att.mime || "video/mp4") + ";base64," + (att.data || "");
-      if(u.length < 4 * 1024 * 1024) cacheFile(fid, u);
-      setSrc(u); start();
-    }).catch(function(){ alert(t("imageLoadFail")); })
-    .then(function(){ loading = false; playBtn.style.opacity = ""; });
+      setSrc(u); if(cb) cb();
+    }).catch(function(){ if(cb) alert(t("imageLoadFail")); })
+    .then(function(){ loading = false; });
   };
-  video.addEventListener("pause", function(){ if(video.currentTime > 0 && !video.ended) playBtn.classList.remove("hidden"); });
-  video.addEventListener("play", function(){ playBtn.classList.add("hidden"); });
+  var playMuted = function(){
+    document.querySelectorAll(".postVideo video").forEach(function(v){ if(v !== video) v.pause(); });
+    video.play().catch(function(){});
+  };
+  if(cached) setSrc(cached);
+  video.addEventListener("play", function(){
+    playBtn.classList.add("hidden"); muteBtn.classList.remove("hidden");
+    muteBtn.innerHTML = video.muted ? muteSvg : soundSvg;
+  });
+  video.addEventListener("pause", function(){
+    if(!visible || userPaused) playBtn.classList.remove("hidden");
+  });
+  video.addEventListener("timeupdate", function(){
+    if(video.duration) prog.firstChild.style.width = (video.currentTime / video.duration * 100) + "%";
+  });
+  muteBtn.onclick = function(e){
+    e.stopPropagation();
+    video.muted = !video.muted;
+    muteBtn.innerHTML = video.muted ? muteSvg : soundSvg;
+    if(video.paused) playMuted();
+  };
+  var openFull = function(){
+    userPaused = false;
+    ensureLoaded(function(){
+      video.pause();
+      openVideoViewer(video.src, video.currentTime);
+    });
+  };
+  playBtn.onclick = function(){
+    // 未載入/被暫停時點播放鈕：先在動態流靜音播（Instagram 式），再點畫面全屏
+    if(!loaded || video.paused){ userPaused = false; ensureLoaded(playMuted); }
+    else openFull();
+  };
+  video.onclick = openFull;
+  if(!postVideoObserver){
+    postVideoObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var fn = en.target._visChange;
+        if(fn) fn(en.isIntersecting && en.intersectionRatio >= 0.5);
+      });
+    }, {threshold: [0, 0.5, 0.75]});
+  }
+  box._visChange = function(nowVisible){
+    visible = nowVisible;
+    if(nowVisible){
+      if(!userPaused) ensureLoaded(function(){ if(visible) playMuted(); });
+    } else video.pause();
+  };
+  postVideoObserver.observe(box);
 }
 function renderPost(post){
   var el = document.createElement("article"); el.className = "post";
