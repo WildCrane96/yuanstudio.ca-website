@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <main>
 <h1>好友通話</h1>
-<div class="sub">YUAN STUDIO · v21</div>
+<div class="sub">YUAN STUDIO · v22</div>
 
 <!-- 登入 -->
 <div id="authCard" class="card hidden">
@@ -353,7 +353,6 @@ function fitChat(){
   var vv = window.visualViewport;
   if(vv){
     $("chatBox").style.height = vv.height + "px";
-    $("chatBox").style.transform = "translateY(" + vv.offsetTop + "px)";
   }
   $("msgs").scrollTop = $("msgs").scrollHeight;
 }
