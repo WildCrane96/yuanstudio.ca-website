@@ -209,6 +209,8 @@ function avatarHtml(p){
 function syncAuthToken(t){ try{ if(window.YuanCall && YuanCall.setAuthToken) YuanCall.setAuthToken(t || ""); }catch(e){} }
 // 接通即停原生響鈴/震動（app 前台經 WebSocket 接聽時沒走 incoming 跳轉，原生 stop 從沒被調）；瀏覽器無橋跳過
 function stopNativeRinging(){ try{ if(window.YuanCall && YuanCall.stopRinging) YuanCall.stopRinging(callId || ""); }catch(e){} }
+// 通話期間允許 app 蓋在鎖屏上（鎖屏接聽直接通話不用解鎖），結束關掉退回鎖屏；瀏覽器無橋跳過
+function setNativeCallActive(on){ try{ if(window.YuanCall && YuanCall.setCallActive) YuanCall.setCallActive(!!on); }catch(e){} }
 var registering = false;
 $("passEye").onclick = function(){
   var i = $("authPass"), show = i.type === "password";
@@ -807,6 +809,7 @@ function startTick(){
 }
 function setCallStatus(t){ $("callStatus").textContent = t; }
 function showCall(peer, kind, status, incoming){
+  setNativeCallActive(true);
   callPeer = peer; callKind = kind;
   $("callView").style.display = "block";
   $("callAvatarBig").innerHTML = avatarHtml(peer);
@@ -829,6 +832,7 @@ function endCallUI(){
   if(pc){ pc.close(); pc = null; }
   $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
   $("callView").style.display = "none"; callPeer = null; callId = null; pendingIce = [];
+  setNativeCallActive(false);
 }
 
 function startCall(peer, kind){
