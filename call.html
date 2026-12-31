@@ -358,10 +358,9 @@ function fitChat(){
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", fitChat);
-  window.visualViewport.addEventListener("scroll", fitChat);
 }
 window.addEventListener("resize", fitChat);
-$("msgInput").addEventListener("focus", function(){ setTimeout(fitChat, 300); });
+$("msgInput").addEventListener("focus", function(){ setTimeout(function(){ $("msgs").scrollTop=$("msgs").scrollHeight; }, 300); });
 function clearMsgContent(d){
   Array.prototype.slice.call(d.childNodes).forEach(function(n){
     if(!(n.nodeType === 1 && n.className === "sender")) d.removeChild(n);
