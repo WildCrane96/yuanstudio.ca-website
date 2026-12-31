@@ -141,7 +141,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="card">
     <b>建群</b>
     <input id="groupName" placeholder="群名">
-    <div id="groupFriendPick"><p class="note">先加好友，才能拉人建群</p></div>
+    <div id="groupFriendPick"><p class="note">先加好友，才能邀請加入群聊</p></div>
     <button id="createGroupBtn" class="primary">建群</button>
   </div>
   <div class="card">
@@ -166,7 +166,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="chatHead">
     <button class="small" id="chatBack">‹ 返回</button>
     <div class="avatar hidden" id="chatAvatar" title="點我換群頭像"></div><b id="chatWho" style="flex:1"></b><input type="file" id="groupAvatarInput" accept="image/*" class="hidden">
-    <button class="small hidden" id="groupAdd">＋拉人</button>
+    <button class="small hidden" id="groupAdd">＋加入</button>
     <button class="iconbtn" id="chatVoice" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
@@ -359,7 +359,7 @@ $("addBtn").onclick = function(){
 function renderGroupFriendPick(){
   var checked = {};
   $("groupFriendPick").querySelectorAll("input[type=checkbox]:checked").forEach(function(c){ checked[c.value] = true; });
-  $("groupFriendPick").innerHTML = friends.length ? "" : '<p class="note">先加好友，才能拉人建群</p>';
+  $("groupFriendPick").innerHTML = friends.length ? "" : '<p class="note">先加好友，才能邀請加入群聊</p>';
   friends.forEach(function(f){
     var label = document.createElement("label"); label.className = "checkRow";
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = f.id;
@@ -597,10 +597,10 @@ $("groupAdd").onclick = function(){
   var cands = friends.filter(function(f){ return memberIds.indexOf(f.id) < 0; });
   if(!cands.length){ alert("好友都已經在群裡了"); return; }
   var list = cands.map(function(f,i){ return (i+1)+". "+f.display_name; }).join("\n");
-  var pick = prompt("拉誰進群？輸入編號：\n"+list);
+  var pick = prompt("邀請誰加入？輸入編號：\n"+list);
   var f = cands[parseInt(pick,10)-1]; if(!f) return;
   api("/api/groups/add", {method:"POST", body:{group:chatGroup.id, member_ids:[f.id]}})
-    .then(function(){ alert("已把 "+f.display_name+" 拉進群"); loadGroups(); })
+    .then(function(){ alert("已邀請 "+f.display_name+" 加入群聊"); loadGroups(); })
     .catch(function(e){ alert(e.message); });
 };
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
