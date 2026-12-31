@@ -114,9 +114,10 @@ h1::after{content:"";display:block;width:56px;height:2px;margin:14px auto 0;back
 .stage.swapped video#remote{left:auto;right:16px;top:auto;bottom:16px;width:26%;height:auto;max-width:288px;aspect-ratio:16/10;border:1px solid rgba(227,192,124,.55);border-radius:14px;z-index:3;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .stage.swapped .placeholder{inset:auto;right:16px;bottom:16px;width:26%;max-width:288px;aspect-ratio:16/10;font-size:13px;padding:8px;z-index:2}
 .stage.share-split{aspect-ratio:32/9}
-.stage.share-split video#local{object-fit:contain;background:#14110c;left:0;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
-.stage.share-split video#remote{object-fit:contain;background:#14110c;left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
+.stage.sharing-local.share-split video#local,.stage.share-split video#local{object-fit:contain;background:#14110c;left:0;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
+.stage.sharing-local.share-split video#remote,.stage.share-split video#remote{object-fit:contain;background:#14110c;left:50%;right:auto;top:0;bottom:auto;width:50%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1;box-shadow:none;cursor:pointer}
 .stage.share-split .placeholder{inset:auto;left:50%;right:0;top:0;bottom:0;width:50%;max-width:none;aspect-ratio:auto;font-size:15px;z-index:2;cursor:pointer}
+.stage.share-split video#local.fit-cover{object-fit:cover}
 .stage.share-split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(227,192,124,.65);z-index:4;pointer-events:none}
 .stage:not(.split) video#local{cursor:pointer}
 .fs-btn{position:absolute;z-index:5;width:40px;height:40px;border-radius:12px;border:1px solid rgba(227,192,124,.5);background:rgba(12,10,7,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--gold-2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:border-color .2s,background .2s,transform .15s}
@@ -485,6 +486,14 @@ function layoutLabel(){
   return splitView?t("layoutPip"):t("layoutSplit");
 }
 function syncLayoutBtn(){els.layoutBtn.textContent=layoutLabel();els.layoutBtn.setAttribute("aria-pressed",String(sharing?(swapped?compMode==="split":shareSplit):splitView))}
+function fitShareSplit(){
+  try{
+    var vw=els.local.videoWidth,vh=els.local.videoHeight;
+    if(!vw||!vh)return;
+    var ar=vw/vh,cell=16/9,ratio=Math.max(ar/cell,cell/ar);
+    els.local.classList.toggle("fit-cover",ratio<=1.25);
+  }catch(e){}
+}
 function exitShareSplit(){
   if(!shareSplit)return;shareSplit=false;els.stage.classList.remove("share-split");
   if(sharing){els.local.srcObject=compTrack?new MediaStream([compTrack]):(screenTrack?new MediaStream([screenTrack]):localStream);
@@ -1662,7 +1671,9 @@ els.layoutBtn.addEventListener("click",function(){
     if(shareSplit){exitShareSplit()}
     else if(screenTrack){shareSplit=true;els.stage.classList.add("share-split");
       els.local.srcObject=new MediaStream([screenTrack]);
-      if(els.local.play)els.local.play().catch(function(){})}
+      els.local.addEventListener("loadedmetadata",fitShareSplit,{once:true});
+      if(els.local.play)els.local.play().then(fitShareSplit).catch(function(){});
+      setTimeout(fitShareSplit,300)}
     syncLayoutBtn();return;
   }
   splitView=!splitView;
