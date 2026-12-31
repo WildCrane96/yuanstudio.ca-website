@@ -49,7 +49,7 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 .msg.me{align-self:flex-end;background:rgba(200,164,93,.2);border-bottom-right-radius:6px}
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:6px}
 #sendRow{display:flex;gap:10px;width:100%;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-#msgInput{flex:1;min-width:0;min-height:46px;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
+#msgInput{flex:1;min-width:0;min-height:46px;max-height:118px;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
 #sendBtn{flex:none;border:0;color:var(--gold2);padding:11px 8px}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
@@ -63,7 +63,8 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(14px + env(safe-are
 #emojiBtn{flex:none;width:40px;height:46px;padding:0;border:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--muted)}
 #emojiBtn svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #emojiBtn.on svg{stroke:var(--gold2)}
-#emojiPanel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:12px 4px 4px;border-top:1px solid var(--line);max-height:216px;overflow-y:auto}
+#emojiPanel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);height:232px;flex:none;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.emoji-open #sendRow{padding-bottom:8px}
 #emojiPanel button{border:0;background:none;font-size:24px;line-height:1.5;padding:5px 0;min-height:0;border-radius:10px;cursor:pointer}
 #emojiPanel button:active{background:rgba(200,164,93,.15)}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
@@ -208,8 +209,8 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
   </div>
   <div id="msgs"></div>
   <div id="quoteBar" class="hidden"><div class="qb"><b id="quoteName"></b><span class="qt" id="quoteText"></span></div><button id="quoteCancel" type="button" title="取消引用">×</button></div>
-  <div id="emojiPanel" class="hidden"></div>
   <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
+  <div id="emojiPanel" class="hidden"></div>
 </div>
 </main>
 
@@ -252,7 +253,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-5";
+var PAGE_VERSION = "v2027.01.01-6";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -600,7 +601,7 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
     if(d.messages && d.messages.length) markRead(null, g.id, d.messages[d.messages.length-1].id);
   }).catch(function(e){ alert(e.message); });
 }
-function leaveChat(){ clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); }
+function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); }
 window.addEventListener("popstate", function(){ if(chatPeer || chatGroup) leaveChat(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
@@ -824,26 +825,70 @@ function sendMsg(){
 // 點發送不搶走輸入框焦點，鍵盤不收起
 $("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 // ---------- emoji 面板 ----------
-var EMOJIS = "😀😁😂🤣😊😍😘😎🤔😅😭😱😴🥱😷🤒👍👎👏🙏💪👌✌️🤝❤️💔🔥✨🎉🎁🌹☀️🌙⭐🍚🍜🍺☕🚗✈️🏠📷🎵⚽🐱🐶🌸🍀💰⏰✅❌❓💡".match(/\p{Extended_Pictographic}(\uFE0F)?/gu) || [];
+// 面板在輸入行下方、固定高度；打開時收起鍵盤，點選插入不搶焦點、
+// 不觸發鍵盤開關，面板位置不竄，可連點多個。全部系統 Unicode emoji。
+var EMOJIS = ("😀 😁 😂 🤣 😊 😍 😘 😎 🥰 😋 😜 🤪 😴 🥱 😷 🤒 🤔 🤨 😐 🙄 😬 🥺 😭 😱 😡 🥳 🤯 😇 🙃 😉 😌 😏 😔 😪 🤤 😢 😨 🤗 🤭 🫠 "
++ "👍 👎 👏 🙏 💪 👌 ✌️ 🤞 🤟 🤙 👋 🤝 🫶 👈 👉 ✋ 👊 🫰 "
++ "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💖 💗 💓 ✨ 🔥 ⭐ 🌟 💫 🎉 🎊 🎁 🎂 🍰 "
++ "🌸 🌹 🌻 🍀 🌙 ☀️ 🌈 ⛄ 🍚 🍜 🍺 ☕ 🍵 🍓 🍉 🥟 🍔 🍕 "
++ "🐱 🐶 🐰 🐼 🐷 🐸 🐵 🦊 🚗 ✈️ 🚲 🏠 📷 🎵 🎸 ⚽ 🏀 💰 ⏰ 📱 💻 ✅ ❌ ❓ ❗ 💡 📌").split(" ");
+var savedRange = null;
+function saveRange(){
+  var sel = window.getSelection();
+  if(sel && sel.rangeCount){
+    var r = sel.getRangeAt(0);
+    if($("msgInput").contains(r.commonAncestorContainer)) savedRange = r.cloneRange();
+  }
+}
+document.addEventListener("selectionchange", saveRange);
 (function(){
   var panel = $("emojiPanel");
   EMOJIS.forEach(function(e){
     var b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.addEventListener("mousedown", function(ev){ ev.preventDefault(); }); // 不搶焦點
     b.onclick = function(){ insertEmoji(e); };
     panel.appendChild(b);
   });
 })();
+function closeEmojiPanel(){
+  $("emojiPanel").classList.add("hidden");
+  $("emojiBtn").classList.remove("on");
+  document.body.classList.remove("emoji-open");
+}
+$("emojiBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 $("emojiBtn").onclick = function(){
   var p = $("emojiPanel"), open = p.classList.contains("hidden");
-  p.classList.toggle("hidden", !open);
-  $("emojiBtn").classList.toggle("on", open);
-};
-function insertEmoji(e){
-  var input = $("msgInput"); input.focus();
-  // 插到光標處；execCommand insertText 走瀏覽器編輯管線，不弄壞 contenteditable/中文輸入
-  if(!document.execCommand("insertText", false, e)){
-    input.innerText += e;
+  if(open){
+    saveRange();
+    p.classList.remove("hidden");
+    $("emojiBtn").classList.add("on");
+    document.body.classList.add("emoji-open");
+    $("msgInput").blur(); // 收鍵盤，面板佔底部，之後點選不再竄
+  }else{
+    closeEmojiPanel();
+    $("msgInput").focus(); // 關面板回打字，鍵盤彈回
   }
+};
+// 用戶主動點輸入框打字時收起面板，避免鍵盤蓋住面板
+$("msgInput").addEventListener("focus", function(){
+  if(!$("emojiPanel").classList.contains("hidden")) closeEmojiPanel();
+});
+function insertEmoji(e){
+  var input = $("msgInput");
+  var node = document.createTextNode(e);
+  if(savedRange && input.contains(savedRange.commonAncestorContainer)){
+    savedRange.deleteContents();
+    savedRange.insertNode(node);
+    savedRange.setStartAfter(node);
+    savedRange.collapse(true);
+  }else{
+    input.appendChild(node);
+    savedRange = document.createRange();
+    savedRange.setStartAfter(node);
+    savedRange.collapse(true);
+  }
+  input.dispatchEvent(new Event("input", {bubbles:true}));
+  // 不 focus、不滾動：面板和鍵盤狀態保持原樣，方便連點
 }
 $("sendBtn").onclick = sendMsg;
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
