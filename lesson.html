@@ -460,12 +460,12 @@ roomLine:$("roomLine"),roomLinkText:$("roomLinkText"),roomCodeText:$("roomCodeTe
 callRow:$("callRow"),layoutBtn:$("layoutBtn"),swapBtn:$("swapBtn"),shareBtn:$("shareBtn"),muteBtn:$("muteBtn"),camBtn:$("camBtn"),hangBtn:$("hangBtn"),
 musicMode:$("musicMode"),colorFix:$("colorFix"),stage:$("stage"),camSel:$("camSel"),micSel:$("micSel"),qualSel:$("qualSel"),refreshDevicesBtn:$("refreshDevicesBtn"),langBtn:$("langBtn"),langSwitch:$("langSwitch"),quality:$("quality"),qTitle:$("qTitle"),qBody:$("qBody"),fsRemoteBtn:$("fsRemoteBtn"),fsLocalBtn:$("fsLocalBtn"),annoBtn:$("annoBtn"),annoClearBtn:$("annoClearBtn"),annoCanvas:$("annoCanvas")};
 var peer=null,call=null,localStream=null,devNoteKey=null,roomId=null,isHost=false,muted=false,camOff=false,state="idle",splitView=false,swapped=false,shareSplit=false;
-var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var SHARE_BITRATE=6000000;
+var sharing=false,screenStream=null,screenTrack=null,screenAudioTrack=null;var SHARE_BITRATE=8000000;
 var mixCtx=null,mixDest=null,mixMicSrc=null,mixScreenSrc=null,mixTrack=null,mixMicTrack=null;
 var mixSink=null,mixAnalyser=null,pendingMixCtx=null,mixMaster=null,mixMicAnalyser=null,mixMicGain=null,mixScreenGain=null;
 var senderRefs={audio:null,video:null};
 var placeholderTracks={audio:null,video:null},placeholderCtx=null,placeholderCanvas=null;
-var QUALITY={"720":{w:1280,h:720,bitrate:2500000},"1080":{w:1920,h:1080,bitrate:6000000},"4k":{w:3840,h:2160,bitrate:12000000}};
+var QUALITY={"720":{w:1280,h:720,bitrate:4000000},"1080":{w:1920,h:1080,bitrate:8000000},"4k":{w:3840,h:2160,bitrate:16000000}};
 var quality="1080";
 var prefs={};try{prefs=JSON.parse(localStorage.getItem("yuanstudio-lesson-prefs")||"{}")}catch(e){prefs={}}
 if(QUALITY[prefs.quality])quality=prefs.quality;
