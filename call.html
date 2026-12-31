@@ -63,6 +63,12 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
 .cbtn.off{background:#c0392b}
 .note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7}
 .hidden{display:none!important}
+.msg .sender{display:block;font-size:11.5px;color:var(--gold2);margin-bottom:2px}
+.msg .retry{cursor:pointer;text-decoration:underline}
+.checkRow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(200,164,93,.14);cursor:pointer;font-size:15px}
+.checkRow:last-child{border-bottom:0}
+.checkRow input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -94,6 +100,16 @@ body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margi
   <div class="card">
     <b>聯繫人</b>
     <div id="friendList"><p class="note">還沒有好友，在下面加一個</p></div>
+  </div>
+  <div class="card">
+    <b>群聊</b>
+    <div id="groupList"><p class="note">還沒有群，在下面建一個</p></div>
+  </div>
+  <div class="card">
+    <b>建群</b>
+    <input id="groupName" placeholder="群名">
+    <div id="groupFriendPick"><p class="note">先加好友，才能拉人建群</p></div>
+    <button id="createGroupBtn" class="primary">建群</button>
   </div>
   <div class="card">
     <b>加好友</b>
@@ -137,7 +153,7 @@ var API_BASE = new URLSearchParams(location.search).get("api")
 var $ = function(id){return document.getElementById(id)};
 var token = localStorage.getItem("call_token") || "";
 var me = JSON.parse(localStorage.getItem("call_me") || "null");
-var friends = [], chatPeer = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, renderedFiles = {}, fileNotified = {};
+var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 
 function api(path, opts){
   opts = opts || {};
@@ -188,12 +204,13 @@ function enterHome(){
   $("authCard").classList.add("hidden"); $("homeCard").classList.remove("hidden");
   $("myName").textContent = me.display_name;
   $("myId").textContent = "我的用戶名：" + me.username + "（告訴朋友這個加你）";
-  loadFriends(); connectWs(); reportFcmToken();
   // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
   var q = new URLSearchParams(location.search);
   if(q.get("incoming")) showIncoming({id:+q.get("incoming"), display_name:q.get("name")||"好友"}, q.get("kind")||"video");
-  // 點消息推送進來：?chat=對方id&name=名字，登入後直達對話框
-  if(q.get("chat")) pendingChat = {id:+q.get("chat"), display_name:q.get("name")||"好友"};
+  // 點消息推送進來：?chat=對方id&name=名字 / ?group=群id&name=群名，登入後直達對話框
+  if(q.get("group")) pendingGroup = {id:+q.get("group"), name:q.get("name")||"群聊"};
+  else if(q.get("chat")) pendingChat = {id:+q.get("chat"), display_name:q.get("name")||"好友"};
+  loadFriends(); loadGroups(); connectWs(); reportFcmToken();
 }
 
 // ---------- 好友 ----------
@@ -213,6 +230,7 @@ function loadFriends(){
       div.querySelector('[data-act="video"]').onclick = function(){ startCall(f, "video"); };
       $("friendList").appendChild(div);
     });
+    renderGroupFriendPick();
     if(pendingChat){
       var pf = friends.filter(function(x){ return x.id === pendingChat.id; })[0] || pendingChat;
       pendingChat = null; openChat(pf);
@@ -238,17 +256,91 @@ $("addBtn").onclick = function(){
     .catch(function(e){ alert(e.message); });
 };
 
+// ---------- 群聊 ----------
+function renderGroupFriendPick(){
+  var checked = {};
+  $("groupFriendPick").querySelectorAll("input[type=checkbox]:checked").forEach(function(c){ checked[c.value] = true; });
+  $("groupFriendPick").innerHTML = friends.length ? "" : '<p class="note">先加好友，才能拉人建群</p>';
+  friends.forEach(function(f){
+    var label = document.createElement("label"); label.className = "checkRow";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = f.id;
+    if(checked[String(f.id)]) cb.checked = true;
+    var span = document.createElement("span");
+    span.textContent = f.display_name + "（@" + f.username + "）";
+    label.appendChild(cb); label.appendChild(span);
+    $("groupFriendPick").appendChild(label);
+  });
+}
+function loadGroups(){
+  return api("/api/groups").then(function(d){
+    groups = d.groups || [];
+    $("groupList").innerHTML = groups.length ? "" : '<p class="note">還沒有群，在下面建一個</p>';
+    groups.forEach(function(g){
+      var members = g.members || [];
+      var div = document.createElement("div"); div.className = "friend";
+      div.innerHTML = '<div class="avatar">👥</div>' +
+        '<div class="nm"><b>' + esc(g.name) + (unread["g" + g.id] ? '<span class="badge">' + unread["g" + g.id] + '</span>' : '') + '</b><span>' + members.length + ' 人</span></div>' +
+        '<button class="iconbtn" title="進群聊天"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>';
+      div.querySelector("button").onclick = function(){ openGroup(g); };
+      div.querySelector(".nm").onclick = function(){ openGroup(g); };
+      $("groupList").appendChild(div);
+    });
+    if(pendingGroup){
+      var pg = groups.filter(function(x){ return String(x.id) === String(pendingGroup.id); })[0] || pendingGroup;
+      pendingGroup = null; openGroup(pg);
+    }
+    return groups;
+  }).catch(function(e){
+    // 群接口未就緒/暫時失敗不擋單聊；已有列表時保留原樣
+    if(!groups.length) $("groupList").innerHTML = '<p class="note">群聊載入失敗，稍後再試</p>';
+    return groups;
+  });
+}
+$("createGroupBtn").onclick = function(){
+  var name = $("groupName").value.trim();
+  var memberIds = [];
+  $("groupFriendPick").querySelectorAll("input[type=checkbox]:checked").forEach(function(c){ memberIds.push(+c.value); });
+  if(!name){ alert("先填群名"); return; }
+  if(!memberIds.length){ alert("至少勾選一位好友"); return; }
+  var btn = $("createGroupBtn"); btn.disabled = true; btn.textContent = "建群中…";
+  api("/api/groups", {method:"POST", body:{name:name, member_ids:memberIds}})
+    .then(function(d){
+      $("groupName").value = "";
+      $("groupFriendPick").querySelectorAll("input[type=checkbox]:checked").forEach(function(c){ c.checked = false; });
+      return loadGroups().then(function(){
+        var g = groups.filter(function(x){ return String(x.id) === String(d.group.id); })[0] || d.group;
+        openGroup(g);
+      });
+    })
+    .catch(function(e){ alert("建群失敗：" + e.message); })
+    .then(function(){ btn.disabled = false; btn.textContent = "建群"; });
+};
+
 // ---------- 聊天 ----------
 function openChat(f){
-  chatPeer = f; delete unread[f.id]; $("homeCard").classList.add("hidden");
+  chatPeer = f; chatGroup = null; delete unread[f.id]; $("homeCard").classList.add("hidden");
   document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
-  fitChat(); renderedFiles = {};
+  $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden");
+  fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
+    if(!chatPeer || chatPeer.id !== f.id) return;
     $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id); });
   }).catch(function(e){ alert(e.message); });
 }
-$("chatBack").onclick = function(){ chatPeer=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); };
+function openGroup(g){
+  chatGroup = g; chatPeer = null; delete unread["g" + g.id]; $("homeCard").classList.add("hidden");
+  document.body.classList.add("chatting");
+  $("chatBox").style.display = "flex"; $("chatWho").textContent = g.name;
+  $("chatVoice").classList.add("hidden"); $("chatVideo").classList.add("hidden"); // 群通話不做
+  fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
+  api("/api/group-messages?group=" + encodeURIComponent(g.id)).then(function(d){
+    if(!chatGroup || String(chatGroup.id) !== String(g.id)) return;
+    $("msgs").innerHTML = "";
+    (d.messages || []).forEach(function(m){ addMsg(m.text, m.from_id===me.id, m.from_name); });
+  }).catch(function(e){ alert(e.message); });
+}
+$("chatBack").onclick = function(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); loadGroups(); };
 // 鍵盤彈出時 WebView 可視區變矮：把聊天框高度貼到 visualViewport，輸入欄始終在鍵盤上方
 function fitChat(){
   if(!document.body.classList.contains("chatting")) return;
@@ -265,27 +357,73 @@ if(window.visualViewport){
 }
 window.addEventListener("resize", fitChat);
 $("msgInput").addEventListener("focus", function(){ setTimeout(fitChat, 300); });
-function addMsg(text, mine){
+function clearMsgContent(d){
+  Array.prototype.slice.call(d.childNodes).forEach(function(n){
+    if(!(n.nodeType === 1 && n.className === "sender")) d.removeChild(n);
+  });
+}
+function renderFileUrl(d, m, url){
+  clearMsgContent(d);
+  if(m[1] === "圖片"){
+    var img = document.createElement("img"); img.src = url; img.alt = "圖片";
+    img.onclick = function(){ window.open(url, "_blank"); };
+    d.appendChild(img);
+  } else {
+    var a = document.createElement("a"); a.className = "file"; a.href = url;
+    a.download = m[3] || "檔案"; a.textContent = "📎 " + (m[3] || "檔案") + (m[4] ? "（" + fmtSize(+m[4]) + "）" : "");
+    d.appendChild(a);
+  }
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function renderAttachment(d, m){
+  var fid = m[2], attId = fid.slice(4); // att:<附件id>，緩存鍵 call_file_att:<id>
+  var load = function(){
+    var url = null;
+    try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
+    if(url){ renderFileUrl(d, m, url); return; }
+    clearMsgContent(d);
+    var ph = document.createElement("span");
+    ph.textContent = m[1] === "圖片" ? "🖼 圖片載入中…" : "📎 " + (m[3] || "檔案") + " 載入中…";
+    d.appendChild(ph);
+    api("/api/attachments/" + encodeURIComponent(attId)).then(function(att){
+      var mime = att.mime || (m[1] === "圖片" ? "image/jpeg" : "application/octet-stream");
+      var dataUrl = "data:" + mime + ";base64," + (att.data || "");
+      cacheFile(fid, dataUrl);
+      renderFileUrl(d, m, dataUrl);
+    }).catch(function(){
+      clearMsgContent(d);
+      var r = document.createElement("span"); r.className = "retry";
+      r.textContent = m[1] === "圖片" ? "圖片載入失敗，點按重試" : "檔案載入失敗，點按重試";
+      r.onclick = load;
+      d.appendChild(r);
+    });
+  };
+  load();
+}
+function addMsg(text, mine, senderName){
   var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them");
+  if(senderName && !mine){
+    var s = document.createElement("span"); s.className = "sender"; s.textContent = senderName;
+    d.appendChild(s);
+  }
   var m = /^\[(圖片|檔案)\]([^|]+)(?:\|([^|]*)\|(\d+))?$/.exec(text || "");
   if(m){
     var fid = m[2];
     if(renderedFiles[fid]) return; // 傳輸完成時已顯示，記錄消息不重複
     renderedFiles[fid] = true;
-    var url = null;
-    try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
-    if(url && m[1] === "圖片"){
-      var img = document.createElement("img"); img.src = url; img.alt = "圖片";
-      img.onclick = function(){ window.open(url, "_blank"); };
-      d.appendChild(img);
-    } else if(url){
-      var a = document.createElement("a"); a.className = "file"; a.href = url;
-      a.download = m[3] || "檔案"; a.textContent = "📎 " + (m[3] || "檔案") + (m[4] ? "（" + fmtSize(+m[4]) + "）" : "");
-      d.appendChild(a);
+    if(fid.indexOf("att:") === 0){
+      renderAttachment(d, m);
     } else {
-      d.textContent = m[1] === "圖片" ? "🖼 圖片（未保存在這台設備）" : "📎 " + (m[3] || "檔案") + "（未保存在這台設備）";
+      var url = null;
+      try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
+      if(url) renderFileUrl(d, m, url);
+      else {
+        var ph = document.createElement("span");
+        ph.textContent = m[1] === "圖片" ? "🖼 圖片（未保存在這台設備）" : "📎 " + (m[3] || "檔案") + "（未保存在這台設備）";
+        d.appendChild(ph);
+      }
     }
-  } else d.textContent = text;
+  } else d.appendChild(document.createTextNode(text || ""));
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
 }
 function fmtSize(n){ return n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(1) + " MB"; }
@@ -304,10 +442,12 @@ function ding(){
   }catch(e){}
 }
 function sendMsg(){
-  var t = $("msgInput").value.trim(); if(!t || !chatPeer) return;
+  var t = $("msgInput").value.trim(); if(!t || (!chatPeer && !chatGroup)) return;
   $("msgInput").value = ""; addMsg(t, true);
-  api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}})
-    .catch(function(e){
+  var req = chatGroup
+    ? api("/api/group-messages", {method:"POST", body:{group:chatGroup.id, text:t}})
+    : api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}});
+  req.catch(function(e){
       alert("發送失敗：" + e.message);
       if(!$("msgInput").value) $("msgInput").value = t; // 失敗把字放回去，不丟
     });
@@ -322,10 +462,10 @@ $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); 
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
 
 // ---------- 發圖片/檔案 ----------
-// 後端消息 text 上限 2000 字，塞不下圖片；改走信令通道分片直傳（雙方在線時），
-// 傳完再發一條 [圖片]id / [檔案]id|檔名|大小 的記錄消息（推送預覽也乾淨），
-// 檔案本體緩存在各自設備 localStorage。對方不在線時明確提示、傳不了。
-var MAX_FILE = 2 * 1024 * 1024, CHUNK = 24000, incomingFiles = {};
+// 離線附件：本體 POST /api/attachments（單聊帶 to、群聊帶 group），
+// 成功後發記錄消息 [圖片]att:<id> / [檔案]att:<id>|檔名|大小，對方不在線也能收。
+// 本地緩存 call_file_att:<id> 免重拉。舊版在線分片信令（file_meta 等）只保留接收兼容，見 onFileSignal。
+var MAX_FILE = 2 * 1024 * 1024, incomingFiles = {}, uploading = false;
 function cacheFile(fid, dataUrl){
   try{ localStorage.setItem("call_file_" + fid, dataUrl); }
   catch(e){ // 空間滿：清掉舊的再試一次
@@ -338,38 +478,41 @@ $("attachBtn").addEventListener("mousedown", function(e){ e.preventDefault(); })
 $("attachBtn").onclick = function(){ $("fileInput").click(); };
 $("fileInput").onchange = function(){
   var f = $("fileInput").files[0]; $("fileInput").value = "";
-  if(!f || !chatPeer) return;
+  if(!f || (!chatPeer && !chatGroup)) return;
+  if(uploading){ alert("上一份還在上傳，等它傳完再發"); return; }
   if(f.size > MAX_FILE){ alert("檔案太大（" + fmtSize(f.size) + "），上限 2 MB"); return; }
   var isImg = /^image\//.test(f.type);
+  var peer = chatPeer, group = chatGroup;
+  uploading = true; $("attachBtn").disabled = true;
+  var failRead = function(msg){ uploading = false; $("attachBtn").disabled = false; alert(msg); };
   var done = function(dataUrl, name, mime){
     var b64 = dataUrl.split(",")[1] || "";
-    var fid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    var chunks = Math.ceil(b64.length / CHUNK);
-    var peer = chatPeer;
-    signal(peer.id, {kind:"file_meta", file_id:fid, name:name, mime:mime,
-                     size:Math.round(b64.length * 3 / 4), chunks:chunks, image:isImg})
+    var size = Math.round(b64.length * 3 / 4);
+    var up = document.createElement("div"); up.className = "msg me"; up.textContent = "上傳中…";
+    $("msgs").appendChild(up); $("msgs").scrollTop = $("msgs").scrollHeight;
+    var body = {name:name, mime:mime, size:size, data:b64};
+    if(group) body.group = group.id; else body.to = peer.id;
+    api("/api/attachments", {method:"POST", body:body})
     .then(function(r){
-      if(!r.delivered){ alert("對方不在線，圖片/檔案要對方在線才能傳。文字消息不受影響。"); return; }
-      cacheFile(fid, dataUrl);
-      renderedFiles[fid] = false; // 讓記錄消息回顯時能渲染（addMsg 會置 true）
-      var jobs = [];
-      for(var i = 0; i < chunks; i++) jobs.push(i);
-      var sendBatch = function(){
-        if(!jobs.length)
-          return signal(peer.id, {kind:"file_end", file_id:fid}).then(function(){
-            return api("/api/messages", {method:"POST", body:{to:peer.id,
-              text: isImg ? "[圖片]" + fid : "[檔案]" + fid + "|" + name + "|" + Math.round(b64.length * 3 / 4)}});
-          }).then(function(){
-            if(chatPeer && chatPeer.id === peer.id)
-              addMsg(isImg ? "[圖片]" + fid : "[檔案]" + fid + "|" + name + "|" + Math.round(b64.length * 3 / 4), true);
-          });
-        return Promise.all(jobs.splice(0, 6).map(function(i){
-          return signal(peer.id, {kind:"file_chunk", file_id:fid, i:i,
-                                  data:b64.substr(i * CHUNK, CHUNK)});
-        })).then(sendBatch);
-      };
-      return sendBatch();
-    }).catch(function(e){ alert("發送失敗：" + e.message); });
+      var fid = "att:" + r.id;
+      cacheFile(fid, dataUrl); // 本地即時顯示，不用再拉
+      var text = isImg ? "[圖片]" + fid
+                       : "[檔案]" + fid + "|" + name.replace(/\|/g, "_") + "|" + size;
+      var req = group
+        ? api("/api/group-messages", {method:"POST", body:{group:group.id, text:text}})
+        : api("/api/messages", {method:"POST", body:{to:peer.id, text:text}});
+      return req.then(function(){
+        var stillHere = group
+          ? (chatGroup && String(chatGroup.id) === String(group.id))
+          : (chatPeer && chatPeer.id === peer.id);
+        if(stillHere) addMsg(text, true);
+      });
+    })
+    .catch(function(e){ alert("發送失敗：" + e.message + "（可重新選檔重發）"); })
+    .then(function(){
+      uploading = false; $("attachBtn").disabled = false;
+      if(up.parentNode) up.parentNode.removeChild(up);
+    });
   };
   if(isImg){
     // 壓縮：長邊 ≤1280、JPEG 0.82
@@ -382,12 +525,12 @@ $("fileInput").onchange = function(){
       URL.revokeObjectURL(url);
       done(c.toDataURL("image/jpeg", .82), f.name.replace(/\.[^.]*$/, "") + ".jpg", "image/jpeg");
     };
-    img.onerror = function(){ alert("這張圖片讀不了"); };
+    img.onerror = function(){ failRead("這張圖片讀不了"); };
     img.src = url;
   } else {
     var rd = new FileReader();
     rd.onload = function(){ done(rd.result, f.name, f.type || "application/octet-stream"); };
-    rd.onerror = function(){ alert("檔案讀不了"); };
+    rd.onerror = function(){ failRead("檔案讀不了"); };
     rd.readAsDataURL(f);
   }
 };
@@ -424,6 +567,10 @@ function connectWs(){
       if(fm && fileNotified[fm[1]]){ delete fileNotified[fm[1]]; return; } // 檔案到達時已提醒過
       if(chatPeer && chatPeer.id === m.from_id) addMsg(m.text, false);
       else { unread[m.from_id] = (unread[m.from_id] || 0) + 1; ding(); loadFriends(); }
+    } else if(m.type === "group_message"){
+      if(me && m.from_id === me.id) return; // 自己發的已本地顯示
+      if(chatGroup && String(chatGroup.id) === String(m.group_id)) addMsg(m.text, false, m.from_name);
+      else { unread["g" + m.group_id] = (unread["g" + m.group_id] || 0) + 1; ding(); loadGroups(); }
     } else if(m.type === "friend_request" || m.type === "friend_accepted"){ loadFriends(); }
     else if(m.type === "signal"){
       if(m.signal && /^file_/.test(m.signal.kind || "")) onFileSignal(m.from, m.signal);
