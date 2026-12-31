@@ -167,11 +167,12 @@ function api(path, opts){
 }
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 // 頭像（測試期按 username 映射；正式版再做上傳）
-var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg"};
+var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg", "asagiri": "assets/entrance-miu.svg", "asagirimiu": "assets/entrance-miu.svg", "朝雾澪羽": "assets/entrance-miu.svg"};
 function avatarUrl(p){
   if(!p) return "";
   if(p.username && AVATARS[p.username]) return AVATARS[p.username];
-  if(p.display_name === "韓藝琳") return AVATARS.yerin_call; // 來電跳轉只帶名字時
+  if(p.display_name === "韓藝琳") return AVATARS.yerin_call;
+  if(p.display_name === "朝雾澪羽") return AVATARS.asagiri; // 來電跳轉只帶名字時
   return "";
 }
 function avatarHtml(p){
