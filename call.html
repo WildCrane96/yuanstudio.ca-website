@@ -24,12 +24,19 @@ button.small{padding:7px 14px;min-height:38px;font-size:13.5px}
 .iconbtn{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .iconbtn svg{width:20px;height:20px;fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #chatBox{display:none;flex-direction:column;height:62dvh}
+/* 聊天時全屏貼住可視區（鍵盤彈出由 JS 按 visualViewport 縮高），輸入欄不被鍵盤擋 */
+body.chatting h1,body.chatting .sub{display:none}
+body.chatting main{padding:0}
+body.chatting #chatBox{position:fixed;top:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:40;border-radius:0;border-left:0;border-right:0;height:100dvh}
 #chatHead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-#msgs{flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.55;word-break:break-word}
 .msg.me{align-self:flex-end;background:rgba(200,164,93,.28);border-bottom-right-radius:5px}
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
-#sendRow{display:flex;gap:8px}#sendRow input{flex:1;margin:0}
+/* 右邊留空避開 app 右下角 ☎ 懸浮鈕，免得壓住發送按鈕 */
+#sendRow{display:flex;gap:8px;padding-right:54px;padding-bottom:env(safe-area-inset-bottom)}
+#sendRow input{flex:1;min-width:0;margin:0}
+#sendBtn{flex:none}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908}
 #localVideo{position:absolute;right:14px;bottom:110px;width:28%;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--gold);transform:scaleX(-1);background:#000}
@@ -91,7 +98,7 @@ button.small{padding:7px 14px;min-height:38px;font-size:13.5px}
     <button class="iconbtn" id="chatVideo" title="視頻通話"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
   </div>
   <div id="msgs"></div>
-  <div id="sendRow"><input id="msgInput" placeholder="寫消息…"><button id="sendBtn">發送</button></div>
+  <div id="sendRow"><input id="msgInput" type="text" placeholder="寫消息…" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button id="sendBtn" type="button">發送</button></div>
 </div>
 </main>
 
@@ -197,12 +204,30 @@ $("addBtn").onclick = function(){
 // ---------- 聊天 ----------
 function openChat(f){
   chatPeer = f; $("homeCard").classList.add("hidden");
+  document.body.classList.add("chatting");
   $("chatBox").style.display = "flex"; $("chatWho").textContent = f.display_name;
+  fitChat();
   api("/api/messages?peer=" + f.id).then(function(d){
     $("msgs").innerHTML = ""; d.messages.forEach(function(m){ addMsg(m.text, m.from_id===me.id); });
   }).catch(function(e){ alert(e.message); });
 }
-$("chatBack").onclick = function(){ chatPeer=null; $("chatBox").style.display="none"; $("homeCard").classList.remove("hidden"); loadFriends(); };
+$("chatBack").onclick = function(){ chatPeer=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; $("homeCard").classList.remove("hidden"); loadFriends(); };
+// 鍵盤彈出時 WebView 可視區變矮：把聊天框高度貼到 visualViewport，輸入欄始終在鍵盤上方
+function fitChat(){
+  if(!document.body.classList.contains("chatting")) return;
+  var vv = window.visualViewport;
+  if(vv){
+    $("chatBox").style.height = vv.height + "px";
+    $("chatBox").style.transform = "translateY(" + vv.offsetTop + "px)";
+  }
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", fitChat);
+  window.visualViewport.addEventListener("scroll", fitChat);
+}
+window.addEventListener("resize", fitChat);
+$("msgInput").addEventListener("focus", function(){ setTimeout(fitChat, 300); });
 function addMsg(text, mine){
   var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them"); d.textContent = text;
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
@@ -210,10 +235,18 @@ function addMsg(text, mine){
 function sendMsg(){
   var t = $("msgInput").value.trim(); if(!t || !chatPeer) return;
   $("msgInput").value = ""; addMsg(t, true);
-  api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}}).catch(function(e){ alert(e.message); });
+  api("/api/messages", {method:"POST", body:{to:chatPeer.id, text:t}})
+    .catch(function(e){
+      alert("發送失敗：" + e.message);
+      if(!$("msgInput").value) $("msgInput").value = t; // 失敗把字放回去，不丟
+    });
 }
+// 點發送不搶走輸入框焦點，鍵盤不收起
+$("sendBtn").addEventListener("mousedown", function(e){ e.preventDefault(); });
 $("sendBtn").onclick = sendMsg;
-$("msgInput").addEventListener("keydown", function(e){ if(e.key==="Enter") sendMsg(); });
+$("msgInput").addEventListener("keydown", function(e){
+  if(e.key==="Enter" && !e.isComposing && e.keyCode!==229) sendMsg(); // 中文組字選詞的 Enter 不誤發
+});
 $("chatVoice").onclick = function(){ if(chatPeer) startCall(chatPeer, "voice"); };
 $("chatVideo").onclick = function(){ if(chatPeer) startCall(chatPeer, "video"); };
 
