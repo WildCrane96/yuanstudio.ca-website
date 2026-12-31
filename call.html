@@ -43,6 +43,10 @@ body.ny .avatar::after,body.ny #callAvatar .big::after{content:"";position:absol
 @keyframes pageIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes pageBack{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 .avatar{transition:transform .15s ease}.avatar:active,.friend:active .avatar{transform:scale(.93)}
+.backArrow{flex:none;width:44px;height:44px;margin:-6px 0 -6px -10px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.backArrow svg{width:23px;height:23px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.backArrow:active svg{stroke:var(--gold)}
+.setHead .backArrow{width:44px;padding:0}
 .nySwitch{flex:none;width:44px;height:25px;border-radius:999px;border:1px solid rgba(200,164,93,.5);background:transparent;position:relative;padding:0}
 .nySwitch i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#8a7a5c;transition:.2s}
 .nySwitch.on i{left:21px;background:var(--gold2)}
@@ -303,7 +307,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <!-- 日常 -->
 <div id="momentsCard" class="hidden">
   <div class="card" style="border-top:0;padding-top:4px">
-    <div class="setHead"><button class="setBack" id="momentsBack" data-i18n="back">‹ 返回</button><b data-i18n="moments">日常</b><button class="small" id="composeToggle" data-i18n="postMoment" style="flex:none">發日常</button></div>
+    <div class="setHead"><button class="setBack backArrow" id="momentsBack" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b data-i18n="moments">日常</b><button class="small" id="composeToggle" data-i18n="postMoment" style="flex:none">發日常</button></div>
     <div id="composeBox" class="hidden">
       <div id="composeInput" contenteditable="true" data-ph="寫點什麼…" lang="zh-Hant"></div>
       <div id="composePreview" class="hidden"><img id="composeImg" alt=""><button type="button" id="composeImgDel" title="×">×</button></div>
@@ -323,7 +327,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <!-- 設定 -->
 <div id="settingsCard" class="hidden">
   <div class="card">
-    <div class="setHead"><button class="setBack" id="settingsBack" data-i18n="back">‹ 返回</button><b data-i18n="settings">設定</b></div>
+    <div class="setHead"><button class="setBack backArrow" id="settingsBack" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b data-i18n="settings">設定</b></div>
     <div class="setRow" id="renameBtn"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span style="flex:1" data-i18n="rename">改名字</span><span class="chev">›</span></div>
     <div class="setRow" id="passwordBtn"><span class="setIco"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg></span><span style="flex:1" data-i18n="changePw">改密碼</span><span class="chev">›</span></div>
     <div class="setRow" id="langRow"><span class="setIco"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></span><span style="flex:1" data-i18n="language">語言</span></div>
@@ -343,7 +347,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <!-- 聊天 -->
 <div id="chatBox" class="card">
   <div id="chatHead">
-    <button class="small" id="chatBack" data-i18n="back">‹ 返回</button>
+    <button class="backArrow" id="chatBack" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="avatar hidden" id="chatAvatar" data-i18n-title="changeGroupAvatar" title="點我換群頭像"></div><b id="chatWho" style="flex:1"></b><input type="file" id="groupAvatarInput" accept="image/*" class="hidden">
     <button class="small hidden" id="groupAdd" data-i18n="joinBtn">＋加入</button>
     <button class="iconbtn" id="chatVoice" data-i18n-title="voiceCall" title="語音通話"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
@@ -397,7 +401,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-17";
+var PAGE_VERSION = "v2027.01.01-18";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -900,7 +904,7 @@ function openChat(f){ clearQuote(); hideMsgMenu();
   history.pushState({chat:1},"");
   chatPeer = f; chatGroup = null; delete unread[f.id]; leaveHome();
   document.body.classList.add("chatting");
-  $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = f.display_name; $("chatWho").style.cursor = ""; $("chatAvatar").classList.add("hidden");
+  $("chatBox").style.display = "flex"; animateIn($("chatBox")); $("chatWho").textContent = f.display_name; $("chatWho").style.cursor = ""; $("chatAvatar").classList.remove("hidden"); $("chatAvatar").style.cursor = ""; $("chatAvatar").title = ""; $("chatAvatar").innerHTML = avatarHtml(f);
   $("chatVoice").classList.remove("hidden"); $("chatVideo").classList.remove("hidden"); $("groupAdd").classList.add("hidden");
   fitChat(); renderedFiles = {}; $("msgs").innerHTML = "";
   api("/api/messages?peer=" + f.id).then(function(d){
