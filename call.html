@@ -737,13 +737,14 @@ function getIce(){
 }
 function getMedia(kind){
   return navigator.mediaDevices.getUserMedia({
-    audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1},
+    audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, sampleRate:{ideal:48000}, sampleSize:16},
     video: kind === "video" ? {width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}, facingMode:"user"} : false
   });
 }
 function preferAudioQuality(sdp){
-  // Opus：最高碼率 64kbps、開 FEC 抗丟包、不開 DTX（吉他聲不被切）
-  return sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/, "a=fmtp:$1 $2;maxaveragebitrate=64000;stereo=0");
+  // Opus 拉滿（v3.8 用戶強調以通話為主、聲音質量第一）：
+  // 平均碼率上限 128kbps、全頻帶 48kHz、FEC 抗丟包、關 DTX（不切聲音）、單聲道保人聲清晰
+  return sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/, "a=fmtp:$1 $2;maxaveragebitrate=128000;maxplaybackrate=48000;usedtx=0;stereo=0;sprop-stereo=0");
 }
 function setupPc(peer, kind){
   return getIce().then(function(ice){
@@ -775,7 +776,7 @@ function setupPc(peer, kind){
       var p = s.getParameters();
       if(s.track.kind === "audio"){
         p.priority = "high"; p.networkPriority = "high";
-        if(p.encodings && p.encodings[0]) p.encodings[0].maxBitrate = 64000;
+        if(p.encodings && p.encodings[0]) p.encodings[0].maxBitrate = 128000; // 音頻 128kbps 拉滿，視頻自適應只降視頻不擠音頻
         s.setParameters(p).catch(function(){});
       } else if(s.track.kind === "video"){
         p.degradationPreference = "maintain-resolution";
