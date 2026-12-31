@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z94"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230z62"></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title data-i18n="title.tuner">調音器 Tuner – YUAN'S STUDIO</title><link rel="stylesheet" href="../assets/fonts/fonts.css"><link rel="stylesheet" href="../style.css?v=20261230z94"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230z62"></head><body>
 <style>
       .tuner-scope {
         color-scheme: light dark;
@@ -229,7 +229,7 @@ body{background:#0d0d0d}
 .tool-title::after{content:"";display:block;width:72px;height:2px;background:#c9a15a;margin:26px auto 0}
 @media (max-width:760px){.tool-cover{padding:0 5% 84px}.tool-title{padding-top:56px}}
 
-.tool-cover-tuner{background-image:url("../assets/tuner-hero-uhd.svg");background-position:50% 50%}
+.tool-cover-tuner{background-image:url("../assets/tuner-hero-uhd.svg");background-image:image-set(url('../assets/webp/tuner-hero-uhd.webp') type("image/webp"),url('../assets/tuner-hero-uhd.svg'));background-position:50% 50%}
 .tuner-scope{color-scheme:dark;--bg:transparent;--panel:transparent;--panel-2:rgba(255,255,255,.08);--ink:#fff;--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.28);--accent:#c9a15a;--accent-soft:rgba(201,161,90,.16);--good:#8fce6e;--good-soft:rgba(143,206,110,.16);--bad:#e8cf9e;--needle:#e8cf9e;--shadow:none;background:transparent;font-family:var(--font-serif);color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .tuner-scope .wrap{max-width:980px;margin:auto;padding:34px 0 0}
 .tuner-scope .panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
@@ -337,7 +337,7 @@ body{background:#0d0d0d}
 /* 切模式背景固定不震：背景獨立固定層，只文字淡入淡出，版面高度預留不跳 */
 html{scrollbar-gutter:stable}
 .tool-cover-tuner{background-image:none!important}
-.tool-cover-tuner::after{content:"";position:fixed;inset:0;z-index:0;background:url("../assets/tuner-hero-uhd.svg") 50% 50%/cover no-repeat;pointer-events:none}
+.tool-cover-tuner::after{content:"";position:fixed;inset:0;z-index:0;background:url("../assets/tuner-hero-uhd.svg") 50% 50%/cover no-repeat;background-image:image-set(url('../assets/webp/tuner-hero-uhd.webp') type("image/webp"),url('../assets/tuner-hero-uhd.svg'));pointer-events:none}
 .tool-cover-tuner::before{z-index:1}
 .tool-cover-tuner>*{position:relative;z-index:2}
 .tuner-scope .hint{min-height:7.2em}

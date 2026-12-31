@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title data-i18n="title.metronome">節拍器 – YUAN'S STUDIO</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Noto+Serif:wght@400;700;900&amp;family=Noto+Serif+JP:wght@400;700;900&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css?v=20261230z94"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230z62"></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title data-i18n="title.metronome">節拍器 – YUAN'S STUDIO</title><link rel="stylesheet" href="../assets/fonts/fonts.css"><link rel="stylesheet" href="../style.css?v=20261230z94"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230z62"></head><body>
 <style>
       .ys-metro {
         --ys-bg: #f2f2f2;
@@ -314,7 +314,7 @@ body{background:#0d0d0d}
 .tool-title::after{content:"";display:block;width:72px;height:2px;background:#c9a15a;margin:26px auto 0}
 @media (max-width:760px){.tool-cover{padding:0 5% 84px}.tool-title{padding-top:56px}}
 
-.tool-cover-metro{background-image:url("../assets/metronome-hero-uhd.svg");background-position:70% 50%}
+.tool-cover-metro{background-image:url("../assets/metronome-hero-uhd.svg");background-image:image-set(url('../assets/webp/metronome-hero-uhd.webp') type("image/webp"),url('../assets/metronome-hero-uhd.svg'));background-position:70% 50%}
 .ys-metro{--ys-bg:transparent;--ys-card:transparent;--ys-ink:#fff;--ys-muted:rgba(255,255,255,.72);--ys-line:rgba(255,255,255,.3);--ys-accent:#c9a15a;--ys-accent-soft:rgba(201,161,90,.18);--ys-dot:rgba(255,255,255,.32);--ys-btn-bg:#c9a15a;--ys-btn-ink:#171207;background:transparent;font-family:var(--font-serif);color:#fff;padding:34px 0 0;text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .ys-metro-card{max-width:800px;margin:auto;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
 .ys-metro-head{border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:16px;margin-bottom:10px}
@@ -407,7 +407,7 @@ body>footer{flex:none;position:relative;z-index:2;padding:13px 24px;font-size:14
 .tool-title::after{margin:9px auto 0}
 
 .tool-cover-metro{background-image:none!important}
-.tool-cover-metro::after{content:"";position:fixed;inset:0;z-index:0;background:url("../assets/metronome-hero-uhd.svg") 70% 50%/cover no-repeat;pointer-events:none}
+.tool-cover-metro::after{content:"";position:fixed;inset:0;z-index:0;background:url("../assets/metronome-hero-uhd.svg") 70% 50%/cover no-repeat;background-image:image-set(url('../assets/webp/metronome-hero-uhd.webp') type("image/webp"),url('../assets/metronome-hero-uhd.svg'));pointer-events:none}
 .ys-metro{padding:8px 0 0}
 .ys-metro-card{max-width:680px}
 .ys-metro-head{padding-bottom:6px;margin-bottom:2px}

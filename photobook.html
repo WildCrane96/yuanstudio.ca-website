@@ -2,8 +2,8 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z116"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>寫真集 – 朝霧澪羽 × 韓藝琳</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230z62">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff;overflow:hidden}
@@ -15,8 +15,8 @@ body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;
 .bg{position:absolute;inset:0;background-size:cover;transform:scale(1.03);transition:transform 1.5s cubic-bezier(.22,.61,.36,1),filter 1.5s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
 @keyframes bgSettle{from{transform:scale(1.15)}to{transform:scale(1.03)}}
 .cover:hover .bg{transform:scale(1.09)}
-.miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z26');background-position:50% 28%}
-.yerin .bg{background-image:url('assets/entrance-yerin.svg?v=20261230z41');background-position:50% 30%}
+.miu .bg{background-image:url('assets/entrance-miu.svg?v=20261230z26');background-image:image-set(url('assets/webp/entrance-miu.webp') type("image/webp"),url('assets/entrance-miu.svg?v=20261230z26'));background-position:50% 28%}
+.yerin .bg{background-image:url('assets/entrance-yerin.svg?v=20261230z41');background-image:image-set(url('assets/webp/entrance-yerin.webp') type("image/webp"),url('assets/entrance-yerin.svg?v=20261230z41'));background-position:50% 30%}
 .cover+.cover{border-left:1px solid rgba(255,255,255,.55)}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 40%,rgba(0,0,0,.68))}
 .label{position:absolute;left:0;right:0;bottom:7%;text-align:center;transition:transform 1.1s cubic-bezier(.22,.61,.36,1),opacity .8s ease;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}

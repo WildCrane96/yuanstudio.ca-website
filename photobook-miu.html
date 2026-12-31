@@ -2,12 +2,12 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="version" content="20261231z116"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>朝霧澪羽寫真集 – YUAN'S STUDIO</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261230z62">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:"Noto Serif TC","Source Han Serif TC",serif;background:#0b0908;color:#fff}
 .back,.back-home{position:fixed;top:20px;left:22px;z-index:20;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.12em;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;}
-.hero{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:110px 24px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat}
+.hero{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:110px 24px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;background-image:image-set(url('assets/photo/webp/miu-12.webp') type("image/webp"),url('assets/photo/miu-12.svg?v=20261230z33'))}
 .kicker{font-family:"Playfair Display",serif;letter-spacing:.42em;color:#e8c98a;text-transform:uppercase;font-size:.85rem}
 h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;letter-spacing:.22em;margin:.18em 0;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .sub{font-weight:700;letter-spacing:.18em;color:rgba(255,255,255,.9)}
@@ -46,7 +46,7 @@ figcaption{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:900px){.grid{columns:2}}@media(max-width:560px){.grid{columns:1}.lb .nav{width:46px;height:46px}}
 /* 返回動態：只放大＋模糊封面照片層，底下小字只淡出、不跟著縮放/模糊，才不會顫 */
 .hero{position:relative;overflow:hidden;background:#0b0908}
-.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;transform:scale(1.03);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
+.hero::before{content:"";position:absolute;inset:-4% 0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(24,14,6,.28) 78%,rgba(24,14,6,.52)),url('assets/photo/miu-12.svg?v=20261230z33') center 30%/cover no-repeat;background-image:image-set(url('assets/photo/webp/miu-12.webp') type("image/webp"),url('assets/photo/miu-12.svg?v=20261230z33'));transform:scale(1.03);transition:transform .7s cubic-bezier(.22,.61,.36,1),filter .7s cubic-bezier(.22,.61,.36,1);animation:bgSettle 2.4s cubic-bezier(.22,.61,.36,1) backwards;will-change:transform;backface-visibility:hidden}
 @keyframes bgSettle{from{transform:scale(1.15)}to{transform:scale(1.03)}}
 .hero>*{position:relative;z-index:1;transition:opacity .55s ease;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .35s backwards}
 @keyframes rise{from{opacity:0}to{opacity:1}}
@@ -95,34 +95,34 @@ figure img{height:auto}
 <header class="hero"><div class="wordmark">YUAN'S STUDIO</div><p class="kicker">Asagiri Miu</p><h1>朝霧澪羽</h1><p class="sub">寫真集 · 28 張 · 影片集 1 支</p><span class="line"></span><p class="intro">陽光落在側臉上的時候，時間便放輕了腳步。冬夜的燈、海邊的風、窗邊斜斜的一束光，都曾在她眉眼之間停留片刻。她不急著回望，只把目光交給遠方，任髮絲被風吹亂，又被光一一撫平。歲月若有形狀，大概就是這樣——安靜，明亮，帶著一點不肯說出口的溫柔。</p></header>
 <nav class="catbar"><a class="on" href="#photos">寫真集</a><a href="#films">影片集</a><a href="photobook-yerin.html?v=20261231z109">韓藝琳</a></nav>
 <main class="grid" id="photos">
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-01.svg?v=20261230z26" alt="六本木冬夜"><figcaption>六本木冬夜</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-02.svg?v=20261230z26" alt="夕陽笑臉"><figcaption>夕陽笑臉</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-03.svg?v=20261230z26" alt="白色套裝"><figcaption>白色套裝</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-04.svg?v=20261230z26" alt="站立犀利黑西服"><figcaption>站立犀利黑西服</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-05.svg?v=20261230z26" alt="和服实拍质感"><figcaption>和服实拍质感</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-06.svg?v=20261230z26" alt="夕陽側光"><figcaption>夕陽側光</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-07.svg?v=20261230z26" alt="看天空側臉"><figcaption>看天空側臉</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-08.svg?v=20261230z26" alt="靠欄杆夕陽"><figcaption>靠欄杆夕陽</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-09.svg?v=20261230z26" alt="海邊風衣全身"><figcaption>海邊風衣全身</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-10.svg?v=20261230z26" alt="夜台階黑大衣"><figcaption>夜台階黑大衣</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-11.svg?v=20261230z26" alt="陽光閉眼"><figcaption>陽光閉眼</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-12.svg?v=20261230z26" alt="陽光仰拍"><figcaption>陽光仰拍</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-13.svg?v=20261230z26" alt="陽光回眸"><figcaption>陽光回眸</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-14.svg?v=20261230z26" alt="陽光窗邊"><figcaption>陽光窗邊</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-15.svg?v=20261230z26" alt="陽光撫髮"><figcaption>陽光撫髮</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-16.svg?v=20261230z26" alt="陽光抬手"><figcaption>陽光抬手</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-17.svg?v=20261230z26" alt="陽光靠牆"><figcaption>陽光靠牆</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-18.svg?v=20261230z26" alt="陽光大笑"><figcaption>陽光大笑</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-19.svg?v=20261230z26" alt="陽光低頭淺笑"><figcaption>陽光低頭淺笑</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-20.svg?v=20261230z26" alt="陽光遮陽"><figcaption>陽光遮陽</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-21.svg?v=20261230z26" alt="陽光撫髮2"><figcaption>陽光撫髮2</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-22.svg?v=20261230z26" alt="藝琳做澪羽遮陽"><figcaption>藝琳做澪羽遮陽</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-23.svg?v=20261230z26" alt="窗光看書"><figcaption>窗光看書</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-24.svg?v=20261230z26" alt="陽光回眸特寫"><figcaption>陽光回眸特寫</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-25.svg?v=20261230z26" alt="陽光抱膝"><figcaption>陽光抱膝</figcaption></figure>
-<figure><img width="1200" height="900" loading="lazy" src="assets/photo/miu-26.svg?v=20261231z100" alt="窗邊陽光木吉他"><figcaption>窗邊陽光木吉他</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-27.svg?v=20261231z100" alt="咖啡館窗邊逆光"><figcaption>咖啡館窗邊逆光</figcaption></figure>
-<figure><img width="900" height="1200" loading="lazy" src="assets/photo/miu-28.svg?v=20261231z100" alt="海邊清晨白裙迎風"><figcaption>海邊清晨白裙迎風</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-01.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-01.svg?v=20261230z26" alt="六本木冬夜"></picture><figcaption>六本木冬夜</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-02.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-02.svg?v=20261230z26" alt="夕陽笑臉"></picture><figcaption>夕陽笑臉</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-03.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-03.svg?v=20261230z26" alt="白色套裝"></picture><figcaption>白色套裝</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-04.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-04.svg?v=20261230z26" alt="站立犀利黑西服"></picture><figcaption>站立犀利黑西服</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-05.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-05.svg?v=20261230z26" alt="和服实拍质感"></picture><figcaption>和服实拍质感</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-06.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-06.svg?v=20261230z26" alt="夕陽側光"></picture><figcaption>夕陽側光</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-07.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-07.svg?v=20261230z26" alt="看天空側臉"></picture><figcaption>看天空側臉</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-08.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-08.svg?v=20261230z26" alt="靠欄杆夕陽"></picture><figcaption>靠欄杆夕陽</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-09.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-09.svg?v=20261230z26" alt="海邊風衣全身"></picture><figcaption>海邊風衣全身</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-10.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-10.svg?v=20261230z26" alt="夜台階黑大衣"></picture><figcaption>夜台階黑大衣</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-11.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-11.svg?v=20261230z26" alt="陽光閉眼"></picture><figcaption>陽光閉眼</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-12.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-12.svg?v=20261230z26" alt="陽光仰拍"></picture><figcaption>陽光仰拍</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-13.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-13.svg?v=20261230z26" alt="陽光回眸"></picture><figcaption>陽光回眸</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-14.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-14.svg?v=20261230z26" alt="陽光窗邊"></picture><figcaption>陽光窗邊</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-15.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-15.svg?v=20261230z26" alt="陽光撫髮"></picture><figcaption>陽光撫髮</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-16.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-16.svg?v=20261230z26" alt="陽光抬手"></picture><figcaption>陽光抬手</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-17.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-17.svg?v=20261230z26" alt="陽光靠牆"></picture><figcaption>陽光靠牆</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-18.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-18.svg?v=20261230z26" alt="陽光大笑"></picture><figcaption>陽光大笑</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-19.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-19.svg?v=20261230z26" alt="陽光低頭淺笑"></picture><figcaption>陽光低頭淺笑</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-20.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-20.svg?v=20261230z26" alt="陽光遮陽"></picture><figcaption>陽光遮陽</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-21.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-21.svg?v=20261230z26" alt="陽光撫髮2"></picture><figcaption>陽光撫髮2</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-22.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-22.svg?v=20261230z26" alt="藝琳做澪羽遮陽"></picture><figcaption>藝琳做澪羽遮陽</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-23.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-23.svg?v=20261230z26" alt="窗光看書"></picture><figcaption>窗光看書</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-24.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-24.svg?v=20261230z26" alt="陽光回眸特寫"></picture><figcaption>陽光回眸特寫</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-25.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-25.svg?v=20261230z26" alt="陽光抱膝"></picture><figcaption>陽光抱膝</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-26.webp" type="image/webp"><img width="1200" height="900" loading="lazy" src="assets/photo/miu-26.svg?v=20261231z100" alt="窗邊陽光木吉他"></picture><figcaption>窗邊陽光木吉他</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-27.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-27.svg?v=20261231z100" alt="咖啡館窗邊逆光"></picture><figcaption>咖啡館窗邊逆光</figcaption></figure>
+<figure><picture style="display:contents"><source srcset="assets/photo/webp/miu-28.webp" type="image/webp"><img width="900" height="1200" loading="lazy" src="assets/photo/miu-28.svg?v=20261231z100" alt="海邊清晨白裙迎風"></picture><figcaption>海邊清晨白裙迎風</figcaption></figure>
 </main>
 <section class="films" id="films"><h2>影片集</h2><p class="lede">點一下就能看</p><figure class="film"><video id="filmVideo" controls playsinline preload="metadata" poster="assets/film/miu-film-poster.svg?v=20261230z49" src="assets/film/miu-film.mp4?v=20261230z98" aria-label="特寫自拍"></video><figcaption>特寫自拍<span>10 秒</span></figcaption></figure></section>
 <a class="other" href="photobook-yerin.html?v=20261231z109">去看韓藝琳的寫真 →</a><footer>YUAN'S STUDIO · z109</footer>
