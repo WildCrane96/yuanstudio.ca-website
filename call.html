@@ -276,6 +276,8 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 .postText.big{font-size:19px;line-height:1.85;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:14px}
 .postImg{margin-top:16px;border-radius:16px;overflow:hidden;background:var(--panel);min-height:180px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
 .postImg img{width:100%;display:block;cursor:pointer}
+.postSkel{height:180px;border-radius:16px;margin:16px 0;background:linear-gradient(100deg,var(--panel) 40%,rgba(255,255,255,.06) 50%,var(--panel) 60%);background-size:200% 100%;animation:skel 1.2s infinite}
+@keyframes skel{to{background-position:-200% 0}}
 .postActions{display:flex;align-items:center;gap:22px;margin-top:14px}
 .postAct{display:flex;align-items:center;gap:7px;border:0;background:none;padding:4px 2px;min-height:34px;color:var(--muted);font-size:13.5px}
 .postAct svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -564,7 +566,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-44";
+var PAGE_VERSION = "v2027.01.01-45";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -2472,7 +2474,7 @@ function recStopped(){
 })();
 
 // ---------- 日常（好友動態） ----------
-var momentsOpen = false, postsOldestId = 0, composeImgData = null, composeMime = "image/jpeg", composeName = "moment.jpg", composeBusy = false;
+var momentsOpen = false, postsOldestId = 0, composeImgData = null, composeThumbData = null, composeMime = "image/jpeg", composeName = "moment.jpg", composeBusy = false;
 var momentsGuardAt = 0;
 function loadPostsUnread(){
   api("/api/posts/unread").then(function(d){
@@ -2499,44 +2501,83 @@ function closeMoments(){
 }
 $("momentsEntry").onclick = openMoments;
 $("momentsBack").onclick = function(){ history.back(); };
+var POSTS_PAGE = 10, postsLoading = false;
 function loadPosts(reset){
-  var path = "/api/posts?limit=30" + (!reset && postsOldestId ? "&before=" + postsOldestId : "");
+  if(postsLoading) return; postsLoading = true;
+  if(reset){
+    var cached = null;
+    try{ cached = JSON.parse(localStorage.getItem("call_posts_cache") || "null"); }catch(e){}
+    if(cached && cached.length){
+      $("postList").innerHTML = ""; postsOldestId = 0;
+      cached.forEach(function(post){ $("postList").appendChild(renderPost(post)); });
+      postsOldestId = cached[cached.length - 1].id;
+    } else if(!$("postList").children.length){
+      $("postList").innerHTML = '<div class="postSkel"></div><div class="postSkel"></div>';
+    }
+  }
+  var path = "/api/posts?limit=" + POSTS_PAGE + (!reset && postsOldestId ? "&before=" + postsOldestId : "");
   api(path).then(function(d){
     var posts = d.posts || [];
-    if(reset){ $("postList").innerHTML = ""; postsOldestId = 0; }
+    if(reset){ $("postList").innerHTML = ""; postsOldestId = 0;
+      try{ localStorage.setItem("call_posts_cache", JSON.stringify(posts)); }catch(e){}
+    }
     if(!posts.length && reset){
       $("postList").innerHTML = '<div id="momentsEmpty"><div class="big">' + esc(t("momentsEmpty")) + '</div><p>' + esc(t("momentsEmptySub")) + '</p></div>';
     }
     posts.forEach(function(post){ $("postList").appendChild(renderPost(post)); });
     if(posts.length) postsOldestId = posts[posts.length - 1].id;
-    $("postsMore").classList.toggle("hidden", posts.length < 30);
+    $("postsMore").classList.toggle("hidden", posts.length < POSTS_PAGE);
     if(reset && posts.length){
       api("/api/posts/read", {method:"POST", body:{last_id:posts[0].id}}).catch(function(){});
       $("momentsDot").classList.add("hidden");
     }
-  }).catch(function(e){ uiAlert(e.message); });
+  }).catch(function(e){ if(!$("postList").children.length) uiAlert(e.message); })
+  .then(function(){ postsLoading = false; });
 }
 $("postsMore").onclick = function(){ loadPosts(false); };
-function loadPostImage(box, attId){
-  var fid = "att:" + attId, url = null;
-  try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
-  var show = function(u){
-    box.innerHTML = "";
-    var img = document.createElement("img"); img.src = u; img.alt = t("image");
-    img.onclick = function(){ openImgViewer(u, img); };
-    box.appendChild(img);
-  };
-  if(url){ show(url); return; }
+var postImgObserver = null;
+function loadPostImage(box, attId, hasThumb){
+  // 懶加載：滑到附近才載；有縮略圖先載縮略圖（幾十KB），點開才拉原圖
   box.textContent = t("imageLoading");
-  api("/api/attachments/" + encodeURIComponent(attId)).then(function(att){
-    var dataUrl = "data:" + (att.mime || "image/jpeg") + ";base64," + (att.data || "");
-    cacheFile(fid, dataUrl); show(dataUrl);
-  }).catch(function(){
-    box.innerHTML = "";
-    var r = document.createElement("span"); r.className = "retry"; r.textContent = t("imageLoadFail");
-    r.onclick = function(){ loadPostImage(box, attId); };
-    box.appendChild(r);
-  });
+  var started = false;
+  var start = function(){
+    if(started) return; started = true;
+    var fid = "att:" + attId, url = null;
+    try{ url = localStorage.getItem("call_file_" + fid); }catch(e){}
+    var show = function(u, isThumb){
+      box.innerHTML = "";
+      var img = document.createElement("img"); img.src = u; img.alt = t("image"); img.loading = "lazy";
+      img.onclick = function(){
+        if(!isThumb){ openImgViewer(u, img); return; }
+        api("/api/attachments/" + encodeURIComponent(attId)).then(function(att){
+          var full = "data:" + (att.mime || "image/jpeg") + ";base64," + (att.data || "");
+          cacheFile(fid, full); openImgViewer(full, img);
+        }).catch(function(){ openImgViewer(u, img); });
+      };
+      box.appendChild(img);
+    };
+    if(url){ show(url, false); return; }
+    var thumbUrl = null;
+    try{ thumbUrl = localStorage.getItem("call_thumb_" + attId); }catch(e){}
+    if(thumbUrl){ show(thumbUrl, true); return; }
+    api("/api/attachments/" + encodeURIComponent(attId) + (hasThumb ? "?thumb=1" : "")).then(function(att){
+      var dataUrl = "data:" + (att.mime || "image/jpeg") + ";base64," + (att.data || "");
+      if(att.thumb){ try{ localStorage.setItem("call_thumb_" + attId, dataUrl); }catch(e){} show(dataUrl, true); }
+      else { cacheFile(fid, dataUrl); show(dataUrl, false); }
+    }).catch(function(){
+      box.innerHTML = "";
+      var r = document.createElement("span"); r.className = "retry"; r.textContent = t("imageLoadFail");
+      r.onclick = function(){ started = false; start(); };
+      box.appendChild(r);
+    });
+  };
+  if(!postImgObserver){
+    postImgObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ postImgObserver.unobserve(en.target); if(en.target._lazyStart) en.target._lazyStart(); } });
+    }, {rootMargin: "600px 0px"});
+  }
+  box._lazyStart = start;
+  postImgObserver.observe(box);
 }
 
 function loadPostPdf(box, post){
@@ -2692,7 +2733,7 @@ function renderPost(post){
     el.appendChild(box);
     if(/^video\//.test(post.att_mime || "")) loadPostVideo(box, post);
     else if(/pdf/i.test(post.att_mime || "") || /\.pdf$/i.test(post.att_name || "")) loadPostPdf(box, post);
-    else loadPostImage(box, post.att_id);
+    else loadPostImage(box, post.att_id, post.att_has_thumb);
   }
   if(post.text){
     var tx = document.createElement("div");
@@ -2906,7 +2947,7 @@ $("composeToggle").onclick = function(){
   if(!$("composeBox").classList.contains("hidden")) $("composeInput").focus();
 };
 function resetCompose(){
-  $("composeInput").innerHTML = ""; composeImgData = null;
+  $("composeInput").innerHTML = ""; composeImgData = null; composeThumbData = null;
   $("composePreview").classList.add("hidden"); $("composeImg").removeAttribute("src");
   $("composeVideo").pause(); $("composeVideo").removeAttribute("src"); $("composeVideo").classList.add("hidden");
   $("composeImg").classList.remove("hidden");
@@ -2996,6 +3037,11 @@ $("composeFile").onchange = function(){
     if(composeImgData.length > 2.6 * 1024 * 1024) composeImgData = c.toDataURL("image/jpeg", .68);
     if(composeImgData.length > 2.6 * 1024 * 1024) composeImgData = c.toDataURL("image/jpeg", .55);
     composeMime = "image/jpeg"; composeName = "moment.jpg";
+    var ts = Math.min(1, 640 / Math.max(c.width, c.height));
+    var tc = document.createElement("canvas");
+    tc.width = Math.round(c.width * ts); tc.height = Math.round(c.height * ts);
+    tc.getContext("2d").drawImage(c, 0, 0, tc.width, tc.height);
+    composeThumbData = tc.toDataURL("image/jpeg", .7).split(",")[1] || null;
     $("composeVideo").classList.add("hidden"); $("composeImg").classList.remove("hidden");
     $("composeImg").src = composeImgData;
     $("composePreview").classList.remove("hidden");
@@ -3039,7 +3085,7 @@ $("composePublish").onclick = function(){
   if(composeImgData){
     var b64 = composeImgData.split(",")[1] || "";
     job = apiUpload({
-      name:composeName, mime:composeMime, size:Math.round(b64.length * 3 / 4), data:b64, post:true
+      name:composeName, mime:composeMime, size:Math.round(b64.length * 3 / 4), data:b64, post:true, thumb:composeThumbData || undefined
     }, function(pct){ btn.textContent = t("uploadingPct", {n: pct}); }).then(function(r){
       btn.textContent = t("publishing");
       if(composeImgData.length < 4 * 1024 * 1024) cacheFile("att:" + r.id, composeImgData);
