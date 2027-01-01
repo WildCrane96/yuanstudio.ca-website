@@ -603,7 +603,6 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
       <button type="button" data-fx="snow"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg><span data-i18n="fxSnow">下雪</span><span class="fxCheck">✓</span></button>
       <button type="button" data-fx="ny"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.4"/></svg><span data-i18n="fxNy">新年</span><span class="fxCheck">✓</span></button>
     </div>
-    <div class="setRow hidden" id="pushRow"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span style="flex:1" data-i18n="pushChannel">中國推送通道</span><span id="pushModeTxt" style="color:var(--muted);font-size:13px"></span><span class="chev">›</span></div>
     <div class="setRow hidden" id="permBtn"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span style="flex:1" data-i18n="permCheck">權限檢查</span><span class="chev">›</span></div>
     <div class="setRow dangerRow" id="logoutBtn"><span class="setIco"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></span><span style="flex:1" data-i18n="logout">登出</span><span class="chev">›</span></div>
     <div id="verLine" style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px 0 4px;letter-spacing:.04em"></div>
@@ -682,7 +681,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-90";
+var PAGE_VERSION = "v2027.01.01-91";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1199,30 +1198,10 @@ var homeScrollY=0;
 function animateIn(el,back){ if(!el) return; el.classList.remove("pageIn","pageBack"); void el.offsetWidth; el.classList.add(back?"pageBack":"pageIn"); el.addEventListener("animationend",function h(){ el.classList.remove("pageIn","pageBack"); el.removeEventListener("animationend",h); }); }
 function leaveHome(){ homeScrollY=window.scrollY||0; $("homeCard").classList.add("hidden"); }
 function backHome(){ $("homeCard").classList.remove("hidden"); animateIn($("homeCard"),true); window.scrollTo(0,homeScrollY); }
-$("settingsBtn").onclick=function(){leaveHome();$("settingsCard").classList.remove("hidden");animateIn($("settingsCard"));refreshPushRow();};
+$("settingsBtn").onclick=function(){leaveHome();$("settingsCard").classList.remove("hidden");animateIn($("settingsCard"));};
 if(window.YuanCall && YuanCall.openPermissions) $("permBtn").classList.remove("hidden");
 $("permBtn").onclick=function(){ try{ YuanCall.openPermissions(); }catch(e){} };
-// 中國推送通道：auto（中國自動開、其他地區走 FCM）/開/關，點行循環切換
-function refreshPushRow(){
-  if(!(window.YuanCall && YuanCall.getPushChannelMode)) return;
-  $("pushRow").classList.remove("hidden");
-  var m="auto"; try{ m=YuanCall.getPushChannelMode()||"auto"; }catch(e){}
-  var txt = m==="on"?t("pushOn"):m==="off"?t("pushOff"):t("pushAuto");
-  // 顯示通道真實連接狀態，排查後台收不到推送（舊 app 無此橋則不顯示）
-  try{
-    if(m!=="off" && YuanCall.pushChannelConnected)
-      txt += " · " + (YuanCall.pushChannelConnected() ? t("pushConn") : t("pushNotConn"));
-  }catch(e){}
-  $("pushModeTxt").textContent = txt;
-}
-$("pushRow").onclick=function(){
-  try{
-    var m=YuanCall.getPushChannelMode()||"auto";
-    var next = m==="auto"?"on":m==="on"?"off":"auto";
-    YuanCall.setPushChannelMode(next); refreshPushRow();
-  }catch(e){}
-};
-refreshPushRow();
+// 中國推送無開關（2027-01-01 用戶定）：檢測到中國大陸，原生層自動強制走東京推送通道，設定裡不設開關。
 $("settingsBack").onclick=function(){$("settingsCard").classList.add("hidden");backHome();};
 $("logoutBtn").onclick = function(){
   uiConfirm(t("logoutConfirm")).then(function(ok){
