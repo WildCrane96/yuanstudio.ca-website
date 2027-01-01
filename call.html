@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>好友聯絡 · Yuan Studio</title>
-<!-- 字體異步加載不擋首屏：中國大陸 fonts.googleapis.com 被牆，同步 stylesheet 會卡住白屏等超時；先用系統襯線顯示，字體到了再換 -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet"></noscript>
+<!-- 字體自存自己網站（稀源 2027-01-01 定）：不連 Google 字體，中國大陸不被牆；分片 unicode-range 按需載入 -->
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="preconnect" href="https://cn.yuanstudio.ca">
 <style>
 :root{--bg:#100f0d;--panel:#171512;--panel2:#201d18;--ink:#f3e7cf;--muted:rgba(243,231,207,.5);--gold:#c8a45d;--gold2:#e8c98a;--line:rgba(243,231,207,.1);--danger:#c07a6d;--ok:#a8bfa5}
@@ -682,7 +681,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-92";
+var PAGE_VERSION = "v2027.01.01-93";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
