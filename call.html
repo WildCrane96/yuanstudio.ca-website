@@ -319,8 +319,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 #momentsEntry .nm span{color:var(--muted);font-size:12.5px}
 #momentsEntry .chev{color:var(--muted);font-size:16px}
 #momentsCard .setHead b{font-size:15px}
-#composeToggle{flex:none;width:38px;height:38px;min-height:38px;padding:0;border:0;background:none;color:var(--gold2);display:flex;align-items:center;justify-content:center;cursor:pointer}
-#composeToggle svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#composeToggle{font-size:12.5px;padding:6px 14px}
 .post{padding:22px 2px 18px;border-bottom:1px solid var(--line)}
 .post:last-child{border-bottom:0}
 .postHead{display:flex;align-items:center;gap:12px}
@@ -388,35 +387,6 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 .postSkel{margin:16px -20px;border-radius:0}
 #composeBox{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
 #momentsEmpty{margin-left:-20px;margin-right:-20px}
-/* 日常 Instagram 式排版（2027-01-01 稀源：參考 Instagram，評論不動，主要是照片顯示）：
-   頭像+名字行 → 照片全寬 4:5 一致裁切 → 點讚評論圖標行 → 名字+說明 → 評論 → 時間 */
-.post{padding:0 0 16px}
-.postHead{padding:10px 12px;gap:10px}
-.postHead .avatar{width:38px;height:38px;font-size:15px;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px rgba(200,164,93,.75)}
-.postHead .who b{font-size:14.5px;font-weight:700;letter-spacing:.02em}
-.postHead .who span{display:none}
-.postImg{margin:0;aspect-ratio:4/5;min-height:0;background:#000;position:relative}
-.postImg img{width:100%;height:100%;object-fit:cover}
-.postImg.postPdf{aspect-ratio:auto;background:var(--panel)}
-.postVideo video{width:100%;height:100%;max-height:none;object-fit:cover}
-.postSkel{margin:0;aspect-ratio:4/5;height:auto}
-.postActions{margin:0;padding:10px 12px 0;gap:20px}
-.postAct{padding:2px;min-height:32px}
-.postAct svg{width:26px;height:26px;stroke-width:1.7}
-.postAct span{display:none}
-.postLikers{margin:0;padding:4px 12px 0;color:inherit;font-weight:600;font-size:13.5px}
-.postLikers:empty{display:none}
-.postText{margin:0;padding:5px 12px 0;font-size:14.5px;line-height:1.6}
-.postText .capName{font-weight:700;margin-right:8px}
-.postText.big{margin:2px 12px 0;padding:20px 18px;border:1px solid var(--line);border-radius:14px;font-size:17px;line-height:1.8}
-.postTrans{margin:2px 12px 0}
-.postComments{margin:8px 12px 0}
-.replyBar{margin:12px 12px 0}
-.commentRow{margin:12px 12px 0}
-.postTime{padding:6px 12px 0;color:var(--muted);font-size:11px;letter-spacing:.08em}
-.heartBurst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
-.heartBurst svg{width:96px;height:96px;fill:#f3e7cf;filter:drop-shadow(0 6px 24px rgba(0,0,0,.55));animation:heartPop .8s ease forwards}
-@keyframes heartPop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(1)}100%{transform:scale(1.05) translateY(-14px);opacity:0}}
 /* 日常圖標企鵝叼魚（2027-01-01 稀源） */
 #momentsEntry .mIco svg.momentsPenguin{width:46px;height:46px;fill:none;stroke:none}
 #momentsCard .setHead{position:relative}
@@ -543,7 +513,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <!-- 日常 -->
 <div id="momentsCard" class="hidden">
   <div class="card" style="border-top:0;padding-top:4px">
-    <div class="setHead"><button class="setBack backArrow" id="momentsBack" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b data-i18n="moments">日常</b><button id="composeToggle" data-i18n-title="postMoment" title="發日常" aria-label="發日常"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="setHead"><button class="setBack backArrow" id="momentsBack" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b data-i18n="moments">日常</b><button class="small" id="composeToggle" data-i18n="postMoment" style="flex:none">發日常</button></div>
     <div id="composeBox" class="hidden">
       <div id="composeInput" contenteditable="true" data-ph="寫點什麼…" lang="zh-Hant"></div>
       <div id="composePreview" class="hidden"><img id="composeImg" alt=""><video id="composeVideo" class="hidden" controls playsinline preload="metadata"></video><button type="button" id="composeImgDel" title="×">×</button></div>
@@ -679,7 +649,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-70";
+var PAGE_VERSION = "v2027.01.01-71";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -3003,16 +2973,11 @@ function renderPost(post){
     else if(/pdf/i.test(post.att_mime || "") || /\.pdf$/i.test(post.att_name || "")) loadPostPdf(box, post);
     else loadPostImage(box, post.att_id, post.att_has_thumb);
   }
-  var tx = null;
   if(post.text){
-    tx = document.createElement("div");
+    var tx = document.createElement("div");
     tx.className = "postText" + (post.att_id ? "" : " big");
-    if(post.att_id){
-      var cap = document.createElement("span"); cap.className = "capName";
-      cap.textContent = dispName(post.author_id, post.author_name, post.author_remark);
-      tx.appendChild(cap);
-    }
     appendMentionText(tx, post.text, post.mentions);
+    el.appendChild(tx);
   }
   var transWrap = null;
   if(post.text){
@@ -3209,23 +3174,8 @@ function renderPost(post){
     if(!row.classList.contains("hidden")) input.focus();
   };
   actions.appendChild(likeBtn); actions.appendChild(commentBtn);
-  var mediaBox = el.querySelector(".postImg");
-  if(mediaBox){
-    mediaBox.addEventListener("dblclick", function(){
-      var hb = document.createElement("div"); hb.className = "heartBurst";
-      hb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.7c0 6.2-8.5 11.2-8.5 11.2Z"/></svg>';
-      mediaBox.appendChild(hb);
-      setTimeout(function(){ hb.remove(); }, 850);
-      if(!post.liked_by_me) likeBtn.onclick();
-    });
-  }
-  el.appendChild(actions); el.appendChild(likersEl);
-  if(tx) el.appendChild(tx);
   if(transWrap) el.appendChild(transWrap);
-  el.appendChild(commentsEl); el.appendChild(replyBar); el.appendChild(row);
-  var pTime = document.createElement("div"); pTime.className = "postTime";
-  pTime.textContent = fmtTime(post.created_at);
-  el.appendChild(pTime);
+  el.appendChild(actions); el.appendChild(likersEl); el.appendChild(commentsEl); el.appendChild(replyBar); el.appendChild(row);
   return el;
 }
 // 發日常
