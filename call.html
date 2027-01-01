@@ -676,7 +676,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-54";
+var PAGE_VERSION = "v2027.01.01-55";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -861,9 +861,22 @@ function api(path, opts){
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 // 頭像（測試期按 username 映射；正式版再做上傳）
 var AVATARS = {"yerin_call": "assets/yerin-avatar.jpg", "hanyerin": "assets/yerin-avatar.jpg", "韓藝琳": "assets/yerin-avatar.jpg", "asagiri": "assets/miu-avatar.svg", "asagirimiu": "assets/miu-avatar.svg", "朝雾澪羽": "assets/miu-avatar.svg"};
+// 頭像持久緩存（2027-01-01 修首屏舊頭像閃爍）：接口回來的最新頭像按 id/用戶名存本地，
+// 首屏緩存渲染直接用最新已知頭像，不再先舊圖兜底、接口回來再換新圖
+var avatarCache = {};
+try{ avatarCache = JSON.parse(localStorage.getItem("call_avatar_cache") || "{}") || {}; }catch(e){}
+function rememberAvatar(p){
+  if(!p || !p.avatar) return;
+  var changed = false;
+  [p.id, p.username].forEach(function(k){ if(k && avatarCache[k] !== p.avatar){ avatarCache[k] = p.avatar; changed = true; } });
+  if(changed){ try{ localStorage.setItem("call_avatar_cache", JSON.stringify(avatarCache)); }catch(e){} }
+}
+function rememberAvatars(list){ (list || []).forEach(rememberAvatar); }
 function avatarUrl(p){
   if(!p) return "";
-  if(p.avatar) return p.avatar;
+  if(p.avatar){ rememberAvatar(p); return p.avatar; }
+  if(p.id && avatarCache[p.id]) return avatarCache[p.id];
+  if(p.username && avatarCache[p.username]) return avatarCache[p.username];
   if(p.username && AVATARS[p.username]) return AVATARS[p.username];
   if(p.display_name === "韓藝琳") return AVATARS.yerin_call;
   if(p.display_name === "朝雾澪羽") return AVATARS.asagiri; // 來電跳轉只帶名字時
@@ -1240,10 +1253,13 @@ function loadFriends(){
   }
   api("/api/friends").then(function(d){
     friendsRetry = 0;
+    rememberAvatars(d.friends);
     try{ localStorage.setItem("call_friends_cache", JSON.stringify({_uid: me && me.id, list: (d.friends||[]).map(function(f){
       return {id:f.id, username:f.username, display_name:f.display_name, remark:f.remark,
-              avatar:(f.avatar && f.avatar.length < 20000) ? f.avatar : null}; })})); }catch(e){}
-    renderFriends(d, false);
+              avatar:(f.avatar && f.avatar.length < 300000) ? f.avatar : null}; })})); }catch(e){}
+    var sig = function(list){ return (list || []).map(function(f){ return [f.id, f.username, f.display_name, f.remark || "", f.avatar || ""].join("|"); }).join(";"); };
+    if(sig(d.friends) !== sig(friends) || (d.requests || []).length) renderFriends(d, false);
+    else { friends = d.friends || friends; renderGroupFriendPick(); }
   }).catch(function(e){
     if(e.raw === "未登入" || /未登入/.test(e.message)){ localStorage.removeItem("call_token"); location.reload(); return; }
     if(friendsRetry < 5){ friendsRetry++; setTimeout(loadFriends, 2000 * friendsRetry); }
@@ -1329,9 +1345,10 @@ function renderGroupFriendPick(){
   updateCgState();
 }
 $("groupName").addEventListener("input", updateCgState);
-function loadGroups(){
-  return api("/api/groups").then(function(d){
-    groups = d.groups || [];
+function renderGroups(fromCache){
+    var gsig = groups.map(function(g){ return [g.id, g.name, g.avatar || "", (g.members || []).length].join("|"); }).join(";");
+    if(renderGroups._sig === gsig && $("groupList").querySelector(".friend")) return;
+    renderGroups._sig = gsig;
     $("groupList").innerHTML = groups.length ? "" : '<p class="note">' + t("noGroups") + '</p>';
     groups.forEach(function(g){
       var members = g.members || [];
@@ -1346,10 +1363,25 @@ function loadGroups(){
       $("groupList").appendChild(div);
     });
     schedulePrefetch();
-    if(pendingGroup){
+    if(pendingGroup && !fromCache){
       var pg = groups.filter(function(x){ return String(x.id) === String(pendingGroup.id); })[0] || pendingGroup;
       pendingGroup = null; openGroup(pg);
     }
+}
+function loadGroups(){
+  if(!groups.length){
+    try{
+      var gc = JSON.parse(localStorage.getItem("call_groups_cache") || "null");
+      if(gc && gc.list && gc.list.length && me && gc._uid === me.id){ groups = gc.list; renderGroups(true); }
+    }catch(e){}
+  }
+  return api("/api/groups").then(function(d){
+    groups = d.groups || [];
+    groups.forEach(function(g){ rememberAvatars(g.members); if(g.avatar) rememberAvatar({id:"g" + g.id, avatar:g.avatar}); });
+    try{ localStorage.setItem("call_groups_cache", JSON.stringify({_uid: me && me.id, list: groups.map(function(g){
+      return {id:g.id, name:g.name, avatar:(g.avatar && g.avatar.length < 300000) ? g.avatar : null,
+              members:(g.members || []).map(function(m){ return {id:m.id, username:m.username, display_name:m.display_name}; })}; })})); }catch(e){}
+    renderGroups();
     return groups;
   }).catch(function(e){
     // 群接口未就緒/暫時失敗不擋單聊；已有列表時保留原樣
