@@ -182,10 +182,10 @@
   });
   /* z108 手機：播放器可拖動懸浮。按住播放器空白處（標題/邊框）拖到任意位置，
      鬆手停住；按鈕、進度條、音量、連結不觸發拖動，拖完不誤觸點擊。
-     初始位置不變（雙封面在下方留白區、內頁右下），不擋名字；桌面不啟用。 */
+     初始位置左下（雙封面在下方留白區、內頁左下），不擋名字；桌面不啟用。 */
   (function () {
     var mq = window.matchMedia("(max-width:760px)");
-    var POS_KEY = KEY + "-pos";
+    var POS_KEY = KEY + "-pos-left"; /* 2027-01-01 播放器改左下，舊拖動位置作廢 */
     function clampPos(x, y) {
       var w = box.offsetWidth, h = box.offsetHeight;
       return {
