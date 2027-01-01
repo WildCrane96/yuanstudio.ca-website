@@ -507,7 +507,7 @@ header .drop:hover>a .caret,header .drop:focus-within>a .caret{transform:rotate(
 .pdf-modal-close{margin-left:auto;flex:none;font-family:var(--font-serif);font-weight:900;font-size:.98rem;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.6);border-radius:5px;padding:8px 20px;cursor:pointer;transition:border-color .25s,background .25s}
 .pdf-modal-close:hover{border-color:#c9a15a;background:rgba(201,161,90,.14)}
 .pdf-modal-frame{flex:1;width:100%;border:0;background:#222}
-@media (max-width:760px){.pdf-modal-bar{padding:10px 14px}.pdf-modal-title{font-size:.9rem}.pdf-modal-close{padding:7px 14px}}
+@media (max-width:760px){.pdf-modal-bar{padding:calc(10px + max(env(safe-area-inset-top,0px),38px)) 14px 10px}.pdf-modal-title{font-size:.9rem}.pdf-modal-close{padding:7px 14px}}
 
 /* 頁面切換柔和淡入淡出（15:43）：跨頁 View Transition，頂欄同名過渡不生硬；不支援的瀏覽器靠 body 淡入 */
 @view-transition{navigation:auto}
