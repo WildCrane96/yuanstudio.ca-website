@@ -494,7 +494,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-33";
+var PAGE_VERSION = "v2027.01.01-34";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -2820,13 +2820,83 @@ $("profileUsernameBtn").onclick = function(){
 };
 
 // ---------- WebSocket 在線信箱 ----------
+// 刷新慢修復（2027-01-01）：以前無心跳、斷線重連後不補拉、回前台不檢查，
+// 鎖屏/切後台後 socket 半死（onclose 不觸發）消息就不來，只能退出重進。
+// 現在：25秒心跳 ping/pong，70秒無動靜強制重連；重連/回前台/網絡恢復即補拉；
+// 在對話裡且 WS 不通時 15 秒輪詢增量兜底。
+var wsLastAt = 0, wsEverOpened = false, catchUpAt = 0;
+function catchUpChat(){
+  if(!chatPeer && !chatGroup) return;
+  var isGroup = !!chatGroup, target = chatGroup || chatPeer, st = chatState;
+  var lastId = 0;
+  document.querySelectorAll("#msgs .msg[data-mid]").forEach(function(el){
+    var id = +el.dataset.mid; if(id > lastId) lastId = id;
+  });
+  var url = isGroup ? "/api/group-messages?group=" + encodeURIComponent(target.id) + "&limit=30&after=" + lastId
+                    : "/api/messages?peer=" + target.id + "&limit=30&after=" + lastId;
+  api(url).then(function(d){
+    if(chatState !== st || (chatGroup || chatPeer) !== target) return;
+    var fresh = (d.messages || []).filter(function(m){
+      return !$("msgs").querySelector('[data-mid="' + m.id + '"]');
+    });
+    if(!fresh.length) return;
+    fresh.forEach(function(m){
+      if(isGroup) addMsg(m.text, m.from_id===me.id, dispName(m.from_id, m.from_name, m.from_remark),
+        m.created_at, {id:m.id, quote:m.quote, mentions:m.mentions, fromId:m.from_id, reactions:m.reactions});
+      else addMsg(m.text, m.from_id===me.id, null, m.created_at, {id:m.id, quote:m.quote, reactions:m.reactions});
+    });
+    var key = chatCacheKey(isGroup, target.id);
+    saveChatCache(key, mergeMsgs(loadChatCache(key), fresh));
+    markRead(isGroup ? null : target.id, isGroup ? target.id : null, fresh[fresh.length-1].id);
+  }).catch(function(){});
+}
+function catchUpAll(){
+  if(!token || !me) return;
+  if(Date.now() - catchUpAt < 4000) return;
+  catchUpAt = Date.now();
+  loadUnread();
+  if(chatPeer || chatGroup) catchUpChat();
+  else { loadFriends(); loadGroups(); }
+}
+function wsAlive(){ return ws && ws.readyState === 1 && Date.now() - wsLastAt < 70000; }
+function ensureWs(){
+  if(!token) return;
+  if(wsAlive()) return;
+  wsRetry = 0;
+  connectWs();
+}
+setInterval(function(){ // 心跳 + 兜底輪詢
+  if(!token || !me || document.hidden) return;
+  if(ws && ws.readyState === 1){
+    if(Date.now() - wsLastAt > 70000){ try{ ws.close(); }catch(e){} connectWs(); return; }
+    try{ ws.send("ping"); }catch(e){}
+  } else if(!ws || ws.readyState === 3){
+    connectWs();
+  }
+}, 25000);
+setInterval(function(){
+  if(!token || !me || document.hidden) return;
+  if(!wsAlive()) catchUpAll(); // WS 不通時補拉，通時靠推送不輪詢
+}, 15000);
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden) return;
+  ensureWs(); catchUpAll();
+});
+window.addEventListener("online", function(){ ensureWs(); catchUpAll(); });
+window.addEventListener("focus", function(){ ensureWs(); });
 function connectWs(){
   if(ws) try{ ws.close(); }catch(e){}
   var sock = new WebSocket((API_BASE.charAt(0) === "/" ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host + API_BASE : API_BASE.replace(/^http/, "ws")) + "/ws?token=" + encodeURIComponent(token));
   ws = sock;
   var opened = false;
-  ws.onopen = function(){ opened = true; wsRetry = 0; };
+  ws.onopen = function(){
+    opened = true; wsRetry = 0; wsLastAt = Date.now();
+    if(wsEverOpened) catchUpAll(); // 重連後把斷線期間漏的消息補回來
+    wsEverOpened = true;
+  };
   ws.onmessage = function(ev){
+    wsLastAt = Date.now();
+    if(ev.data === "pong") return;
     var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
     if(m.type === "message"){
       var fm = /^\[(?:圖片|檔案)\]([^|]+)/.exec(m.text || "");
