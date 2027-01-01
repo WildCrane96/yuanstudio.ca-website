@@ -630,7 +630,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-49";
+var PAGE_VERSION = "v2027.01.01-50";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1210,15 +1210,11 @@ function renderFriends(d, fromCache){
     friends.forEach(function(f){
       var div = document.createElement("div"); div.className = "friend"; div.dataset.fid = f.id;
       div.innerHTML = '<div class="avatar">' + avatarHtml(f) + '</div>' +
-        '<div class="nm"><b>' + esc(dispName(f.id, f.display_name, f.remark)) + (unread[f.id] ? '<span class="badge">' + unread[f.id] + '</span>' : '') + '</b><span>@' + esc(f.username) + '</span></div>' +
-        '<button class="iconbtn" data-act="voice" title="' + t("voice") + '"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>' +
-        '<button class="iconbtn" data-act="video" title="' + t("video") + '"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>';
+        '<div class="nm"><b>' + esc(dispName(f.id, f.display_name, f.remark)) + (unread[f.id] ? '<span class="badge">' + unread[f.id] + '</span>' : '') + '</b><span>@' + esc(f.username) + '</span></div>';
       // 點頭像進主頁；點名字/整行框進聊天發消息；通話鈕不串到聊天
       div.onclick = function(){ openChat(f); };
       div.querySelector(".avatar").onclick = function(e){ e.stopPropagation(); openProfile(f.id); };
       div.style.cursor = "pointer";
-      div.querySelector('[data-act="voice"]').onclick = function(e){ e.stopPropagation(); startCall(f, "voice"); };
-      div.querySelector('[data-act="video"]').onclick = function(e){ e.stopPropagation(); startCall(f, "video"); };
       $("friendList").appendChild(div);
     });
     renderGroupFriendPick();
