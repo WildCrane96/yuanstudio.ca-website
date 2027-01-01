@@ -547,7 +547,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-39";
+var PAGE_VERSION = "v2027.01.01-40";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1395,10 +1395,10 @@ function loadPdfJs(){
   if(pdfJsPromise) return pdfJsPromise;
   pdfJsPromise = new Promise(function(resolve, reject){
     var sc = document.createElement("script");
-    sc.src = "assets/pdfjs/pdf.min.js";
+    sc.src = "assets/pdfjs/pdf.min.js?v=40";
     sc.onload = function(){
       if(!window.pdfjsLib){ reject(new Error("pdf.js")); return; }
-      try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js"; }catch(e){}
+      try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js?v=40"; }catch(e){}
       resolve(window.pdfjsLib);
     };
     sc.onerror = function(){ pdfJsPromise = null; reject(new Error("pdf.js load")); };
@@ -3226,9 +3226,42 @@ setInterval(function(){
   if(!token || !me || document.hidden) return;
   if(!wsAlive()) catchUpAll(); // WS 不通時補拉，通時靠推送不輪詢
 }, 15000);
+// ---------- 頁面自動更新 ----------
+// app 後台保活保留舊 WebView，滑掉不重載；載入後與切回前台時查線上 PAGE_VERSION，
+// 有新版就帶版本參數重載。通話/錄音/上傳中不打斷，推遲到結束後再重載。
+var pageUpdatePending = null, pageVerChecking = false, pageVerLastCheck = 0;
+function pageUpdateBusy(){
+  if(pc || callPeer || incomingOffer || recState || uploading) return true;
+  var draft = ($("msgInput").textContent || "") + ($("composeInput").textContent || "");
+  return draft.trim().length > 0; // 有未發送的草稿先不重載，免得丟字
+}
+function applyPageUpdate(){
+  if(!pageUpdatePending || pageUpdateBusy()) return;
+  var v = pageUpdatePending; pageUpdatePending = null;
+  try{
+    if(sessionStorage.getItem("page_update_tried") === v) return; // 防重載後仍是舊版時死循環
+    sessionStorage.setItem("page_update_tried", v);
+  }catch(e){}
+  var q = new URLSearchParams(location.search);
+  q.set("v", v);
+  location.replace(location.pathname + "?" + q.toString());
+}
+function checkPageVersion(){
+  var now = Date.now();
+  if(pageVerChecking || now - pageVerLastCheck < 120000) return;
+  pageVerChecking = true; pageVerLastCheck = now;
+  fetch("call.html?vc=" + now, {cache: "no-store"}).then(function(r){
+    return r.ok ? r.text() : "";
+  }).then(function(html){
+    var m = /var PAGE_VERSION = "([^"]+)"/.exec(html || "");
+    if(m && m[1] !== PAGE_VERSION){ pageUpdatePending = m[1]; applyPageUpdate(); }
+  }).catch(function(){}).then(function(){ pageVerChecking = false; });
+}
+setTimeout(checkPageVersion, 3000);
+setInterval(applyPageUpdate, 5000); // 通話等結束後補上推遲的重載
 document.addEventListener("visibilitychange", function(){
   if(document.hidden) return;
-  ensureWs(); catchUpAll();
+  ensureWs(); catchUpAll(); checkPageVersion();
 });
 window.addEventListener("online", function(){ ensureWs(); catchUpAll(); });
 window.addEventListener("focus", function(){ ensureWs(); });
