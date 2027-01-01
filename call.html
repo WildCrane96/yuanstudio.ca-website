@@ -381,6 +381,10 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 /* 日常恢復原版（2027-01-01 稀源：原來挺好看，改兩版都醜）：視覺回 -49 前原樣，
    只保留全寬貼邊無邊框；加載優化在 JS 不受影響 */
 #momentsEntry .mIco{background:var(--panel2)} /* 與頭像同尺寸金環，形狀搭配 */
+/* 日常入口金邊金色配色保留（2027-01-01 稀源：說好的金邊要保留，倒回只倒裡面） */
+#momentsEntry{background:linear-gradient(120deg,rgba(200,164,93,.14),rgba(200,164,93,.03) 55%,transparent);border:1px solid rgba(200,164,93,.28);border-radius:20px;padding:16px 18px;margin:14px 0 6px}
+#momentsEntry .mIco{border:1px solid rgba(200,164,93,.35)}
+#momentsEntry .nm b{color:var(--gold2)}
 .post{margin:0 -20px;padding:22px 20px 18px}
 .postImg{margin-left:-20px;margin-right:-20px;border-radius:0}
 .postText.big{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
@@ -649,7 +653,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-71";
+var PAGE_VERSION = "v2027.01.01-72";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
