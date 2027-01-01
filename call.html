@@ -325,7 +325,7 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 #momentsEntry .nm b{display:block;font-size:15px;font-weight:500;letter-spacing:.14em}
 #momentsEntry .nm span{color:var(--muted);font-size:12.5px}
 #momentsEntry .chev{color:var(--muted);font-size:16px}
-#momentsCard .setHead b{font-size:15px}
+#momentsCard .setHead b{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:22px;font-weight:600;letter-spacing:.35em;text-indent:.35em;white-space:nowrap}
 #composeToggle{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}#composeToggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .post{padding:22px 2px 18px;border-bottom:1px solid var(--line)}
 .post:last-child{border-bottom:0}
@@ -403,7 +403,8 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 #momentsEmpty{margin-left:-20px;margin-right:-20px}
 /* 日常圖標企鵝叼魚（2027-01-01 稀源） */
 #momentsEntry .mIco svg.momentsPenguin{width:46px;height:46px;fill:none;stroke:none}
-#momentsCard .setHead{position:relative}
+#momentsCard .setHead{position:relative;justify-content:space-between;min-height:52px}
+body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter-spacing:.08em;text-indent:.08em;font-size:20px}
 #momentsCard .mTitleIco{position:absolute;left:calc(50% - 62px);top:50%;transform:translateY(-50%);width:36px;height:36px;pointer-events:none}
 #momentsCard .mTitleIco svg{width:100%;height:100%;display:block}
 /* @ 提及 */
@@ -664,7 +665,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-77";
+var PAGE_VERSION = "v2027.01.01-78";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
