@@ -398,6 +398,9 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 .post{margin:0 -20px;padding:22px 20px 18px}
 .postImg{margin-left:-20px;margin-right:-20px;border-radius:0}
 .postText.big{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
+/* 日常圖文一體化（2027-01-01 稀源）：一起發的照片和文字貼合，中間不留黑邊間隙 */
+.postImg{margin-bottom:0}
+.postImg + .postText.big{margin-top:0;border-top:0}
 .postSkel{margin:16px -20px;border-radius:0}
 #composeBox{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
 #momentsEmpty{margin-left:-20px;margin-right:-20px}
@@ -665,7 +668,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-78";
+var PAGE_VERSION = "v2027.01.01-79";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
