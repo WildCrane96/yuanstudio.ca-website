@@ -682,7 +682,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-87";
+var PAGE_VERSION = "v2027.01.01-88";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -795,7 +795,7 @@ function uiPrompt(title, value, password){
 
 var callIncoming = false, callAnswered = false, statusKey = null, statusArg = "";
 // 接通/已點接聽：接聽鈕連同外層容器和「接聽」標籤一起消失，掛斷標籤由拒絕切回掛斷
-function markAnswered(){ callAnswered = true; $("hangLabel").textContent = t("hangup"); $("callBackBtn").classList.remove("hidden");
+function markAnswered(){ stopRingback(); callAnswered = true; $("hangLabel").textContent = t("hangup"); $("callBackBtn").classList.remove("hidden");
   var w = $("answerWrap");
   if(w.classList.contains("hidden") || w.classList.contains("fading")) return;
   w.style.width = w.offsetWidth + "px"; // 先定寬再收，剩下按鈕平滑滑向中央
@@ -1065,6 +1065,43 @@ document.addEventListener("touchstart", function(e){
 function syncAuthToken(t){ try{ if(window.YuanCall && YuanCall.setAuthToken) YuanCall.setAuthToken(t || ""); }catch(e){} }
 // 接通即停原生響鈴/震動（app 前台經 WebSocket 接聽時沒走 incoming 跳轉，原生 stop 從沒被調）；瀏覽器無橋跳過
 function stopNativeRinging(){ try{ if(window.YuanCall && YuanCall.stopRinging) YuanCall.stopRinging(callId || ""); }catch(e){} }
+// 回鈴音（2027-01-01 用戶要求）：主叫等對方接聽時聽嘟嘟聲，WebAudio 合成 450Hz，響 1 秒停 2 秒
+var ringbackCtx = null, ringbackTimer = null, ringbackOsc = null, ringbackGain = null;
+function primeRingback(){ // 在點撥號的手勢裡建/喚醒 AudioContext，響鈴信號到時才能出聲
+  try{
+    if(!ringbackCtx) ringbackCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(ringbackCtx.state === "suspended") ringbackCtx.resume();
+  }catch(e){}
+}
+function ringbackBeep(){
+  if(!ringbackCtx) return;
+  try{
+    if(ringbackCtx.state === "suspended") ringbackCtx.resume();
+    var t0 = ringbackCtx.currentTime;
+    ringbackOsc = ringbackCtx.createOscillator(); ringbackGain = ringbackCtx.createGain();
+    ringbackOsc.type = "sine"; ringbackOsc.frequency.value = 450;
+    ringbackGain.gain.setValueAtTime(0, t0);
+    ringbackGain.gain.linearRampToValueAtTime(0.07, t0 + 0.03);
+    ringbackGain.gain.setValueAtTime(0.07, t0 + 0.95);
+    ringbackGain.gain.linearRampToValueAtTime(0, t0 + 1.0);
+    ringbackOsc.connect(ringbackGain); ringbackGain.connect(ringbackCtx.destination);
+    ringbackOsc.start(t0); ringbackOsc.stop(t0 + 1.05);
+  }catch(e){}
+}
+function startRingback(){
+  if(ringbackTimer) return;
+  primeRingback(); if(!ringbackCtx) return;
+  ringbackBeep();
+  ringbackTimer = setInterval(ringbackBeep, 3000);
+}
+function stopRingback(){
+  if(ringbackTimer){ clearInterval(ringbackTimer); ringbackTimer = null; }
+  try{
+    if(ringbackGain && ringbackCtx) ringbackGain.gain.linearRampToValueAtTime(0, ringbackCtx.currentTime + 0.03);
+    if(ringbackOsc) ringbackOsc.stop(ringbackCtx.currentTime + 0.05);
+  }catch(e){}
+  ringbackOsc = null; ringbackGain = null;
+}
 // 通話期間允許 app 蓋在鎖屏上（鎖屏接聽直接通話不用解鎖），結束關掉退回鎖屏；瀏覽器無橋跳過
 function setNativeCallActive(on, peer, kind){ try{ if(window.YuanCall && YuanCall.setCallActive) YuanCall.setCallActive(!!on, peer ? (peer.display_name||"") : "", kind || "voice"); }catch(e){} }
 var registering = false;
@@ -3958,7 +3995,7 @@ function showCall(peer, kind, status, incoming){
   applySpeaker();
 }
 function endCallUI(){
-  stopSigRetry(); localCands = []; lastSdpSig = null; incomingOffer = null;
+  stopRingback(); stopSigRetry(); localCands = []; lastSdpSig = null; incomingOffer = null;
   speakerOn = false; applySpeaker();
   stopAdapt(); if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
   if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
@@ -4065,6 +4102,7 @@ function finishCallRecord(status){
               started_at:st.startedAt, call_key:"dm-" + st.callId});
 }
 function startCall(peer, kind){
+  startRingback();
   callDir = "out";
   callId = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   callRecState = {peerId:peer.id, kind:kind, dir:"out", startedAt:Date.now(), answeredAt:0, callId:callId};
@@ -4083,7 +4121,7 @@ function onSignal(from, sig){
     callId = sig.call_id; showIncoming(from, sig.call_kind || "video");
     signal(from.id, {kind:"ringing", call_id:callId});
   } else if(sig.kind === "ringing"){
-    if(callPeer && callPeer.id === from.id) setStatus("ringing");
+    if(callPeer && callPeer.id === from.id){ setStatus("ringing"); startRingback(); }
   } else if(sig.kind === "accept"){
     // 對方接了，我方發 offer
     if(!callPeer || callPeer.id !== from.id) return;
@@ -4122,13 +4160,14 @@ function onSignal(from, sig){
     if(callPeer && callPeer.id === from.id) onCallRejected(sig.reason);
     setTimeout(endCallUI, 2500);
   } else if(sig.kind === "hangup"){
+    stopRingback();
     finishCallRecord("ended");
     setStatus("callEnded"); setTimeout(endCallUI, 800);
   }
 }
 function onCallRejected(reason){
   if(!callPeer) return;
-  stopNativeRinging();
+  stopRingback(); stopNativeRinging();
   setStatus(reason === "busy" ? "busy" : "rejected");
   setTimeout(endCallUI, 2500);
 }
@@ -4211,6 +4250,7 @@ function groupSignal(groupId, to, sig){
 }
 function gSig(to, sig){ sig.room_id = gCall.room; return groupSignal(gCall.group.id, to, sig); }
 function startGroupCall(group, kind){
+  primeRingback();
   if(callPeer || gCall || pendingGInvite) return;
   var known = knownGroupRooms[group.id];
   if(known && Date.now() - known.at < 1800000){
@@ -4235,6 +4275,7 @@ function joinGroupCall(group, kind, room, initiator){
     stopNativeRinging();
     setStatus("waitingJoin");
     startTick();
+    if(initiator) startRingback();
     if(initiator)
       gSig(null, {kind:"g_invite", call_kind:kind}).catch(function(e){ uiAlert(e.message); });
     else
@@ -4307,6 +4348,7 @@ function gMakePeer(user){
   e = {user:user, pc:null, stream:null, pendingIce:[], camOn:true, tile:null};
   gCall.peers[user.id] = e;
   gCall.everJoined = true;
+  stopRingback(); // 有人加入群通話，停回鈴音
   return getIce().then(function(ice){
     if(!gCall || !gCall.peers[user.id]) return e;
     var pc = new RTCPeerConnection({iceServers:ice, iceCandidatePoolSize:2, bundlePolicy:"max-bundle"});
@@ -4469,7 +4511,7 @@ function endGroupInviteUI(){
   setNativeCallActive(false);
 }
 function hangupGroup(silent){
-  stopNativeRinging();
+  stopRingback(); stopNativeRinging();
   if(pendingGInvite){
     groupSignal(pendingGInvite.group.id, pendingGInvite.from.id,
       {kind:"g_reject", room_id:pendingGInvite.room}).catch(function(){});
