@@ -561,16 +561,23 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 // 過期後下次先試直連，給直連恢復機會。也可加 ?api=https://... 或存 localStorage 覆蓋
 //（覆蓋時不自動切換；cn 入口不覆蓋，確保國內走反代）
 var API_CN = "https://cn.yuanstudio.ca/call-api";
+var API_DIRECT = "https://yuanstudio-call.zhangxiyuan96.workers.dev";
 var apiOverride = location.hostname === "cn.yuanstudio.ca" ? ""
   : new URLSearchParams(location.search).get("api") || localStorage.getItem("call_api") || "";
 var API_BASE = location.hostname === "cn.yuanstudio.ca" ? "/call-api"
   : apiOverride || (Number(localStorage.getItem("call_api_cn_until") || 0) > Date.now() ? API_CN
-  : "https://yuanstudio-call.zhangxiyuan96.workers.dev");
+  : API_DIRECT);
 function switchApiToCn(){
   if(apiOverride || API_BASE === "/call-api" || API_BASE === API_CN) return false;
   API_BASE = API_CN;
   try{ localStorage.setItem("call_api_cn_until", String(Date.now() + 86400000)); }catch(e){}
   return true;
+}
+// cn 反代掛了（502 空 body 等）切直連 Worker；直連被牆切 cn 反代。雙向兜底
+function switchApiFallback(){
+  if(apiOverride) return false;
+  if(API_BASE === "/call-api" || API_BASE === API_CN){ API_BASE = API_DIRECT; return true; }
+  return switchApiToCn();
 }
 var $ = function(id){return document.getElementById(id)};
 var token = localStorage.getItem("call_token") || "";
@@ -578,7 +585,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-47";
+var PAGE_VERSION = "v2027.01.01-48";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -746,11 +753,16 @@ function api(path, opts){
     headers: {"Content-Type":"application/json", "Authorization":"Bearer " + token},
     body: opts.body ? JSON.stringify(opts.body) : undefined,
     signal: ctl ? ctl.signal : undefined
-  }).then(function(r){ if(timer) clearTimeout(timer); return r.json().then(function(d){
+  }).then(function(r){ if(timer) clearTimeout(timer); return r.text().then(function(txt){
+    var d = null; try{ d = JSON.parse(txt); }catch(e){}
+    if(!d || r.status >= 502){
+      // 反代 502/空 body/非 JSON：換一條路重試一次，不把解析錯誤甩給用戶
+      if(!opts._retried && switchApiFallback()){ opts._retried = 1; return api(path, opts); }
+      throw new Error("HTTP " + r.status);
+    }
     if(!r.ok){ var err = new Error(trErr(d.error) || ("HTTP " + r.status)); err.raw = d.error; throw err; } return d; }); },
   function(err){ if(timer) clearTimeout(timer);
-    // 網絡失敗/超時：切 cn 反代重試一次，之後都走 cn；已在 cn 就把錯誤拋給調用方重試
-    if(switchApiToCn()) return api(path, opts);
+    if(!opts._retried && switchApiFallback()){ opts._retried = 1; return api(path, opts); }
     throw err;
   });
 }
