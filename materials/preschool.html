@@ -4,24 +4,51 @@
 <div class="cover dim50 mat-hero" style="min-height:692px;background-image:url('../assets/gm-l0.svg');background-image:image-set(url('../assets/webp/gm-l0.webp') type("image/webp"),url('../assets/gm-l0.svg'));background-position:32% 21%"><h1 data-i18n="gm.l0.h">學前級課件</h1></div>
 <main class="episodes"><div class="episodes-inner"><hr class="sep-ep"><div class="spacer40"></div><a class="mat-back" href="../guitar-materials.html">← <span data-i18n="mat.guitar.h">吉他課件</span></a><section class="episode"><h2>Episode <span class="ep-num">0</span></h2><ul class="pdf-list"><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/04/music-symbols-e99fb3e6a882e7aca6e8999f.pdf" data-pdf="music-symbols"><span class="pdf-icon">PDF</span><span class="pdf-title">Music Symbols (音樂符號)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/01/music-notee99fb3e7aca6.pdf" data-pdf="music-note"><span class="pdf-icon">PDF</span><span class="pdf-title">Music Note (音符)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.wordpress.com/wp-content/uploads/2026/12/tablature-e68c87e6b395e8ad9c-1.pdf" data-pdf="tablature"><span class="pdf-icon">PDF</span><span class="pdf-title">Tablature (指法譜)</span><span class="pdf-arrow">→</span></a></li></ul></section><section class="episode"><h2>Episode <span class="ep-num">1</span></h2><ul class="pdf-list"><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/04/notes-on-the-strings-e790b4e5bca6e4b88ae79a84e99fb3e7aca6.pdf" data-pdf="notes-on-the-strings"><span class="pdf-icon">PDF</span><span class="pdf-title">Notes on The Strings (琴弦上的音符)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/03/eighth-note-e585abe58886e99fb3e7aca6-2.pdf" data-pdf="eighth-note"><span class="pdf-icon">PDF</span><span class="pdf-title">Eighth Note (八分音符)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2022/06/practice-routine-no.1e6af8fe697a5e7b7b4e7bf92e7acace4b880e7aba0.pdf" data-pdf="practice-routine-no1"><span class="pdf-icon">PDF</span><span class="pdf-title">Practice Routine No.1 (每日練習第一章)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2022/11/dotted-note-e99984e9bb9ee99fb3e7aca6.pdf" data-pdf="dotted-note"><span class="pdf-icon">PDF</span><span class="pdf-title">Dotted Note (附點音符)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/06/practice-routine-no.2-e6af8fe697a5e7b7b4e7bf92e7acace4ba8ce7aba0.pdf" data-pdf="practice-routine-no2"><span class="pdf-icon">PDF</span><span class="pdf-title">Practice Routine No.2 (每日練習第二章)</span><span class="pdf-arrow">→</span></a></li></ul></section><section class="episode"><h2>Episode <span class="ep-num">2</span></h2><ul class="pdf-list"><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2022/11/sixteenth-note-e58d81e585ade58886e99fb3e7aca6.pdf" data-pdf="sixteenth-note"><span class="pdf-icon">PDF</span><span class="pdf-title">Sixteenth Note (十六分音符)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/09/part-and-texture-e881b2e983a8e88887e7b994e9ab94.pdf" data-pdf="part-and-texture"><span class="pdf-icon">PDF</span><span class="pdf-title">Part and Texture (聲部與織體)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2023/06/sharp-and-flat-e58d87e8999fe88887e9998de8999f.pdf" data-pdf="sharp-and-flat"><span class="pdf-icon">PDF</span><span class="pdf-title">Sharp and Flat (升號與降號)</span><span class="pdf-arrow">→</span></a></li><li><a class="pdf-link" href="https://yuanstudioca.files.wordpress.com/2024/05/duet-e4ba8ce9878de5a58f.pdf" data-pdf="duet"><span class="pdf-icon">PDF</span><span class="pdf-title">Duet (二重奏)</span><span class="pdf-arrow">→</span></a></li></ul></section></div></main>
 <footer data-i18n="footer">YUAN'S STUDIO</footer>
-<div class="pdf-modal" id="pdfModal" hidden role="dialog" aria-modal="true" aria-label="PDF"><div class="pdf-modal-bar"><button type="button" class="pdf-modal-back" id="pdfModalBack">← <span data-i18n="pdf.back">退回</span></button><span class="pdf-modal-title" id="pdfModalTitle"></span></div><iframe class="pdf-modal-frame" id="pdfModalFrame" title="PDF"></iframe></div>
+<div class="pdf-modal" id="pdfModal" hidden role="dialog" aria-modal="true" aria-label="PDF"><div class="pdf-modal-bar"><button type="button" class="pdf-modal-back" id="pdfModalBack">← <span data-i18n="pdf.back">退回</span></button><span class="pdf-modal-title" id="pdfModalTitle"></span></div><div class="pdf-modal-frame" id="pdfModalBody" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 10px 24px"></div></div>
 <script>
-(function(){"use strict";var loaded={},modal=document.getElementById("pdfModal"),frame=document.getElementById("pdfModalFrame"),titleEl=document.getElementById("pdfModalTitle"),curUrl=null,lastFocus=null,pushed=false;
-var closing=false,closeTimer=null;function show(url,title){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}closing=false;modal.classList.remove("closing");if(curUrl)URL.revokeObjectURL(curUrl);curUrl=url;titleEl.textContent=title||"PDF";try{frame.contentWindow.location.replace(url);}catch(e){frame.src=url;}modal.hidden=false;document.body.style.overflow="hidden";if(!pushed){try{history.pushState({pdf:1},"");pushed=true;}catch(e){}}document.getElementById("pdfModalBack").focus();}
-function close(fromPop){if(modal.hidden||closing)return;closing=true;modal.classList.add("closing");var wait=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?0:1100;closeTimer=setTimeout(function(){closeTimer=null;modal.hidden=true;modal.classList.remove("closing");closing=false;frame.removeAttribute("src");if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null;}document.body.style.overflow="";if(lastFocus)lastFocus.focus();if(pushed&&!fromPop){pushed=false;history.back();}else if(fromPop){pushed=false;}},wait);}
+(function(){"use strict";var loaded={},modal=document.getElementById("pdfModal"),bodyEl=document.getElementById("pdfModalBody"),titleEl=document.getElementById("pdfModalTitle"),lastFocus=null,pushed=false,renderSeq=0,docTask=null,pdfJsPromise=null;
+var closing=false,closeTimer=null;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfJsPromise)return pdfJsPromise;
+pdfJsPromise=new Promise(function(resolve,reject){var sc=document.createElement("script");sc.src="../assets/pdfjs/pdf.min.js?v=42";
+sc.onload=function(){if(!window.pdfjsLib){reject(new Error("pdf.js"));return;}try{pdfjsLib.GlobalWorkerOptions.workerSrc="../assets/pdfjs/pdf.worker.min.js?v=42";}catch(e){}resolve(window.pdfjsLib);};
+sc.onerror=function(){pdfJsPromise=null;reject(new Error("pdf.js load"));};document.head.appendChild(sc);});return pdfJsPromise;}
+function showBytes(bytes,title,href){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}closing=false;modal.classList.remove("closing");
+titleEl.textContent=title||"PDF";modal.hidden=false;document.body.style.overflow="hidden";
+if(!pushed){try{history.pushState({pdf:1},"");pushed=true;}catch(e){}}
+document.getElementById("pdfModalBack").focus();
+var seq=++renderSeq;bodyEl.scrollTop=0;
+bodyEl.innerHTML='<div style="text-align:center;color:#cbbfa5;padding:44px 20px">PDF 載入中…</div>';
+function fail(){if(seq!==renderSeq)return;bodyEl.innerHTML="";
+var d=document.createElement("div");d.style.cssText="text-align:center;color:#cbbfa5;padding:44px 20px;line-height:2";
+d.textContent="PDF 打不開。";if(href){var a=document.createElement("a");a.href=href;a.textContent="點這裡用瀏覽器打開原檔";a.style.color="#c9a15a";d.appendChild(document.createElement("br"));d.appendChild(a);}bodyEl.appendChild(d);}
+loadPdfJs().then(function(lib){if(seq!==renderSeq)return;
+var task=lib.getDocument({data:bytes,cMapUrl:"../assets/pdfjs/cmaps/",cMapPacked:true,standardFontDataUrl:"../assets/pdfjs/standard_fonts/"});
+docTask=task;return task.promise.then(function(doc){if(seq!==renderSeq)return;bodyEl.innerHTML="";
+var width=Math.min(bodyEl.clientWidth-20,860),dpr=Math.min(window.devicePixelRatio||1,2),chain=Promise.resolve();
+for(var pn=1;pn<=doc.numPages;pn++){(function(pageNo){chain=chain.then(function(){if(seq!==renderSeq)return;
+return doc.getPage(pageNo).then(function(page){if(seq!==renderSeq)return;
+var vp1=page.getViewport({scale:1}),scale=(width/vp1.width)*dpr,vp=page.getViewport({scale:scale});
+var canvas=document.createElement("canvas");canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
+canvas.style.cssText="display:block;width:100%;height:auto;margin:0 auto 14px;background:#fff;box-shadow:0 4px 22px rgba(0,0,0,.5)";
+bodyEl.appendChild(canvas);return page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;});});})(pn);}
+return chain;});}).catch(fail);}
+function close(fromPop){if(modal.hidden||closing)return;closing=true;modal.classList.add("closing");renderSeq++;
+if(docTask){try{docTask.destroy();}catch(e){}docTask=null;}
+var wait=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?0:1100;
+closeTimer=setTimeout(function(){closeTimer=null;modal.hidden=true;modal.classList.remove("closing");closing=false;bodyEl.innerHTML="";document.body.style.overflow="";if(lastFocus)lastFocus.focus();if(pushed&&!fromPop){pushed=false;history.back();}else if(fromPop){pushed=false;}},wait);}
 document.getElementById("pdfModalBack").addEventListener("click",function(){close(false);});
 window.addEventListener("popstate",function(){if(!modal.hidden)close(true);});
 modal.addEventListener("click",function(e){if(e.target===modal)close(false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)close(false);});
-function openPdf(slug,title){var b64=(window.__PDF_DATA||{})[slug];if(!b64)return;
+function openPdf(slug,title,href){var b64=(window.__PDF_DATA||{})[slug];if(!b64){if(href)window.location.href=href;return;}
 var bin=atob(b64),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-show(URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),title);}
+showBytes(bytes,title,href);}
 document.querySelectorAll("[data-pdf]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();lastFocus=a;
 var slug=a.getAttribute("data-pdf"),t=a.querySelector(".pdf-title"),title=t?t.textContent:"PDF";
-if(loaded[slug]){openPdf(slug,title);return;}
+if(loaded[slug]){openPdf(slug,title,a.href);return;}
 var sc=document.createElement("script");sc.src="../files/"+slug+".js?v=20261230z30";
-sc.onload=function(){loaded[slug]=true;openPdf(slug,title);};
-sc.onerror=function(){show(a.href,title);};
+sc.onload=function(){loaded[slug]=true;openPdf(slug,title,a.href);};
+sc.onerror=function(){window.location.href=a.href;};
 document.head.appendChild(sc);});});})();
 </script>
 <script src="../i18n.js?v=20261230z85"></script><script src="../gate.js?v=20261230z42"></script></body></html>

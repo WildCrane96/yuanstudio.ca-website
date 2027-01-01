@@ -547,7 +547,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-41";
+var PAGE_VERSION = "v2027.01.01-42";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1395,10 +1395,10 @@ function loadPdfJs(){
   if(pdfJsPromise) return pdfJsPromise;
   pdfJsPromise = new Promise(function(resolve, reject){
     var sc = document.createElement("script");
-    sc.src = "assets/pdfjs/pdf.min.js?v=40";
+    sc.src = "assets/pdfjs/pdf.min.js?v=42";
     sc.onload = function(){
       if(!window.pdfjsLib){ reject(new Error("pdf.js")); return; }
-      try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js?v=40"; }catch(e){}
+      try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js?v=42"; }catch(e){}
       resolve(window.pdfjsLib);
     };
     sc.onerror = function(){ pdfJsPromise = null; reject(new Error("pdf.js load")); };
