@@ -349,6 +349,9 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 .postTranslation{margin-top:10px;padding:12px 14px;border-left:2px solid var(--gold);background:rgba(255,255,255,.025);border-radius:0 12px 12px 0}
 .postTranslation .tl{color:var(--muted);font-size:11.5px;letter-spacing:.14em;margin-bottom:6px}
 .postTranslation .tt{font-size:14.5px;line-height:1.8;word-break:break-word;white-space:pre-wrap}
+/* 純文字帖：翻譯在文字框裡面（2027-01-01 稀源），不掛框外 */
+.postText.big .postTrans{margin-top:12px;white-space:normal}
+.postText.big .postTranslation{margin-top:8px}
 .postComments{margin-top:10px;display:flex;flex-direction:column;gap:7px}
 .postComment{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.65;word-break:break-word}
 .postComment .avatar{width:27px;height:27px;aspect-ratio:1;flex:none;font-size:12px;margin-top:1px}
@@ -653,7 +656,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-72";
+var PAGE_VERSION = "v2027.01.01-73";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -3178,7 +3181,9 @@ function renderPost(post){
     if(!row.classList.contains("hidden")) input.focus();
   };
   actions.appendChild(likeBtn); actions.appendChild(commentBtn);
-  if(transWrap) el.appendChild(transWrap);
+  // 純文字帖翻譯進文字框內；圖文帖維持框外（說明文字下方）
+  if(transWrap && !post.att_id && tx) tx.appendChild(transWrap);
+  else if(transWrap) el.appendChild(transWrap);
   el.appendChild(actions); el.appendChild(likersEl); el.appendChild(commentsEl); el.appendChild(replyBar); el.appendChild(row);
   return el;
 }
