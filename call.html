@@ -380,6 +380,16 @@ body.ny .postHead .avatar{box-shadow:0 0 0 2px #1a1712,0 0 0 3.5px rgba(232,201,
 #composeBox{background:linear-gradient(165deg,rgba(243,231,207,.06),rgba(200,164,93,.05));border:1px solid rgba(200,164,93,.35);border-radius:22px;padding:18px;margin:10px 0 6px;box-shadow:0 14px 34px rgba(0,0,0,.42)}
 #momentsEmpty{border:1px dashed rgba(200,164,93,.35);border-radius:24px;margin-top:16px;background:radial-gradient(100% 120% at 50% 0%,rgba(200,164,93,.12),transparent 65%)}
 #postsMore{border-radius:999px;border:1px solid rgba(200,164,93,.45);color:var(--gold2);background:rgba(200,164,93,.08);letter-spacing:.2em;padding:12px}
+
+/* 日常去邊框（2027-01-01 稀源：手機屏幕小，邊框再壓縮更窄）：全寬貼邊，金色層次保留 */
+.post{margin:0 -20px;padding:22px 20px 18px;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid rgba(200,164,93,.16)}
+.post:last-child{border-bottom:0}
+.post::before{left:0;right:0}
+.postImg{margin-left:-20px;margin-right:-20px;border:0;border-radius:0;box-shadow:none}
+.postText.big{margin-left:-20px;margin-right:-20px;border:0;border-radius:0;padding:28px 20px 24px}
+.postSkel{margin:16px -20px;border-radius:0}
+#composeBox{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
+#momentsEmpty{margin-left:-20px;margin-right:-20px;border-left:0;border-right:0;border-radius:0}
 /* @ 提及 */
 .mention{color:var(--gold2);font-weight:600}
 .mentionChip{color:var(--gold2);font-weight:600;background:rgba(200,164,93,.16);border-radius:6px;padding:0 3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -635,7 +645,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-52";
+var PAGE_VERSION = "v2027.01.01-53";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
