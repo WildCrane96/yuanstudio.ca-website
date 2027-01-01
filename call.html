@@ -508,7 +508,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-35";
+var PAGE_VERSION = "v2027.01.01-36";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -659,13 +659,17 @@ function applyLang(){
 
 function api(path, opts){
   opts = opts || {};
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 15000) : null;
   return fetch(API_BASE + path, {
     method: opts.method || "GET",
     headers: {"Content-Type":"application/json", "Authorization":"Bearer " + token},
-    body: opts.body ? JSON.stringify(opts.body) : undefined
-  }).then(function(r){ return r.json().then(function(d){
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(r){ if(timer) clearTimeout(timer); return r.json().then(function(d){
     if(!r.ok){ var err = new Error(trErr(d.error) || ("HTTP " + r.status)); err.raw = d.error; throw err; } return d; }); },
-  function(err){ // 網絡失敗（Failed to fetch）：切 cn 反代重試一次，之後都走 cn
+  function(err){ if(timer) clearTimeout(timer);
+    // 網絡失敗/超時：切 cn 反代重試一次，之後都走 cn；已在 cn 就把錯誤拋給調用方重試
     if(switchApiToCn()) return api(path, opts);
     throw err;
   });
@@ -1033,8 +1037,29 @@ var remarkMap = {};
 function dispName(id, fallback, remark){
   return remark || remarkMap[id] || fallback || "";
 }
+var friendsRetry = 0;
 function loadFriends(){
+  // 先用上次緩存秒顯，網絡抖動時不至於一片空白誤報「還沒有好友」
+  if(!friends.length){
+    try{
+      var cached = JSON.parse(localStorage.getItem("call_friends_cache") || "[]");
+      if(cached && cached.list && cached.list.length && me && cached._uid === me.id){ friends = cached.list || []; }
+    }catch(e){}
+    if(friends.length) renderFriends({friends:friends, requests:[]}, true);
+    else if(!$("friendList").querySelector(".friend")) $("friendList").innerHTML = '<p class="note">' + t("loading") + '</p>';
+  }
   api("/api/friends").then(function(d){
+    friendsRetry = 0;
+    try{ localStorage.setItem("call_friends_cache", JSON.stringify({_uid: me && me.id, list: (d.friends||[]).map(function(f){
+      return {id:f.id, username:f.username, display_name:f.display_name, remark:f.remark,
+              avatar:(f.avatar && f.avatar.length < 20000) ? f.avatar : null}; })})); }catch(e){}
+    renderFriends(d, false);
+  }).catch(function(e){
+    if(e.raw === "未登入" || /未登入/.test(e.message)){ localStorage.removeItem("call_token"); location.reload(); return; }
+    if(friendsRetry < 5){ friendsRetry++; setTimeout(loadFriends, 2000 * friendsRetry); }
+  });
+}
+function renderFriends(d, fromCache){
     friends = d.friends;
     remarkMap = {};
     friends.forEach(function(f){ if(f.remark) remarkMap[f.id] = f.remark; });
@@ -1074,7 +1099,6 @@ function loadFriends(){
           .then(loadFriends).catch(function(e){uiAlert(e.message)}); }; });
       $("reqList").appendChild(div);
     });
-  }).catch(function(e){ if(e.raw === "未登入" || /未登入/.test(e.message)){ localStorage.removeItem("call_token"); location.reload(); } });
 }
 $("addBtn").onclick = function(){
   api("/api/friends/request", {method:"POST", body:{username:$("addUser").value.trim()}})
