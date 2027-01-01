@@ -116,7 +116,7 @@ h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14p
 }
 @media(max-width:412px){.names{padding:0 14px}.names span{font-size:1rem}}
 
-</style><style>/*z113 safe-area下限38px剛好避開狀態欄避三星狀態欄；音樂/寫真改50/50一半一半（取代z112的67/33，音樂太大），臉位沿用z94對準*/@media(max-width:760px){.top{top:calc(14px + max(env(safe-area-inset-top,0px),38px))}.music{flex:0 0 50%}.photo{flex:0 0 50%}.wrap::after{top:50%}}</style><style>/*z114 字標真居中補償*/@media(max-width:760px){.top{text-indent:.22em;opacity:.95}}</style></head><body>
+</style><style>/*z113 safe-area下限38px剛好避開狀態欄避三星狀態欄；音樂/寫真改50/50一半一半（取代z112的67/33，音樂太大），臉位沿用z94對準*/@media(max-width:760px){.top{top:calc(14px + max(env(safe-area-inset-top,0px),38px))}.music{flex:0 0 50%}.photo{flex:0 0 50%}.wrap::after{top:50%}}</style><style>/*z114 字標真居中補償*/@media(max-width:760px){.top{text-indent:.22em;opacity:.95}}</style><style>/*z120 新年主封面飄雪：canvas 疊在照片與標題之上、字標之下，不擋點擊；季節外 JS 不啟動*/#snow{position:fixed;inset:0;z-index:4;pointer-events:none}</style></head><body>
 <div class="top">YUAN'S STUDIO</div>
 <main class="wrap">
 <a class="panel music" href="music.html" aria-label="進入音樂網站">
@@ -132,7 +132,7 @@ h1{font-size:2.3rem}.label{bottom:5%}.names{bottom:calc(5% + 118px)}.top{top:14p
 <span class="names"><span>朝霧澪羽</span><span>韓藝琳</span></span>
 <span class="label"><span class="kicker">Photobook</span><h1>寫真</h1><span class="sub">澪羽 × 藝琳</span><span class="line"></span></span>
 </a>
-</main><script>
+</main><canvas id="snow" aria-hidden="true"></canvas><script>
 (function(){
 var wrap=document.querySelector(".wrap"),leaving=false;
 var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -151,5 +151,47 @@ window.addEventListener("pageshow",function(){
 leaving=false;wrap.classList.remove("leaving");document.body.classList.remove("leaving");
 document.querySelectorAll(".panel.chosen").forEach(function(p){p.classList.remove("chosen");});
 });
+})();
+</script><script>
+/* z120 新年飄雪：12/20–1/15 自動下，季節外不啟動；?snow=1 強制開、?snow=0 強制關（方便預覽/關閉） */
+(function(){
+var q=new URLSearchParams(location.search).get("snow");
+var now=new Date(),m=now.getMonth()+1,d=now.getDate();
+var season=(m===12&&d>=20)||(m===1&&d<=15);
+if(q==="0"||(q!=="1"&&!season))return;
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var cv=document.getElementById("snow"),ctx=cv.getContext("2d");
+var W=0,H=0,flakes=[],raf=0,last=0;
+function resize(){
+var dpr=Math.min(window.devicePixelRatio||1,1.5);
+W=window.innerWidth;H=window.innerHeight;
+cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+ctx.setTransform(dpr,0,0,dpr,0,0);
+var n=Math.min(90,Math.max(36,Math.round(W*H/22000)));
+flakes=[];
+for(var i=0;i<n;i++)flakes.push(spawn(true));
+}
+function spawn(anywhere){
+var depth=Math.random();
+return{x:Math.random()*W,y:anywhere?Math.random()*H:-8,
+r:.8+depth*2.1,vy:16+depth*34,vx:-6+Math.random()*12,
+ph:Math.random()*Math.PI*2,sw:.4+Math.random()*.9,
+a:.25+depth*.55};
+}
+function frame(t){
+raf=requestAnimationFrame(frame);
+if(document.hidden){last=t;return;}
+var dt=Math.min((t-last)/1000,.05)||0;last=t;
+ctx.clearRect(0,0,W,H);
+for(var i=0;i<flakes.length;i++){var f=flakes[i];
+f.ph+=dt*f.sw;f.y+=f.vy*dt;f.x+=(f.vx+Math.sin(f.ph)*9)*dt;
+if(f.y>H+8){flakes[i]=spawn(false);continue;}
+if(f.x<-8)f.x=W+8;else if(f.x>W+8)f.x=-8;
+ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+ctx.fillStyle="rgba(255,255,255,"+f.a+")";ctx.fill();
+}
+}
+resize();raf=requestAnimationFrame(frame);
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(resize,200);});
 })();
 </script></body></html>
