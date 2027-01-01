@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>好友聯絡 · Yuan Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<!-- 字體異步加載不擋首屏：中國大陸 fonts.googleapis.com 被牆，同步 stylesheet 會卡住白屏等超時；先用系統襯線顯示，字體到了再換 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet"></noscript>
+<link rel="preconnect" href="https://cn.yuanstudio.ca">
 <style>
 :root{--bg:#100f0d;--panel:#171512;--panel2:#201d18;--ink:#f3e7cf;--muted:rgba(243,231,207,.5);--gold:#c8a45d;--gold2:#e8c98a;--line:rgba(243,231,207,.1);--danger:#c07a6d;--ok:#a8bfa5}
 *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}button,a{outline:none}button:focus-visible,a:focus-visible{outline:1px solid rgba(200,164,93,.6);outline-offset:2px}#msgInput{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}html,body{margin:0;overflow-x:hidden;max-width:100vw;overscroll-behavior-x:none;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;-webkit-font-smoothing:antialiased}
@@ -681,7 +682,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-91";
+var PAGE_VERSION = "v2027.01.01-92";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1236,7 +1237,7 @@ function enterHome(){
   }
   if(q.get("group")) pendingGroup = {id:+q.get("group"), name:q.get("name")||t("groupChat")};
   else if(q.get("chat")) pendingChat = {id:+q.get("chat"), display_name:q.get("name")||t("friend")};
-  loadUnread(); loadFriends(); loadGroups(); connectWs(); reportFcmToken(); loadPostsUnread();
+  loadUnread(); loadFriends(); loadGroups(); connectWs(); reportFcmToken(); setTimeout(loadPostsUnread, 3000);
   if(q.get("moments")) setTimeout(function(){ if(!momentsOpen) openMoments(); }, 60);
 }
 
@@ -3768,7 +3769,7 @@ function checkPageVersion(){
     if(m && m[1] !== PAGE_VERSION){ pageUpdatePending = m[1]; applyPageUpdate(); }
   }).catch(function(){}).then(function(){ pageVerChecking = false; });
 }
-setTimeout(checkPageVersion, 3000);
+setTimeout(function(){ var c=navigator.connection; if(c && /2g/.test(c.effectiveType||"")) return; checkPageVersion(); }, 20000);
 setInterval(applyPageUpdate, 5000); // 通話等結束後補上推遲的重載
 document.addEventListener("visibilitychange", function(){
   if(document.hidden) return;
