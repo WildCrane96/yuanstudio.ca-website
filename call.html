@@ -470,8 +470,11 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
 .postPdf{padding:22px 16px}
 #videoViewerClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid rgba(243,231,207,.3);background:rgba(16,15,13,.5);color:#f3e7cf;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .composePlus{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}.composePlus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.msg .callRec{display:inline-flex;align-items:center;gap:7px}
-.msg.callMsg{cursor:default}
+.msg .callRec{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center}
+.msg .callRec svg{flex:0 0 auto;display:block}
+.msg.callMsg{cursor:default;align-self:center;text-align:center}
+.msg.callMsg .sender{text-align:center}
+.msg.callMsg .time{left:50%;right:auto;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -674,7 +677,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-82";
+var PAGE_VERSION = "v2027.01.01-83";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
