@@ -521,7 +521,7 @@ body.ny .postHead .avatar{box-shadow:0 0 0 2px #1a1712,0 0 0 3.5px rgba(232,201,
 <div id="homeCard" class="hidden">
   <div class="card">
     <div class="row">
-      <div class="avatar" id="myAvatar" style="cursor:pointer" data-i18n-title="profile" title="個人主頁"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b><div class="note" style="text-align:left" id="myId"></div></div>
+      <div class="avatar" id="myAvatar" style="cursor:pointer" data-i18n-title="profile" title="個人主頁"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b></div>
       <button class="small hidden" id="smsBtn" data-i18n="sms">短信</button><button class="small" id="settingsBtn" data-i18n="settings">設定</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
     </div>
   </div>
@@ -696,7 +696,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-66";
+var PAGE_VERSION = "v2027.01.01-67";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -844,7 +844,6 @@ function applyLang(){
   $("authToggle").textContent = registering ? t("haveAccount") : t("firstUse");
   $("hangLabel").textContent = (callIncoming && !callAnswered) ? t("reject") : t("hangup");
   if(statusKey) $("callStatus").textContent = t(statusKey) + statusArg;
-  if(me) $("myId").textContent = t("myUsername", {u: me.username});
   if(chatGroup && !chatGroup.avatar) $("chatAvatar").innerHTML = GROUP_AVATAR;
   document.querySelectorAll(".langOpts button").forEach(function(b){
     b.classList.toggle("on", b.dataset.lang === LANG);
@@ -1186,7 +1185,6 @@ function enterHome(){
   $("myName").textContent = me.display_name;
   $("smsBtn").classList.toggle("hidden", !(me && me.id === 1));
   $("myAvatar").innerHTML = avatarHtml(me);
-  $("myId").textContent = t("myUsername", {u: me.username});
   // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
   var q = new URLSearchParams(location.search);
   if(q.get("incoming")){
@@ -3515,7 +3513,6 @@ $("profileUsernameBtn").onclick = function(){
   return api("/api/me/username", {method:"POST", body:{username:name}}).then(function(d){
     me.username = d.username;
     localStorage.setItem("call_me", JSON.stringify(me));
-    $("myId").textContent = t("myUsername", {u: me.username});
     if(profileUser && profileUser.id === me.id){
       profileUser.username = d.username;
       $("profileUsername").textContent = "@" + d.username;
