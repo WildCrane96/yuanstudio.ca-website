@@ -194,7 +194,18 @@ function uiDlgNext(){
   document.body.appendChild(mask);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ mask.classList.add("show"); }); });
 }
-function uiAlert(msg){ return uiDialog({title:String(msg == null ? "" : msg)}); }
+function humanErr(msg){
+  var s = String(msg == null ? "" : msg).trim();
+  if(!s) return "出了點問題，請稍後重試";
+  var key = null;
+  if(/(signal is aborted|aborted without reason|AbortError|Failed to fetch|NetworkError|Load failed|network|timed?\s?out|timeout|Unexpected end of JSON|JSON input|SyntaxError|HTTP\s*[45]\d\d)/i.test(s)) key = "連接中斷，請檢查網絡後重試";
+  else if(!/[\u4e00-\u9fff]/.test(s) && /[A-Za-z]{3,}/.test(s)) key = "出了點問題，請稍後重試";
+  if(!key) return s;
+  var c1 = s.indexOf("："), c2 = s.indexOf(": "); var ci = c1 < 0 ? c2 : (c2 < 0 ? c1 : Math.min(c1, c2));
+  var pre = (ci > 0 && ci < 40) ? s.slice(0, ci + 1) : "";
+  return pre + key;
+}
+function uiAlert(msg){ return uiDialog({title:humanErr(msg)}); }
 window.addEventListener("popstate", function(){ if(uiDlgClose) uiDlgClose(); });
 
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
@@ -218,10 +229,10 @@ function api(path, body){
     body: body ? JSON.stringify(body) : undefined
   }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(d){
-      if(!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+      if(!r.ok) throw new Error(d.error && /[\u4e00-\u9fff]/.test(d.error) ? d.error : "連接中斷，請檢查網絡後重試");
       return d;
     });
-  });
+  }).catch(function(e){ throw new Error(humanErr(e && e.message)); });
 }
 
 function loadStatus(){
@@ -234,7 +245,7 @@ function loadStatus(){
       $("cfgBanner").classList.add("hidden");
     }
   }).catch(function(e){
-    $("cfgBanner").textContent = e.message;
+    $("cfgBanner").textContent = humanErr(e.message);
     $("cfgBanner").classList.remove("hidden");
   });
 }
@@ -258,7 +269,7 @@ function loadList(){
       el.onclick = function(){ openChat(el.getAttribute("data-peer")); };
     });
   }).catch(function(e){
-    $("convList").innerHTML = '<p class="note">'+esc(e.message)+'</p>';
+    $("convList").innerHTML = '<p class="note">'+esc(humanErr(e.message))+'</p>';
   });
 }
 
@@ -273,7 +284,7 @@ function loadMsgs(){
   if(!currentPeer) return Promise.resolve();
   return api("/api/sms/messages?peer=" + encodeURIComponent(currentPeer))
     .then(function(d){ renderMsgs(d.messages); })
-    .catch(function(e){ $("msgs").innerHTML = '<p class="note">'+esc(e.message)+'</p>'; });
+    .catch(function(e){ $("msgs").innerHTML = '<p class="note">'+esc(humanErr(e.message))+'</p>'; });
 }
 function openChat(peer){
   currentPeer = peer;
