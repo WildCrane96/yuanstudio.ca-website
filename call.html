@@ -117,6 +117,11 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(36px + env(safe-are
 #micBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted);-webkit-user-select:none;user-select:none}
 #micBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #micBtn.rec svg{stroke:#e08a7a}
+#sttBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+#sttBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sttBtn.rec svg{stroke:#e08a7a}
+#sttBtn.rec{animation:sttPulse 1s ease-in-out infinite}
+@keyframes sttPulse{0%,100%{background:rgba(224,138,122,.08)}50%{background:rgba(224,138,122,.28)}}
 #recBar{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-top:10px;background:rgba(224,138,122,.12);border:1px solid rgba(224,138,122,.35);border-radius:12px;font-size:14px}
 #recBar .dot{width:10px;height:10px;border-radius:50%;background:#e08a7a;animation:recPulse 1s infinite}
 @keyframes recPulse{50%{opacity:.25}}
@@ -618,7 +623,7 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
   <div id="msgs"></div>
   <div id="quoteBar" class="hidden"><div class="qb"><b id="quoteName"></b><span class="qt" id="quoteText"></span></div><button id="quoteCancel" type="button" title="取消引用">×</button></div>
   <div id="recBar" class="hidden"><span class="dot"></span><span id="recWave" aria-hidden="true"></span><span class="rt" id="recText"></span><button id="recCancel" type="button">取消</button><button id="recSend" type="button">發送</button></div>
-  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="micBtn" type="button" title="語音條"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
+  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="micBtn" type="button" title="語音條"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><button id="sttBtn" type="button" title="語音轉文字"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
   <div id="emojiPanel" class="hidden"><div id="emojiPages"></div><div id="emojiDots"></div></div>
 </div>
 </main>
@@ -678,7 +683,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-84";
+var PAGE_VERSION = "v2027.01.01-85";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -2467,6 +2472,38 @@ function insertEmoji(e){
   input.dispatchEvent(new Event("input", {bubbles:true}));
   // 不 focus、不滾動：面板和鍵盤狀態保持原樣，方便連點
 }
+
+// 語音轉文字：點一下說話，識別結果填入輸入框可編輯再發
+(function(){
+  var btn=$("sttBtn"); if(!btn) return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null, listening=false, baseText="";
+  btn.addEventListener("mousedown",function(e){e.preventDefault();});
+  btn.onclick=function(){
+    if(listening){ if(rec) rec.stop(); return; }
+    if(window.YuanCall && YuanCall.startSpeechInput){
+      baseText=$("msgInput").innerText.replace(/\s+$/,"");
+      window.__sttResult=function(txt){ $("msgInput").innerText=(baseText?baseText+" ":"")+txt; };
+      window.__sttEnd=function(){ listening=false; btn.classList.remove("rec"); $("msgInput").focus(); };
+      var lg=LANG==="zh"?"zh-TW":LANG==="ja"?"ja-JP":LANG==="fr"?"fr-FR":"en-US";
+      if(YuanCall.startSpeechInput(lg)){ listening=true; btn.classList.add("rec"); return; }
+    }
+    if(!SR){ uiAlert(LANG==="zh"?"這個瀏覽器不支持語音轉文字":LANG==="ja"?"このブラウザは音声入力に対応していません":LANG==="fr"?"Ce navigateur ne prend pas en charge la dictée":"Speech input is not supported in this browser"); return; }
+    rec=new SR();
+    rec.lang=LANG==="zh"?"zh-TW":LANG==="ja"?"ja-JP":LANG==="fr"?"fr-FR":"en-US";
+    rec.interimResults=true; rec.continuous=false;
+    baseText=$("msgInput").innerText.replace(/\s+$/,"");
+    rec.onstart=function(){ listening=true; btn.classList.add("rec"); };
+    rec.onresult=function(e){
+      var txt="";
+      for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
+      $("msgInput").innerText=(baseText?baseText+" ":"")+txt;
+    };
+    rec.onerror=function(){ listening=false; btn.classList.remove("rec"); };
+    rec.onend=function(){ listening=false; btn.classList.remove("rec"); $("msgInput").focus(); };
+    try{ rec.start(); }catch(e){}
+  };
+})();
 $("sendBtn").onclick = sendMsg;
 $("chatVoice").onclick = function(){ if(chatGroup) startGroupCall(chatGroup, "voice"); else if(chatPeer) startCall(chatPeer, "voice"); };
 // 群頭像點按放大查看（2027-01-01 稀源：點頭像應該放大，不是更改照片；換群頭像移去群設定）
