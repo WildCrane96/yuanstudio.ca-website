@@ -81,6 +81,13 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(36px + env(safe-are
 .msg.hasReact{margin-bottom:11px}
 .msg.me{align-self:flex-end;background:rgba(200,164,93,.2);border-bottom-right-radius:6px}
 .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:6px}
+.msg.enter{animation:msgIn .42s cubic-bezier(.22,.9,.28,1) both;will-change:transform,opacity}
+.msg.enter.me{transform-origin:100% 100%}
+.msg.enter.them{transform-origin:0 100%}
+@keyframes msgIn{0%{opacity:0;transform:translateY(20px) scale(.94)}55%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
+#sendBtn{transition:transform .15s ease,background .15s ease}
+#sendBtn:active{transform:scale(.93);background:rgba(200,164,93,.3)}
+@media (prefers-reduced-motion:reduce){.msg.enter{animation:none}}
 #sendRow{display:flex;gap:8px;width:100%;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 #msgInput{flex:1;min-width:0;min-height:46px;max-height:118px;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
 #sendBtn{flex:none;height:46px;min-height:46px;border:1px solid rgba(200,164,93,.55);border-radius:999px;background:rgba(200,164,93,.14);color:var(--gold2);padding:0 18px;font-size:15px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
@@ -682,7 +689,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-59";
+var PAGE_VERSION = "v2027.01.01-60";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -2032,6 +2039,7 @@ function bindLongPress(d, q){
 function addMsg(text, mine, senderName, ts, opts){
   opts = opts || {};
   var d = document.createElement("div"); d.className = "msg " + (mine?"me":"them");
+  if(!opts.noScroll && !opts.beforeNode) d.classList.add("enter"); // 實時發送/接收滑入，歷史渲染不動畫
   if(opts.id) d.dataset.mid = opts.id;
   d.dataset.ts = ts || Date.now();
   if(opts.recalled){
@@ -2041,7 +2049,7 @@ function addMsg(text, mine, senderName, ts, opts){
     var rtm = document.createElement("span"); rtm.className = "time"; rtm.textContent = fmtTime(ts || Date.now());
     d.appendChild(rtm);
     if(opts.beforeNode) $("msgs").insertBefore(d, opts.beforeNode); else $("msgs").appendChild(d);
-    if(!opts.noScroll) $("msgs").scrollTop = $("msgs").scrollHeight;
+    if(!opts.noScroll){ var mb=$("msgs"); requestAnimationFrame(function(){ mb.scrollTo({top:mb.scrollHeight,behavior:"smooth"}); }); }
     return d;
   }
   var myName = mine ? (me && me.display_name) : (senderName || (chatPeer && chatPeer.display_name) || "");
@@ -2099,7 +2107,7 @@ function addMsg(text, mine, senderName, ts, opts){
   d.appendChild(tm);
   if(opts.reactions) renderReactPill(d, opts.reactions, false);
   if(opts.beforeNode) $("msgs").insertBefore(d, opts.beforeNode); else $("msgs").appendChild(d);
-  if(!opts.noScroll) $("msgs").scrollTop = $("msgs").scrollHeight;
+  if(!opts.noScroll){ var mb=$("msgs"); requestAnimationFrame(function(){ mb.scrollTo({top:mb.scrollHeight,behavior:"smooth"}); }); }
   return d;
 }
 function fmtTime(ts){
