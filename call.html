@@ -103,6 +103,16 @@ body.emoji-open #sendRow{padding-bottom:8px}
 #emojiDots span{width:6px;height:6px;border-radius:50%;background:rgba(243,231,207,.25);transition:all .2s}
 #emojiDots span.on{width:16px;border-radius:3px;background:var(--gold)}
 #callView{display:none;position:fixed;inset:0;background:#000;z-index:50}
+#callBackBtn{position:absolute;z-index:7;top:calc(14px + env(safe-area-inset-top));left:14px;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(243,231,207,.28);background:rgba(16,15,13,.35);backdrop-filter:blur(6px)}
+#callBackBtn svg{width:22px;height:22px;fill:none;stroke:#f3e7cf;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 通話懸浮窗（微信式，2027-01-01 稀源定）：返回/回主畫面後通話縮成可拖小窗，點按回通話畫面 */
+#callFloat{display:none;position:fixed;z-index:60;width:88px;border-radius:16px;overflow:hidden;background:#201d18;border:1px solid rgba(200,164,93,.55);box-shadow:0 10px 30px rgba(0,0,0,.55);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#callFloat .cfMedia{position:relative;width:100%;aspect-ratio:3/4;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 78%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#callFloat .cfMedia .avatar{width:52px;height:52px;font-size:22px}
+#callFloat .cfMedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0a0908}
+#callFloat .cfBar{padding:5px 6px 6px;text-align:center;background:rgba(16,15,13,.92);pointer-events:none}
+#callFloat .cfName{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#callFloat .cfTime{font-size:11px;color:var(--gold2);letter-spacing:.08em;margin-top:1px}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0908;z-index:1}
 #localVideo{position:absolute;right:16px;bottom:124px;width:104px;height:140px;object-fit:cover;border-radius:16px;border:1px solid rgba(243,231,207,.25);transform:scaleX(-1);background:#000;z-index:5}
 #callAvatar{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2a251c,#100f0d 72%);transition:opacity .5s}
@@ -455,8 +465,12 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
 <div id="videoViewer" class="hidden"><video id="videoViewerVideo" controls playsinline></video><button id="videoViewerClose" type="button" title="關閉">×</button></div>
 <div id="imgViewer" class="hidden"><img id="imgViewerImg" alt=""><button id="imgViewerClose" type="button" title="關閉">×</button></div>
 
+<!-- 通話懸浮窗 -->
+<div id="callFloat"><div class="cfMedia" id="cfMedia"></div><div class="cfBar"><div class="cfName" id="cfName"></div><div class="cfTime" id="cfTime"></div></div></div>
+
 <!-- 通話 -->
 <div id="callView">
+  <button id="callBackBtn" class="hidden" data-i18n-title="back" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <video id="remoteVideo" autoplay playsinline></video>
   <div id="callAvatar"><div class="big" id="callAvatarBig"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5" cy="14.6" rx="1.6" ry="3" fill="#3a485f" transform="rotate(16 5 14.6)"/><ellipse cx="19" cy="14.6" rx="1.6" ry="3" fill="#3a485f" transform="rotate(-16 19 14.6)"/><ellipse cx="8.8" cy="21.25" rx="1.9" ry=".85" fill="#e89b4a"/><ellipse cx="15.2" cy="21.25" rx="1.9" ry=".85" fill="#e89b4a"/><ellipse cx="12" cy="12.8" rx="7" ry="7.8" fill="#4a5a75"/><ellipse cx="12" cy="15.8" rx="4.4" ry="4.6" fill="#f3e7cf"/><ellipse cx="12" cy="10.1" rx="5.1" ry="4.2" fill="#faf4e6"/><ellipse cx="7.55" cy="12" rx="1.35" ry=".8" fill="#f2a7a0" opacity=".8"/><ellipse cx="16.45" cy="12" rx="1.35" ry=".8" fill="#f2a7a0" opacity=".8"/><circle cx="9.6" cy="9.8" r="1.35" fill="#20242c"/><circle cx="14.4" cy="9.8" r="1.35" fill="#20242c"/><circle cx="9.15" cy="9.3" r=".45" fill="#fff"/><circle cx="13.95" cy="9.3" r=".45" fill="#fff"/><circle cx="10.15" cy="10.35" r=".22" fill="#fff"/><circle cx="14.95" cy="10.35" r=".22" fill="#fff"/><path d="M10.9 11.3h2.2L12 12.8Z" fill="#ee963c"/><path d="M17.4 2.9l.35 1.15 1.15.35-1.15.35-.35 1.15-.35-1.15-1.15-.35 1.15-.35Z" fill="#e8c98a"/></svg></div></div>
   <video id="localVideo" autoplay playsinline muted></video>
@@ -494,7 +508,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-34";
+var PAGE_VERSION = "v2027.01.01-35";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -607,13 +621,13 @@ function uiPrompt(title, value, password){
 
 var callIncoming = false, callAnswered = false, statusKey = null, statusArg = "";
 // 接通/已點接聽：接聽鈕連同外層容器和「接聽」標籤一起消失，掛斷標籤由拒絕切回掛斷
-function markAnswered(){ callAnswered = true; $("hangLabel").textContent = t("hangup");
+function markAnswered(){ callAnswered = true; $("hangLabel").textContent = t("hangup"); $("callBackBtn").classList.remove("hidden");
   var w = $("answerWrap");
   if(w.classList.contains("hidden") || w.classList.contains("fading")) return;
   w.style.width = w.offsetWidth + "px"; // 先定寬再收，剩下按鈕平滑滑向中央
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.classList.add("fading"); }); });
   setTimeout(function(){ w.classList.add("hidden"); w.classList.remove("fading"); w.style.width = ""; }, 450); }
-function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callStatus").textContent = t(key) + statusArg; }
+function setStatus(key, arg){ statusKey = key; statusArg = arg || ""; $("callStatus").textContent = t(key) + statusArg; var cf = $("cfTime"); if(cf) cf.textContent = t(key) + statusArg; }
 /* 新年動效：日本時間 1/1-1/15 自動顯示，過期自動消失；設定可手動關（localStorage nyFx=off） */
 function nySeason(){ try{ var p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'}).formatToParts(new Date()); var m=+p.find(function(x){return x.type==='month'}).value, d=+p.find(function(x){return x.type==='day'}).value; return m===1&&d<=15; }catch(e){ return false; } }
 function applyNyFx(){ var on=nySeason()&&localStorage.getItem('nyFx')!=='off'; document.body.classList.toggle('ny',on); var sw=document.getElementById('nySwitch'); if(sw) sw.classList.toggle('on',localStorage.getItem('nyFx')!=='off'); }
@@ -1264,7 +1278,7 @@ function openGroup(g){ clearQuote(); hideMsgMenu();
   openChatCommon(true, g, loadChatCache(chatCacheKey(true, g.id)));
 }
 function leaveChat(){ closeEmojiPanel(); clearQuote(); hideMsgMenu(); chatPeer=null; chatGroup=null; chatState=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; backHome(); loadUnread(); loadFriends(); loadGroups(); }
-window.addEventListener("popstate", function(){ if(uiDlgClose){ uiDlgClose(); return; } if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(!$("videoViewer").classList.contains("hidden")){ closeVideoViewer(); return; } if(profileOpen){ closeProfile(); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
+window.addEventListener("popstate", function(){ if(callPopSuppress){ callPopSuppress = false; return; } if(uiDlgClose){ uiDlgClose(); return; } if(callPeer && $("callView").style.display !== "none"){ if(canMinimizeCall()) minimizeCall(); else history.pushState({call:1},""); return; } if(viewerPopSuppress){ viewerPopSuppress = false; return; } if(typeof ivClosing !== "undefined" && ivClosing) return; if(imgViewerOpen()){ closeImgViewer(true); return; } if(!$("videoViewer").classList.contains("hidden")){ closeVideoViewer(); return; } if(profileOpen){ closeProfile(); return; } if(chatPeer || chatGroup) leaveChat(); else if(momentsOpen) closeMoments(); });
 $("chatBack").onclick = function(){ history.back(); }; // 返回鍵同路
 function _oldBack(){ chatPeer=null; chatGroup=null; document.body.classList.remove("chatting"); $("chatBox").style.display="none"; $("chatBox").style.height=""; $("chatBox").style.transform=""; imeCss=0; $("homeCard").classList.remove("hidden"); loadUnread(); loadFriends(); loadGroups(); };
 // 鍵盤適配（v2027.01.01-4 修第三方輸入法擋輸入框）：沉浸式全屏下
@@ -2951,6 +2965,7 @@ function reportFcmToken(){
 // ---------- 通話（WebRTC） ----------
 // 原則：語音清晰度優先（Opus 高碼率、FEC、DTX 關閉保音樂聲），
 // 影片碼率隨網絡自適應升降，網絡差先降影片、保聲音。
+var callMinimized = false, callHist = false, callPopSuppress = false, cfPos = null;
 var pc = null, localStream = null, callPeer = null, callKind = "video",
     callId = null, pendingIce = [], adaptTimer = null, callStart = 0, tickTimer = null, callDir = null;
 // 信令不排隊：對方 WebSocket 未連上/斷線期間 offer/answer/ICE 會直接丟失導致一直「接通中」。
@@ -3075,7 +3090,10 @@ function startTick(){
 }
 
 function showCall(peer, kind, status, incoming){
-  callIncoming = incoming; callAnswered = false;
+  callIncoming = incoming; callAnswered = false; callMinimized = false;
+  $("callFloat").style.display = "none";
+  $("callBackBtn").classList.toggle("hidden", !!incoming); // 主叫撥出中也可返回聊天，來電未接聽先接/拒
+  if(!callHist){ history.pushState({call:1}, ""); callHist = true; }
   localCands = []; lastSdpSig = null; stopSigRetry();
   setNativeCallActive(true, peer, kind);
   callPeer = peer; callKind = kind;
@@ -3101,9 +3119,83 @@ function endCallUI(){
   if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
   if(pc){ pc.close(); pc = null; }
   $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
+  restoreRemoteVideo();
+  $("callFloat").style.display = "none"; callMinimized = false;
+  if(callHist && $("callView").style.display !== "none"){ callPopSuppress = true; try{ history.back(); }catch(e){ callPopSuppress = false; } }
+  callHist = false;
   $("callView").style.display = "none"; callPeer = null; callId = null; pendingIce = [];
   setNativeCallActive(false);
 }
+
+// ---------- 通話懸浮窗（微信式） ----------
+// 通話中返回：不掛斷，通話畫面縮成可拖懸浮窗（視訊顯示對方小畫面，語音顯示頭像+計時），
+// 落到跟對方的聊天畫面；再返回主畫面懸浮窗還在，點懸浮窗回通話畫面。掛斷後懸浮窗消失。
+function canMinimizeCall(){ return !!callPeer && (callAnswered || callDir === "out"); }
+function restoreRemoteVideo(){
+  var rv = $("remoteVideo");
+  if(rv.parentNode !== $("callView")) $("callView").insertBefore(rv, $("callAvatar"));
+}
+function minimizeCall(){
+  if(!callPeer) return;
+  callHist = false; // 通話的 history 已被這次返回 pop 掉
+  callMinimized = true;
+  $("callView").style.display = "none";
+  // 落到對方聊天畫面（已在該對話就不重開；群聊/日常/主頁/設定先收起）
+  if(!(chatPeer && chatPeer.id === callPeer.id)){
+    profileOpen = false; $("profileCard").classList.add("hidden");
+    momentsOpen = false; $("momentsCard").classList.add("hidden");
+    $("settingsCard").classList.add("hidden");
+    var f = friends.filter(function(x){ return x.id === callPeer.id; })[0] || callPeer;
+    openChat(f);
+  }
+  var fl = $("callFloat"), media = $("cfMedia");
+  media.innerHTML = "";
+  if(callKind === "video"){ media.appendChild($("remoteVideo")); $("remoteVideo").style.display = "block"; var rp = $("remoteVideo").play(); if(rp && rp.catch) rp.catch(function(){}); }
+  else media.innerHTML = '<div class="avatar">' + avatarHtml(callPeer) + '</div>';
+  $("cfName").textContent = dispName(callPeer.id, callPeer.display_name, callPeer.remark);
+  if(statusKey) $("cfTime").textContent = t(statusKey) + statusArg;
+  fl.style.display = "block";
+  if(cfPos){ fl.style.left = cfPos.x + "px"; fl.style.top = cfPos.y + "px"; fl.style.right = "auto"; }
+  else { fl.style.left = "auto"; fl.style.right = "14px"; fl.style.top = "110px"; }
+}
+function restoreCall(){
+  if(!callPeer) return;
+  callMinimized = false;
+  $("callFloat").style.display = "none";
+  restoreRemoteVideo();
+  $("callView").style.display = "block";
+  if(callKind === "video"){ $("remoteVideo").style.display = "block"; var rp = $("remoteVideo").play(); if(rp && rp.catch) rp.catch(function(){}); }
+  if(!callHist){ history.pushState({call:1}, ""); callHist = true; }
+}
+$("callBackBtn").onclick = function(){ if(canMinimizeCall()) history.back(); };
+// 懸浮窗拖動：按住拖，鬆手貼邊；沒拖動的點按回通話畫面
+(function(){
+  var fl = $("callFloat"), sx = 0, sy = 0, ox = 0, oy = 0, dragging = false, moved = false;
+  fl.addEventListener("pointerdown", function(e){
+    dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+    var r = fl.getBoundingClientRect(); ox = r.left; oy = r.top;
+    try{ fl.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  fl.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if(Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if(!moved) return;
+    var x = Math.max(4, Math.min(window.innerWidth - fl.offsetWidth - 4, ox + dx));
+    var y = Math.max(4, Math.min(window.innerHeight - fl.offsetHeight - 4, oy + dy));
+    fl.style.left = x + "px"; fl.style.top = y + "px"; fl.style.right = "auto";
+  });
+  fl.addEventListener("pointerup", function(e){
+    if(!dragging) return; dragging = false;
+    if(!moved){ restoreCall(); return; }
+    var r = fl.getBoundingClientRect();
+    var x = (r.left + r.width / 2 < window.innerWidth / 2) ? 10 : window.innerWidth - r.width - 10; // 貼最近的邊
+    fl.style.transition = "left .22s ease"; fl.style.left = x + "px";
+    setTimeout(function(){ fl.style.transition = ""; }, 240);
+    cfPos = {x: x, y: r.top};
+  });
+  fl.addEventListener("pointercancel", function(){ dragging = false; });
+})();
 
 function startCall(peer, kind){
   callDir = "out";
