@@ -14,4 +14,4 @@ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||leaving||reduce)return;
 e.preventDefault();leaving=true;c.classList.add("chosen");split.classList.add("leaving");document.body.classList.add("leaving");
 setTimeout(function(){location.href=c.getAttribute("href");},950);});});
 window.addEventListener("pageshow",function(){leaving=false;document.body.classList.remove("leaving");if(split)split.classList.remove("leaving");document.querySelectorAll(".course-cover.chosen").forEach(function(c){c.classList.remove("chosen");});});})();
-</script></body></html>
+</script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body></html>

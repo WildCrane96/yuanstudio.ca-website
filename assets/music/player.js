@@ -3,7 +3,7 @@
    進下一頁以呼吸光提示點播放續播，不承諾無縫連續。 */
 (function () {
   if (document.querySelector(".music-player")) return;
-  var TRACK_SRC = "assets/music/track.js?v=20261230z61";
+  var TRACK_SRC = "assets/music/track.mp3?v=20270101z121";
   var KEY = "yuanstudio-music";
   var saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
@@ -88,11 +88,10 @@
     loading = true;
     playBtn.disabled = true;
     sub.textContent = "載入中…";
-    var s = document.createElement("script");
-    s.src = TRACK_SRC;
-    s.onload = function () {
+    audio.preload = "auto";
+    audio.src = TRACK_SRC;
+    audio.oncanplay = function () {
       loaded = true; loading = false; playBtn.disabled = false;
-      audio.src = window.__musicData;
       if (resumeAt) {
         audio.addEventListener("loadedmetadata", function once() {
           audio.removeEventListener("loadedmetadata", once);
@@ -102,11 +101,11 @@
       }
       audio.play();
     };
-    s.onerror = function () {
+    audio.onerror = function () {
       loading = false; playBtn.disabled = false;
       sub.textContent = "載入失敗，再點一次";
     };
-    document.body.appendChild(s);
+    audio.load();
   }
 
   playBtn.addEventListener("click", function () {

@@ -18,4 +18,4 @@
 <footer data-i18n="footer">YUAN'S STUDIO</footer>
 <script src="i18n.js?v=20261230z85"></script><script>
 document.querySelectorAll("#blog .post")/*postClick*/.forEach(function(card){card.addEventListener("click",function(e){if(e.target.closest("a"))return;var a=card.querySelector("h2 a");if(a)location.href=a.getAttribute("href");});});
-</script></body></html>
+</script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body></html>
