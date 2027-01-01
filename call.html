@@ -343,6 +343,12 @@ body.lang-en .setHead b,body.lang-fr .setHead b{letter-spacing:.06em;text-indent
   <div class="passWrap"><input id="authPass" type="password" data-i18n-ph="passwordPh" placeholder="密碼" autocomplete="current-password"><button type="button" class="eye" id="passEye" data-i18n-title="showHidePw" title="顯示/隱藏密碼"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <button id="authBtn" class="primary">登入</button>
   <p class="note"><a href="#" id="authToggle" style="color:var(--gold2)">第一次用？註冊一個</a></p>
+  <div class="langOpts" id="authLangOpts" style="padding:14px 2px 2px">
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="fr">Français</button>
+    <button type="button" data-lang="ja">日本語</button>
+  </div>
   <p class="note" id="apiNote"></p>
 </div>
 
@@ -508,7 +514,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-36";
+var PAGE_VERSION = "v2027.01.01-37";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -648,7 +654,7 @@ function applyLang(){
   if(statusKey) $("callStatus").textContent = t(statusKey) + statusArg;
   if(me) $("myId").textContent = t("myUsername", {u: me.username});
   if(chatGroup && !chatGroup.avatar) $("chatAvatar").innerHTML = DEFAULT_AVATAR;
-  document.querySelectorAll("#langOpts button").forEach(function(b){
+  document.querySelectorAll(".langOpts button").forEach(function(b){
     b.classList.toggle("on", b.dataset.lang === LANG);
   });
   var appV = ""; try{ if(window.YuanCall && YuanCall.getVersion) appV = YuanCall.getVersion(); }catch(e){}
@@ -3341,7 +3347,7 @@ $("camBtn").onclick = function(){
   t.enabled = !t.enabled; $("camBtn").classList.toggle("off", !t.enabled);
 };
 
-document.querySelectorAll("#langOpts button").forEach(function(b){
+document.querySelectorAll(".langOpts button").forEach(function(b){
   b.onclick = function(){
     LANG = b.dataset.lang;
     localStorage.setItem("call_lang", LANG);
