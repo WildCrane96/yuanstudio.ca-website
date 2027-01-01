@@ -94,9 +94,10 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(36px + env(safe-are
 #sendBtn{transition:transform .15s ease,background .15s ease}
 #sendBtn:active{transform:scale(.93);background:rgba(200,164,93,.3)}
 @media (prefers-reduced-motion:reduce){.msg.enter{animation:none}}
-#sendRow{display:flex;gap:8px;width:100%;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-#msgInput{flex:1;min-width:0;min-height:46px;max-height:118px;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
-#sendBtn{flex:none;height:46px;min-height:46px;border:1px solid rgba(200,164,93,.55);border-radius:999px;background:rgba(200,164,93,.14);color:var(--gold2);padding:0 18px;font-size:15px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
+#sendRow{display:flex;gap:5px;width:100%;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.msgWrap{position:relative;flex:1;min-width:0;display:flex}
+#msgInput{flex:1;min-width:0;min-height:46px;max-height:118px;overflow-y:auto;box-sizing:border-box;padding:12px 46px 12px 16px;border:1px solid var(--line);border-radius:23px;font-size:16px;line-height:1.4;outline:none;word-break:break-word;background:rgba(255,255,255,.03)}#msgInput:empty:before{content:attr(data-ph);color:rgba(243,231,207,.35)}
+#sendBtn{flex:none;height:46px;min-height:46px;border:1px solid rgba(200,164,93,.55);border-radius:999px;background:rgba(200,164,93,.14);color:var(--gold2);padding:0 14px;font-size:15px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
 .passWrap{position:relative}
 .passWrap input{padding-right:48px}
 .passWrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;aspect-ratio:1;flex:none;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
@@ -109,16 +110,16 @@ body.chatting #chatBox{position:fixed;top:0;padding-top:calc(36px + env(safe-are
 #imgViewerSave{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:44px;min-height:44px;padding:0 26px;border-radius:999px;border:1px solid rgba(216,178,90,.65);background:rgba(16,15,13,.62);color:#e8cf8f;font-size:15px;letter-spacing:.12em;display:flex;align-items:center;justify-content:center;z-index:2}
 #imgViewerClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid rgba(243,231,207,.3);background:rgba(16,15,13,.5);color:#f3e7cf;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .msg .file{display:block;color:var(--gold2);text-decoration:underline;word-break:break-all}
-#attachBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center}
-#attachBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#emojiBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-#emojiBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#attachBtn{flex:none;width:34px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center}
+#attachBtn svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#emojiBtn{flex:none;width:34px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+#emojiBtn svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #emojiBtn.on svg{stroke:var(--gold2)}
-#micBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted);-webkit-user-select:none;user-select:none}
-#micBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#micBtn{flex:none;width:34px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted);-webkit-user-select:none;user-select:none}
+#micBtn svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #micBtn.rec svg{stroke:#e08a7a}
-#sttBtn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.03);padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-#sttBtn svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sttBtn{position:absolute;right:4px;bottom:4px;width:38px;height:38px;min-height:38px;border-radius:50%;background:none;padding:0;border:0;display:flex;align-items:center;justify-content:center;color:var(--muted);z-index:2}
+#sttBtn svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #sttBtn.rec svg{stroke:#e08a7a}
 #sttBtn.rec{animation:sttPulse 1s ease-in-out infinite}
 @keyframes sttPulse{0%,100%{background:rgba(224,138,122,.08)}50%{background:rgba(224,138,122,.28)}}
@@ -623,7 +624,7 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
   <div id="msgs"></div>
   <div id="quoteBar" class="hidden"><div class="qb"><b id="quoteName"></b><span class="qt" id="quoteText"></span></div><button id="quoteCancel" type="button" title="取消引用">×</button></div>
   <div id="recBar" class="hidden"><span class="dot"></span><span id="recWave" aria-hidden="true"></span><span class="rt" id="recText"></span><button id="recCancel" type="button">取消</button><button id="recSend" type="button">發送</button></div>
-  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="micBtn" type="button" title="語音條"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><button id="sttBtn" type="button" title="語音轉文字"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
+  <div id="sendRow"><button id="attachBtn" type="button" data-i18n-title="attach" title="發圖片/檔案"><svg viewBox="0 0 24 24"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L14 9.2"/></svg></button><input type="file" id="fileInput" class="hidden"><button id="micBtn" type="button" title="語音條"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="emojiBtn" type="button" title="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button><div class="msgWrap"><div id="msgInput" contenteditable="true" data-ph="寫消息…" lang="zh-Hant"></div><button id="sttBtn" type="button" title="語音轉文字"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button></div><button id="sendBtn" type="button" data-i18n="send">發送</button></div>
   <div id="emojiPanel" class="hidden"><div id="emojiPages"></div><div id="emojiDots"></div></div>
 </div>
 </main>
@@ -683,7 +684,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.01-85";
+var PAGE_VERSION = "v2027.01.01-86";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
