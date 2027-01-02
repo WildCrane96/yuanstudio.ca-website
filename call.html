@@ -570,9 +570,9 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
       <input type="range" id="musicProg" min="0" max="1000" value="0">
       <div id="musicTime"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
       <div id="musicCtl">
-        <button id="musicPrev" title="上一首">⏮</button>
-        <button id="musicPlay" title="播放/暫停">▶</button>
-        <button id="musicNext" title="下一首">⏭</button>
+        <button id="musicPrev" title="上一首">◂◂</button>
+        <button id="musicPlay" title="播放/暫停">▸</button>
+        <button id="musicNext" title="下一首">▸▸</button>
       </div>
     </div>
     <audio id="musicAudio" preload="none"></audio>
@@ -1269,8 +1269,8 @@ $("musicPrev").onclick=function(){ playSong(musicIdx-1); };
 $("musicNext").onclick=function(){ playSong(musicIdx+1); };
 (function(){
   var au=$("musicAudio");
-  au.addEventListener("play",function(){ $("musicPlay").textContent="⏸"; });
-  au.addEventListener("pause",function(){ $("musicPlay").textContent="▶"; });
+  au.addEventListener("play",function(){ $("musicPlay").textContent="❚❚"; });
+  au.addEventListener("pause",function(){ $("musicPlay").textContent="▸"; });
   au.addEventListener("ended",function(){ playSong(musicIdx+1); });
   au.addEventListener("timeupdate",function(){
     if(au.duration) $("musicProg").value=Math.round(au.currentTime/au.duration*1000);
@@ -2826,7 +2826,7 @@ function renderVoicePlayer(url, dur){
   var box = document.createElement("span"); box.className = "voiceMsg";
   var bars = "";
   for(var i = 0; i < 18; i++) bars += '<i style="height:' + (6 + ((i*37) % 18)) + 'px"></i>';
-  box.innerHTML = '<span class="vp">▶</span><span class="vbars">' + bars + '</span><span class="vd">' + fmtDur(dur) + '</span>';
+  box.innerHTML = '<span class="vp">▸</span><span class="vbars">' + bars + '</span><span class="vd">' + fmtDur(dur) + '</span>';
   var btn = box.querySelector(".vp"), barEls = box.querySelectorAll(".vbars i"), vd = box.querySelector(".vd");
   var audio = null;
   box.onclick = function(e){
