@@ -490,8 +490,9 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
 #musicBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#171a21;padding:12px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#2a2f3a)}
 #musicList{padding-bottom:170px}
 #musicNow{font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#musicCtl{display:flex;align-items:center;gap:14px;justify-content:center}
-#musicCtl button{font-size:20px;background:none;border:0;color:inherit;cursor:pointer;padding:6px 10px}
+#musicCtl{display:flex;align-items:center;gap:22px;justify-content:center}
+#musicCtl button{font-size:15px;background:none;border:1px solid rgba(200,164,93,.45);border-radius:50%;width:42px;height:42px;min-height:42px;color:var(--gold,#c8a45d);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+#musicPlay{width:52px;height:52px;min-height:52px;font-size:18px;background:var(--gold,#c8a45d);color:#1d1505;border-color:transparent}
 #musicProg{width:100%;accent-color:var(--gold,#c8a45d)}
 #musicTime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#9aa3b2)}
 </style>
@@ -716,7 +717,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-98";
+var PAGE_VERSION = "v2027.01.02-99";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
