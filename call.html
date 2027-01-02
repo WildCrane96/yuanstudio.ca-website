@@ -28,7 +28,7 @@ button.primary{background:var(--gold);color:#1d1505;border-color:transparent;wid
 button.danger{border-color:rgba(192,122,109,.5);color:#d8a79c}
 button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
 .row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
-#settingsBtn,#smsBtn{flex:none}
+#settingsBtn,#smsBtn,#musicBtn{flex:none}
 #myName{font-weight:600;font-size:16px;white-space:nowrap}
 .friend{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
 .friend:last-child{border-bottom:0}
@@ -480,6 +480,18 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
 .msg .callRec{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center}
 .msg .callRec svg{flex:0 0 auto;display:block}
 .msg.callMsg{cursor:default}
+
+/* 音樂播放器（只本人賬號顯示） */
+#musicList{margin-top:10px}
+.songRow{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line,#2a2f3a);cursor:pointer}
+.songRow .sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songRow.playing .sn{color:var(--gold2,#e8c98a);font-weight:600}
+#musicBar{position:sticky;bottom:0;background:var(--card,#171a21);padding:12px 4px 6px;border-top:1px solid var(--line,#2a2f3a)}
+#musicNow{font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicCtl{display:flex;align-items:center;gap:14px;justify-content:center}
+#musicCtl button{font-size:20px;background:none;border:0;color:inherit;cursor:pointer;padding:6px 10px}
+#musicProg{width:100%;accent-color:var(--gold,#c8a45d)}
+#musicTime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#9aa3b2)}
 </style>
 </head>
 <body>
@@ -508,7 +520,7 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
   <div class="card">
     <div class="row">
       <div class="avatar" id="myAvatar" style="cursor:pointer" data-i18n-title="profile" title="個人主頁"></div><div style="flex:1;cursor:pointer" id="myInfo"><b id="myName"></b></div>
-      <button class="small hidden" id="smsBtn" data-i18n="sms">短信</button><button class="small" id="settingsBtn" data-i18n="settings">設定</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
+      <button class="small hidden" id="musicBtn">音樂</button><button class="small hidden" id="smsBtn" data-i18n="sms">短信</button><button class="small" id="settingsBtn" data-i18n="settings">設定</button><input type="file" id="avatarInput" accept="image/*" class="hidden">
     </div>
   </div>
   <div class="card" id="momentsEntry">
@@ -542,6 +554,27 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
   </div>
 </div>
 
+
+
+<!-- 音樂播放器（只本人賬號） -->
+<div id="musicCard" class="hidden">
+  <div class="card" style="border-top:0;padding-top:4px">
+    <div class="setHead"><button class="setBack backArrow" id="musicBack" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>音樂</b></div>
+    <input id="musicSearch" placeholder="搜索歌名或歌手">
+    <div id="musicList"><p class="note">載入中…</p></div>
+    <div id="musicBar" class="hidden">
+      <div id="musicNow"></div>
+      <input type="range" id="musicProg" min="0" max="1000" value="0">
+      <div id="musicTime"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
+      <div id="musicCtl">
+        <button id="musicPrev" title="上一首">⏮</button>
+        <button id="musicPlay" title="播放/暫停">▶</button>
+        <button id="musicNext" title="下一首">⏭</button>
+      </div>
+    </div>
+    <audio id="musicAudio" preload="none"></audio>
+  </div>
+</div>
 
 <!-- 日常 -->
 <div id="momentsCard" class="hidden">
@@ -681,7 +714,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-95";
+var PAGE_VERSION = "v2027.01.02-96";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1194,6 +1227,55 @@ $("passwordBtn").onclick = function(){
   });
 };
 $("smsBtn").onclick=function(){ location.href = "sms.html"; };
+// ---------- 音樂播放器（只本人賬號 id=1，接口後台也拒絕其他人） ----------
+var musicSongs=[], musicIdx=-1;
+function fmtT(sec){ if(!isFinite(sec)) return "0:00"; sec=Math.floor(sec); return Math.floor(sec/60)+":"+("0"+sec%60).slice(-2); }
+function renderMusic(){
+  var q=($("musicSearch").value||"").trim().toLowerCase();
+  var html="";
+  musicSongs.forEach(function(sg,i){
+    if(q && sg.name.toLowerCase().indexOf(q)<0) return;
+    html+='<div class="songRow'+(i===musicIdx?" playing":"")+'" data-i="'+i+'"><span class="sn">'+esc(sg.name)+'</span></div>';
+  });
+  $("musicList").innerHTML=html||'<p class="note">沒有找到</p>';
+  Array.prototype.forEach.call($("musicList").querySelectorAll(".songRow"),function(el){
+    el.onclick=function(){ playSong(+el.dataset.i); };
+  });
+}
+function playSong(i){
+  if(i<0||i>=musicSongs.length) return;
+  musicIdx=i;
+  var sg=musicSongs[i], au=$("musicAudio");
+  au.src=API_BASE+"/api/music/stream?id="+encodeURIComponent(sg.id)+"&token="+encodeURIComponent(token);
+  $("musicBar").classList.remove("hidden");
+  $("musicNow").textContent=sg.name;
+  au.play().catch(function(){});
+  renderMusic();
+}
+$("musicBtn").onclick=function(){
+  leaveHome(); $("musicCard").classList.remove("hidden"); animateIn($("musicCard"));
+  if(!musicSongs.length){
+    api("/api/music/list").then(function(d){ musicSongs=d.songs||[]; renderMusic(); })
+    .catch(function(e){ $("musicList").innerHTML='<p class="note">歌單載入失敗：'+esc(e.raw||e.message)+'</p>'; });
+  }
+};
+$("musicBack").onclick=function(){ $("musicCard").classList.add("hidden"); backHome(); };
+$("musicSearch").oninput=renderMusic;
+$("musicPlay").onclick=function(){ var au=$("musicAudio"); if(au.paused) au.play().catch(function(){}); else au.pause(); };
+$("musicPrev").onclick=function(){ playSong(musicIdx-1); };
+$("musicNext").onclick=function(){ playSong(musicIdx+1); };
+(function(){
+  var au=$("musicAudio");
+  au.addEventListener("play",function(){ $("musicPlay").textContent="⏸"; });
+  au.addEventListener("pause",function(){ $("musicPlay").textContent="▶"; });
+  au.addEventListener("ended",function(){ playSong(musicIdx+1); });
+  au.addEventListener("timeupdate",function(){
+    if(au.duration) $("musicProg").value=Math.round(au.currentTime/au.duration*1000);
+    $("musicCur").textContent=fmtT(au.currentTime); $("musicDur").textContent=fmtT(au.duration);
+  });
+  $("musicProg").oninput=function(){ if(au.duration) au.currentTime=$("musicProg").value/1000*au.duration; };
+})();
+
 var homeScrollY=0;
 function animateIn(el,back){ if(!el) return; el.classList.remove("pageIn","pageBack"); void el.offsetWidth; el.classList.add(back?"pageBack":"pageIn"); el.addEventListener("animationend",function h(){ el.classList.remove("pageIn","pageBack"); el.removeEventListener("animationend",h); }); }
 function leaveHome(){ homeScrollY=window.scrollY||0; $("homeCard").classList.add("hidden"); }
@@ -1217,6 +1299,7 @@ function enterHome(){
   $("authCard").classList.add("hidden"); $("homeCard").classList.remove("hidden");
   $("myName").textContent = me.display_name;
   $("smsBtn").classList.toggle("hidden", !(me && me.id === 1));
+  $("musicBtn").classList.toggle("hidden", !(me && me.id === 1));
   $("myAvatar").innerHTML = avatarHtml(me);
   // app 來電點接聽跳進來：?incoming=對方id&name=名字&kind=video
   var q = new URLSearchParams(location.search);
