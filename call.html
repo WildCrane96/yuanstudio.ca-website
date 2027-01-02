@@ -487,7 +487,8 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
 .songRow{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line,#2a2f3a);cursor:pointer}
 .songRow .sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .songRow.playing .sn{color:var(--gold2,#e8c98a);font-weight:600}
-#musicBar{position:sticky;bottom:0;background:var(--card,#171a21);padding:12px 4px 6px;border-top:1px solid var(--line,#2a2f3a)}
+#musicBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#171a21;padding:12px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#2a2f3a)}
+#musicList{padding-bottom:170px}
 #musicNow{font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #musicCtl{display:flex;align-items:center;gap:14px;justify-content:center}
 #musicCtl button{font-size:20px;background:none;border:0;color:inherit;cursor:pointer;padding:6px 10px}
@@ -563,8 +564,8 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
     <div class="setHead"><button class="setBack backArrow" id="musicBack" title="返回" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>音樂</b></div>
     <input id="musicSearch" placeholder="搜索歌名或歌手">
     <div id="musicList"><p class="note">載入中…</p></div>
-    <div id="musicBar" class="hidden">
-      <div id="musicNow"></div>
+    <div id="musicBar">
+      <div id="musicNow">點一首歌播放</div>
       <input type="range" id="musicProg" min="0" max="1000" value="0">
       <div id="musicTime"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
       <div id="musicCtl">
@@ -715,7 +716,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-97";
+var PAGE_VERSION = "v2027.01.02-98";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
