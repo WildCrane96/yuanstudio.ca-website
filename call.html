@@ -28,7 +28,8 @@ button.primary{background:var(--gold);color:#1d1505;border-color:transparent;wid
 button.danger{border-color:rgba(192,122,109,.5);color:#d8a79c}
 button.small{padding:7px 16px;min-height:38px;font-size:13.5px}
 .row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
-#settingsBtn,#smsBtn,#musicBtn{flex:none}
+#settingsBtn,#smsBtn,#musicBtn{flex:none;padding:7px 11px}
+#myInfo{min-width:0;overflow:hidden}#myName{display:block;overflow:hidden;text-overflow:ellipsis}
 #myName{font-weight:600;font-size:16px;white-space:nowrap}
 .friend{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
 .friend:last-child{border-bottom:0}
@@ -714,7 +715,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-96";
+var PAGE_VERSION = "v2027.01.02-97";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
