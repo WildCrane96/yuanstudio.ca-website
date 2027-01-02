@@ -681,7 +681,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-94";
+var PAGE_VERSION = "v2027.01.02-95";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -2526,10 +2526,16 @@ function insertEmoji(e){
   var rec=null, listening=false, baseText="";
   btn.addEventListener("mousedown",function(e){e.preventDefault();});
   btn.onclick=function(){
-    if(listening){ if(rec) rec.stop(); return; }
+    if(listening){
+      if(rec){ try{rec.stop();}catch(e){} }
+      else if(window.YuanCall && YuanCall.stopSpeechInput) YuanCall.stopSpeechInput();
+      listening=false; btn.classList.remove("rec"); return;
+    }
     if(window.YuanCall && YuanCall.startSpeechInput){
       baseText=$("msgInput").innerText.replace(/\s+$/,"");
-      window.__sttResult=function(txt){ $("msgInput").innerText=(baseText?baseText+" ":"")+txt; };
+      // 流式：一邊說一邊出字（partial 實時填，final 定稿同樣填）
+      window.__sttPartial=function(txt){ $("msgInput").innerText=(baseText?baseText+" ":"")+txt; };
+      window.__sttResult=window.__sttPartial;
       window.__sttEnd=function(){ listening=false; btn.classList.remove("rec"); $("msgInput").focus(); };
       var lg=LANG==="zh"?"zh-TW":LANG==="ja"?"ja-JP":LANG==="fr"?"fr-FR":"en-US";
       if(YuanCall.startSpeechInput(lg)){ listening=true; btn.classList.add("rec"); return; }
@@ -2537,10 +2543,11 @@ function insertEmoji(e){
     if(!SR){ uiAlert(LANG==="zh"?"這個瀏覽器不支持語音轉文字":LANG==="ja"?"このブラウザは音声入力に対応していません":LANG==="fr"?"Ce navigateur ne prend pas en charge la dictée":"Speech input is not supported in this browser"); return; }
     rec=new SR();
     rec.lang=LANG==="zh"?"zh-TW":LANG==="ja"?"ja-JP":LANG==="fr"?"fr-FR":"en-US";
-    rec.interimResults=true; rec.continuous=false;
+    rec.interimResults=true; rec.continuous=true;
     baseText=$("msgInput").innerText.replace(/\s+$/,"");
     rec.onstart=function(){ listening=true; btn.classList.add("rec"); };
     rec.onresult=function(e){
+      // interim + final 都實時顯示，一邊說一邊出字
       var txt="";
       for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
       $("msgInput").innerText=(baseText?baseText+" ":"")+txt;
