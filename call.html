@@ -571,7 +571,7 @@ body.lang-en #momentsCard .setHead b,body.lang-fr #momentsCard .setHead b{letter
       <div id="musicTime"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
       <div id="musicCtl">
         <button id="musicPrev" title="上一首"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
-        <button id="musicPlay" title="播放/暫停"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="musicPlay" title="播放/暫停"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1d1505"><path d="M8 5v14l11-7z"/></svg></button>
         <button id="musicNext" title="下一首"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
       </div>
     </div>
@@ -717,7 +717,7 @@ var me = JSON.parse(localStorage.getItem("call_me") || "null");
 var friends = [], groups = [], chatPeer = null, chatGroup = null, ws = null, wsRetry = 0, unread = {}, pendingChat = null, pendingGroup = null, renderedFiles = {}, fileNotified = {};
 // ---------- 語言（中文/English/Français/日本語） ----------
 // 頁面版本：每次改 call.html 遞增尾號（日期-序號），設定頁底部顯示，用來核對是否已刷新到新版
-var PAGE_VERSION = "v2027.01.02-100";
+var PAGE_VERSION = "v2027.01.02-101";
 var LANG = localStorage.getItem("call_lang") || "zh";
 if(["zh","en","fr","ja"].indexOf(LANG) < 0) LANG = "zh";
 var I18N = {
@@ -1269,8 +1269,8 @@ $("musicPrev").onclick=function(){ playSong(musicIdx-1); };
 $("musicNext").onclick=function(){ playSong(musicIdx+1); };
 (function(){
   var au=$("musicAudio");
-  au.addEventListener("play",function(){ $("musicPlay").innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; });
-  au.addEventListener("pause",function(){ $("musicPlay").innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; });
+  au.addEventListener("play",function(){ $("musicPlay").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#1d1505"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; });
+  au.addEventListener("pause",function(){ $("musicPlay").innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#1d1505"><path d="M8 5v14l11-7z"/></svg>'; });
   au.addEventListener("ended",function(){ playSong(musicIdx+1); });
   au.addEventListener("timeupdate",function(){
     if(au.duration) $("musicProg").value=Math.round(au.currentTime/au.duration*1000);
